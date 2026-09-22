@@ -34,7 +34,7 @@ export function buildElements(ragas: Raga[]): cytoscape.ElementDefinition[] {
     const position = getSavedPosition(id) ?? circlePosition(CENTER, CHAKRA_RADIUS, index, CHAKRA_NAMES.length)
     elements.push({
       group: 'nodes',
-      data: { id, label: name, kind: 'chakra', chakraNumber },
+      data: { id, label: `#${chakraNumber} ${name}`, kind: 'chakra', chakraNumber },
       classes: 'chakra',
       position,
     })
@@ -46,7 +46,7 @@ export function buildElements(ragas: Raga[]): cytoscape.ElementDefinition[] {
     const position = getSavedPosition(m.id) ?? circlePosition(chakraPos, MELAKARTA_RADIUS, siblingIndex, 6)
     elements.push({
       group: 'nodes',
-      data: { id: m.id, label: m.name, kind: 'melakarta', chakraNumber: m.chakra.number, melakartaNumber: m.number },
+      data: { id: m.id, label: `#${m.number} ${m.name}`, kind: 'melakarta', chakraNumber: m.chakra.number, melakartaNumber: m.number },
       classes: 'melakarta hidden',
       position,
     })

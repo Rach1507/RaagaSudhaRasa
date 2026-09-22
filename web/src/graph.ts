@@ -122,7 +122,11 @@ const STYLESHEET: cytoscape.StylesheetJson = [
   { selector: '.hidden', style: { display: 'none' } },
 ]
 
-export function createGraph(container: HTMLElement, ragas: Raga[]): cytoscape.Core {
+export interface CreateGraphOptions {
+  onSelectRaga?: (ragaId: string) => void
+}
+
+export function createGraph(container: HTMLElement, ragas: Raga[], options: CreateGraphOptions = {}): cytoscape.Core {
   const cy = cytoscape({
     container,
     elements: buildElements(ragas),
@@ -136,6 +140,15 @@ export function createGraph(container: HTMLElement, ragas: Raga[]): cytoscape.Co
 
   cy.on('tap', 'node.melakarta', (event) => {
     toggleMelakarta(cy, event.target.data('melakartaNumber'))
+    options.onSelectRaga?.(event.target.id())
+  })
+
+  cy.on('tap', 'node.janya', (event) => {
+    options.onSelectRaga?.(event.target.id())
+  })
+
+  cy.on('tap', (event) => {
+    if (event.target === cy) options.onSelectRaga?.('')
   })
 
   cy.on('dragfree', 'node', (event) => {

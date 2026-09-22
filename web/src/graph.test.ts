@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import cytoscape from 'cytoscape'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { loadRagas } from '../../shared/raga'
-import { buildElements, toggleChakra, toggleMelakarta } from './graph'
+import { buildElements, showSimilarity, toggleChakra, toggleMelakarta } from './graph'
 
 const ragasYaml = readFileSync(join(__dirname, '..', '..', 'data', 'ragas.yaml'), 'utf-8')
 
@@ -107,5 +107,23 @@ describe('toggleChakra / toggleMelakarta', () => {
     toggleChakra(cy, 5)
     expect(cy.getElementById('melakarta-29').hasClass('hidden')).toBe(false)
     expect(cy.getElementById('melakarta-30').hasClass('hidden')).toBe(true)
+  })
+})
+
+describe('showSimilarity', () => {
+  beforeEach(() => {
+    freshLocalStorage()
+  })
+
+  it('draws a dashed edge from Mechakalyani to Dheerasankarabharanam, replacing prior similarity edges', () => {
+    const ragas = loadRagas(ragasYaml)
+    const cy = cytoscape({ headless: true, elements: buildElements(ragas) })
+
+    showSimilarity(cy, ragas, 'melakarta-65')
+    expect(cy.edges('.similarity-edge').length).toBeGreaterThan(0)
+    expect(cy.getElementById('similarity-melakarta-65-melakarta-29').length).toBe(1)
+
+    showSimilarity(cy, ragas, 'melakarta-1')
+    expect(cy.getElementById('similarity-melakarta-65-melakarta-29').length).toBe(0)
   })
 })

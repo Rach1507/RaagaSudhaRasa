@@ -1,6 +1,7 @@
 import cytoscape from 'cytoscape'
 import { CHAKRA_NAMES } from '../../shared/melakarta'
 import type { Raga } from '../../shared/raga'
+import { findSimilar } from '../../shared/similarity'
 import { cycleProgress, getProgress, getSavedPosition, savePosition } from './personalState'
 
 const CENTER = { x: 0, y: 0 }
@@ -111,6 +112,22 @@ export function toggleMelakarta(cy: cytoscape.Core, melakartaNumber: number): vo
   }
 }
 
+export function showSimilarity(cy: cytoscape.Core, ragas: Raga[], ragaId: string): void {
+  cy.edges('.similarity-edge').remove()
+
+  const raga = ragas.find((r) => r.id === ragaId)
+  if (!raga) return
+
+  findSimilar(raga, ragas, 1).forEach((similar) => {
+    if (!cy.getElementById(similar.id).length) return
+    cy.add({
+      group: 'edges',
+      data: { id: `similarity-${raga.id}-${similar.id}`, source: raga.id, target: similar.id },
+      classes: 'similarity-edge',
+    })
+  })
+}
+
 const STYLESHEET: cytoscape.StylesheetJson = [
   { selector: 'node', style: { 'background-color': '#FFF1D6', label: 'data(label)', color: '#5B4636', 'font-size': 10, 'text-valign': 'bottom' } },
   { selector: 'node.chakra', style: { 'background-color': '#F4A87C', width: 40, height: 40, 'font-size': 12 } },
@@ -119,6 +136,7 @@ const STYLESHEET: cytoscape.StylesheetJson = [
   { selector: 'node.status-amber', style: { 'background-color': '#E8B86D', opacity: 1 } },
   { selector: 'node.status-green', style: { 'background-color': '#8FBF8F', opacity: 1 } },
   { selector: 'edge', style: { 'line-color': '#D8C3A5', width: 1, 'curve-style': 'bezier' } },
+  { selector: 'edge.similarity-edge', style: { 'line-color': '#C98B7D', 'line-style': 'dashed', width: 1.5 } },
   { selector: '.hidden', style: { display: 'none' } },
 ]
 
@@ -140,15 +158,20 @@ export function createGraph(container: HTMLElement, ragas: Raga[], options: Crea
 
   cy.on('tap', 'node.melakarta', (event) => {
     toggleMelakarta(cy, event.target.data('melakartaNumber'))
+    showSimilarity(cy, ragas, event.target.id())
     options.onSelectRaga?.(event.target.id())
   })
 
   cy.on('tap', 'node.janya', (event) => {
+    showSimilarity(cy, ragas, event.target.id())
     options.onSelectRaga?.(event.target.id())
   })
 
   cy.on('tap', (event) => {
-    if (event.target === cy) options.onSelectRaga?.('')
+    if (event.target === cy) {
+      cy.edges('.similarity-edge').remove()
+      options.onSelectRaga?.('')
+    }
   })
 
   cy.on('dragfree', 'node', (event) => {

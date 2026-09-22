@@ -1,0 +1,34 @@
+# Placeholder janyas — replace with your own known ragas (ROADMAP.md 0.5
+# calls for 10-15 you actually know). Parent-melakarta convention and
+# arohanam/avarohanam verified against Wikipedia this session; flagged
+# alternates noted per-raga below.
+- id: hamsadhwani
+  name: Hamsadhwani
+  kind: janya
+  # commonly cited parent is #29 Dheerasankarabharanam; some sources say
+  # Kalyani (#65) by prayoga (how it's actually sung) — using the standard one.
+  parentMelakartaNumber: 29
+  arohanam: [S, R2, G3, P, N3, S]
+  avarohanam: [S, N3, P, G3, R2, S]
+
+- id: mohanam
+  name: Mohanam
+  kind: janya
+  parentMelakartaNumber: 28
+  arohanam: [S, R2, G3, P, D2, S]
+  avarohanam: [S, D2, P, G3, R2, S]
+
+- id: hindolam
+  name: Hindolam
+  kind: janya
+  # some sources cite Hanumatodi (#8) as an alternate parent.
+  parentMelakartaNumber: 20
+  arohanam: [S, G2, M1, D1, N2, S]
+  avarohanam: [S, N2, D1, M1, G2, S]
+
+- id: abhogi
+  name: Abhogi
+  kind: janya
+  parentMelakartaNumber: 22
+  arohanam: [S, R2, G2, M1, D2, S]
+  avarohanam: [S, D2, M1, G2, R2, S]

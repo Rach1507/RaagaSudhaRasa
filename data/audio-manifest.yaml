@@ -1,0 +1,8 @@
+# Maps a swara id (or "<ragaId>:<swaraId>" for a raga-specific recording) to
+# a file under web/public/audio/. Starts empty on purpose — populate this
+# yourself as you record or source real audio; nothing here is fetched
+# automatically. Missing entries fall back to the synthesized tone.
+#
+# Example (once you have a file):
+# S: swaras/sa.mp3
+# melakarta-29:R2: dheerasankarabharanam/r2.mp3

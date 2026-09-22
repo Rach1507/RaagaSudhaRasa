@@ -39,3 +39,30 @@ export function savePosition(nodeId: string, position: Position): void {
   positions[nodeId] = position
   getStorage().setItem(POSITIONS_KEY, JSON.stringify(positions))
 }
+
+const PROGRESS_KEY = 'raga-progress'
+export type Progress = 'gray' | 'amber' | 'green'
+const PROGRESS_CYCLE: Progress[] = ['gray', 'amber', 'green']
+
+function readProgressMap(): Record<string, Progress> {
+  const raw = getStorage().getItem(PROGRESS_KEY)
+  if (!raw) return {}
+  try {
+    return JSON.parse(raw) as Record<string, Progress>
+  } catch {
+    return {}
+  }
+}
+
+export function getProgress(ragaId: string): Progress {
+  return readProgressMap()[ragaId] ?? 'gray'
+}
+
+export function cycleProgress(ragaId: string): Progress {
+  const current = getProgress(ragaId)
+  const next = PROGRESS_CYCLE[(PROGRESS_CYCLE.indexOf(current) + 1) % PROGRESS_CYCLE.length]
+  const progressMap = readProgressMap()
+  progressMap[ragaId] = next
+  getStorage().setItem(PROGRESS_KEY, JSON.stringify(progressMap))
+  return next
+}

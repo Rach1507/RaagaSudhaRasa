@@ -1,7 +1,7 @@
 import cytoscape from 'cytoscape'
 import { CHAKRA_NAMES } from '../../shared/melakarta'
 import type { Raga } from '../../shared/raga'
-import { getSavedPosition, savePosition } from './personalState'
+import { cycleProgress, getProgress, getSavedPosition, savePosition } from './personalState'
 
 const CENTER = { x: 0, y: 0 }
 const CHAKRA_RADIUS = 400
@@ -17,10 +17,14 @@ function circlePosition(center: { x: number; y: number }, radius: number, index:
   return { x: center.x + radius * Math.cos(theta), y: center.y + radius * Math.sin(theta) }
 }
 
-// Stub — Block 1f wires this to real localStorage progress data. Green ragas
-// stay visible regardless of collapse state; nothing is green yet.
-export function isGreen(_ragaId: string): boolean {
-  return false
+// Green ragas stay visible regardless of collapse state (see hideRespectingGreen).
+export function isGreen(ragaId: string): boolean {
+  return getProgress(ragaId) === 'green'
+}
+
+function statusClass(ragaId: string): string {
+  const progress = getProgress(ragaId)
+  return progress === 'gray' ? '' : ` status-${progress}`
 }
 
 export function buildElements(ragas: Raga[]): cytoscape.ElementDefinition[] {
@@ -47,7 +51,7 @@ export function buildElements(ragas: Raga[]): cytoscape.ElementDefinition[] {
     elements.push({
       group: 'nodes',
       data: { id: m.id, label: `#${m.number} ${m.name}`, kind: 'melakarta', chakraNumber: m.chakra.number, melakartaNumber: m.number },
-      classes: 'melakarta hidden',
+      classes: `melakarta hidden${statusClass(m.id)}`,
       position,
     })
     elements.push({
@@ -63,7 +67,7 @@ export function buildElements(ragas: Raga[]): cytoscape.ElementDefinition[] {
     elements.push({
       group: 'nodes',
       data: { id: j.id, label: j.name, kind: 'janya', parentMelakartaNumber: j.parentMelakartaNumber },
-      classes: 'janya hidden',
+      classes: `janya hidden${statusClass(j.id)}`,
       position,
     })
     elements.push({
@@ -110,8 +114,10 @@ export function toggleMelakarta(cy: cytoscape.Core, melakartaNumber: number): vo
 const STYLESHEET: cytoscape.StylesheetJson = [
   { selector: 'node', style: { 'background-color': '#FFF1D6', label: 'data(label)', color: '#5B4636', 'font-size': 10, 'text-valign': 'bottom' } },
   { selector: 'node.chakra', style: { 'background-color': '#F4A87C', width: 40, height: 40, 'font-size': 12 } },
-  { selector: 'node.melakarta', style: { 'background-color': '#F5E1A4', width: 24, height: 24 } },
-  { selector: 'node.janya', style: { 'background-color': '#FFF1D6', width: 16, height: 16 } },
+  { selector: 'node.melakarta', style: { 'background-color': '#F5E1A4', width: 24, height: 24, opacity: 0.4 } },
+  { selector: 'node.janya', style: { 'background-color': '#FFF1D6', width: 16, height: 16, opacity: 0.4 } },
+  { selector: 'node.status-amber', style: { 'background-color': '#E8B86D', opacity: 1 } },
+  { selector: 'node.status-green', style: { 'background-color': '#8FBF8F', opacity: 1 } },
   { selector: 'edge', style: { 'line-color': '#D8C3A5', width: 1, 'curve-style': 'bezier' } },
   { selector: '.hidden', style: { display: 'none' } },
 ]
@@ -135,6 +141,13 @@ export function createGraph(container: HTMLElement, ragas: Raga[]): cytoscape.Co
   cy.on('dragfree', 'node', (event) => {
     const node = event.target
     savePosition(node.id(), node.position())
+  })
+
+  cy.on('cxttap', 'node.melakarta, node.janya', (event) => {
+    const node = event.target
+    const next = cycleProgress(node.id())
+    node.removeClass('status-amber status-green')
+    if (next !== 'gray') node.addClass(`status-${next}`)
   })
 
   return cy

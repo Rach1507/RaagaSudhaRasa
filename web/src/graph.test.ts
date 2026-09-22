@@ -94,4 +94,18 @@ describe('toggleChakra / toggleMelakarta', () => {
     toggleChakra(cy, 5)
     expect(cy.getElementById('hamsadhwani').hasClass('hidden')).toBe(true)
   })
+
+  it('a raga marked green stays visible after its chakra collapses', () => {
+    ;(globalThis as unknown as { localStorage: Storage }).localStorage.setItem(
+      'raga-progress',
+      JSON.stringify({ 'melakarta-29': 'green' }),
+    )
+    const cy = buildCy()
+    toggleChakra(cy, 5)
+    expect(cy.getElementById('melakarta-29').hasClass('hidden')).toBe(false)
+
+    toggleChakra(cy, 5)
+    expect(cy.getElementById('melakarta-29').hasClass('hidden')).toBe(false)
+    expect(cy.getElementById('melakarta-30').hasClass('hidden')).toBe(true)
+  })
 })

@@ -1,18 +1,22 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cycleProgress, getProgress, isExpanded, setExpanded } from './personalState'
+import { cycleProgress, getExplicitProgress, getOffset, getProgress, saveOffset } from './personalState'
 
-describe('expanded', () => {
+describe('focus offsets', () => {
   beforeEach(() => {
     freshLocalStorage()
   })
 
-  it('starts collapsed and remembers toggles per node', () => {
-    expect(isExpanded('melakarta-28')).toBe(false)
-    setExpanded('melakarta-28', true)
-    expect(isExpanded('melakarta-28')).toBe(true)
-    expect(isExpanded('melakarta-29')).toBe(false)
-    setExpanded('melakarta-28', false)
-    expect(isExpanded('melakarta-28')).toBe(false)
+  it('remembers a drag per (focus, node) pair only', () => {
+    expect(getOffset('melakarta-28', 'kambhoji')).toEqual({ x: 0, y: 0 })
+    saveOffset('melakarta-28', 'kambhoji', { x: 12, y: -8 })
+    expect(getOffset('melakarta-28', 'kambhoji')).toEqual({ x: 12, y: -8 })
+    expect(getOffset('kedaragowla', 'kambhoji')).toEqual({ x: 0, y: 0 })
+  })
+
+  it('explicit progress is undefined until marked', () => {
+    expect(getExplicitProgress('melakarta-28')).toBeUndefined()
+    cycleProgress('melakarta-28')
+    expect(getExplicitProgress('melakarta-28')).toBe('amber')
   })
 })
 

@@ -40,29 +40,29 @@ export function savePosition(nodeId: string, position: Position): void {
   getStorage().setItem(POSITIONS_KEY, JSON.stringify(positions))
 }
 
-// Which melakartas currently show their janyas. Remembered so the map opens the
-// way you left it; first visit = nothing expanded.
-const EXPANDED_KEY = 'raga-expanded'
+// Drag offsets in the focus graph. A node's slot depends on what is in focus,
+// so the offset is remembered per (focus, node) pair and reapplied whenever
+// that same raga is the focus again.
+const OFFSETS_KEY = 'raga-focus-offsets'
 
-function readExpanded(): Set<string> {
-  const raw = getStorage().getItem(EXPANDED_KEY)
-  if (!raw) return new Set()
+function readOffsets(): Record<string, Position> {
+  const raw = getStorage().getItem(OFFSETS_KEY)
+  if (!raw) return {}
   try {
-    return new Set(JSON.parse(raw) as string[])
+    return JSON.parse(raw) as Record<string, Position>
   } catch {
-    return new Set()
+    return {}
   }
 }
 
-export function isExpanded(nodeId: string): boolean {
-  return readExpanded().has(nodeId)
+export function getOffset(focusId: string, nodeId: string): Position {
+  return readOffsets()[`${focusId}|${nodeId}`] ?? { x: 0, y: 0 }
 }
 
-export function setExpanded(nodeId: string, expanded: boolean): void {
-  const set = readExpanded()
-  if (expanded) set.add(nodeId)
-  else set.delete(nodeId)
-  getStorage().setItem(EXPANDED_KEY, JSON.stringify([...set]))
+export function saveOffset(focusId: string, nodeId: string, offset: Position): void {
+  const offsets = readOffsets()
+  offsets[`${focusId}|${nodeId}`] = offset
+  getStorage().setItem(OFFSETS_KEY, JSON.stringify(offsets))
 }
 
 const PROGRESS_KEY = 'raga-progress'
@@ -81,6 +81,11 @@ function readProgressMap(): Record<string, Progress> {
 
 export function getProgress(ragaId: string): Progress {
   return readProgressMap()[ragaId] ?? 'gray'
+}
+
+// Undefined when the user has never marked this id (melakartas then derive from children).
+export function getExplicitProgress(ragaId: string): Progress | undefined {
+  return readProgressMap()[ragaId]
 }
 
 export function cycleProgress(ragaId: string): Progress {

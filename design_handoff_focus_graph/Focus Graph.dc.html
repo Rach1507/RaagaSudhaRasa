@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/organic-8156f0ef-1ad5-42be-9a24-4ef6da99a46b/styles.css">
+  <script src="_ds/organic-8156f0ef-1ad5-42be-9a24-4ef6da99a46b/_ds_bundle.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); overflow: hidden; }
+    a { color: var(--color-accent-700); } a:hover { color: var(--color-accent-900); }
+    @keyframes bloom { 0% { transform: translate(-50%, -50%) scale(0.4) rotate(-20deg); } 60% { transform: translate(-50%, -50%) scale(1.25) rotate(4deg); } 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); } }
+    @keyframes settle { 0% { opacity: 0; } 100% { opacity: 1; } }
+  </style>
+</helmet>
+
+<div ref="{{ stageRef }}" onPointerDown="{{ stageDown }}" style="position: relative; width: 100%; height: 100vh; overflow: hidden; background: radial-gradient(ellipse at 30% 20%, var(--color-neutral-100) 0%, transparent 55%), radial-gradient(ellipse at 80% 90%, var(--color-accent-100) 0%, transparent 50%), var(--color-bg); cursor: grab; user-select: none;">
+
+  <!-- soft doodle blobs -->
+  <div style="position: absolute; left: 6%; bottom: 14%; width: 220px; height: 170px; border-radius: 58% 42% 55% 45% / 45% 60% 40% 55%; background: var(--color-accent-2-100); opacity: 0.6; transform: rotate(-8deg);"></div>
+  <div style="position: absolute; right: 30%; top: 6%; width: 140px; height: 120px; border-radius: 42% 58% 48% 52% / 55% 40% 60% 45%; background: var(--color-accent-100); opacity: 0.7; transform: rotate(12deg);"></div>
+
+  <svg width="{{ w }}" height="{{ h }}" style="position: absolute; left: 0; top: 0; pointer-events: none;">
+    <sc-for list="{{ rings }}" as="r" hint-placeholder-count="0"><path d="{{ r.d }}" fill="none" stroke="{{ r.c }}" stroke-width="1.6" stroke-dasharray="{{ r.da }}" stroke-linecap="round"></path></sc-for>
+    <sc-for list="{{ edges }}" as="e" hint-placeholder-count="0"><path d="{{ e.d }}" fill="none" stroke="{{ e.c }}" stroke-width="{{ e.w }}" stroke-dasharray="{{ e.da }}" stroke-linecap="round"></path></sc-for>
+  </svg>
+
+  <sc-for list="{{ nodes }}" as="n" hint-placeholder-count="0">
+    <div style="position: absolute; left: 0; top: 0;">
+      <div onPointerDown="{{ n.down }}" onContextMenu="{{ n.ctx }}" style="position: absolute; left: {{ n.x }}px; top: {{ n.y }}px; width: {{ n.s }}px; height: {{ n.s }}px; transform: translate(-50%, -50%) rotate({{ n.rot }}deg); border-radius: {{ n.br }}; background: {{ n.bg }}; box-shadow: {{ n.sh }}; cursor: {{ n.cursor }}; animation: {{ n.anim }}; transition: left 0.45s cubic-bezier(.3,.9,.4,1), top 0.45s cubic-bezier(.3,.9,.4,1);" style-hover="filter: brightness(0.94);"></div>
+      <div style="position: absolute; left: {{ n.lx }}px; top: {{ n.ly }}px; transform: {{ n.lt }}; font-size: {{ n.fs }}px; font-family: {{ n.ff }}; color: {{ n.lc }}; white-space: nowrap; pointer-events: none; transition: left 0.45s cubic-bezier(.3,.9,.4,1), top 0.45s cubic-bezier(.3,.9,.4,1);">{{ n.label }}</div>
+    </div>
+  </sc-for>
+
+  <sc-for list="{{ captions }}" as="c" hint-placeholder-count="0">
+    <div onClick="{{ c.click }}" style="position: absolute; left: {{ c.x }}px; top: {{ c.y }}px; transform: translate(-50%, -50%) rotate({{ c.rot }}deg); padding: 5px 12px; border-radius: 999px; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 12px; white-space: nowrap; box-shadow: {{ c.sh }}; cursor: {{ c.cursor }};">{{ c.t }}</div>
+  </sc-for>
+
+  <!-- home -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: {{ cx }}px; top: {{ cy }}px; transform: translate(-50%, -50%); width: 360px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none;">
+      <h1 style="margin: 0; font-size: 34px; transform: rotate(-1.5deg);">Where to today?</h1>
+      <div style="font-size: 13px; color: var(--color-neutral-600);">search above, or pick a chakra to start browsing</div>
+    </div>
+  </sc-if>
+
+  <!-- search + trail -->
+  <div style="position: absolute; left: 20px; top: 18px; display: flex; flex-direction: column; gap: 10px; width: 340px;">
+    <div style="position: relative;">
+      <div class="input elev-md" style="display: flex; align-items: center; gap: 8px; min-height: 44px; background: var(--color-neutral-100); transform: rotate(-0.6deg);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent-700)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <input value="{{ query }}" onChange="{{ onQuery }}" onKeyDown="{{ onKey }}" placeholder="A raga, a chakra, or swaras like “G2 N2”" style="flex: 1; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--color-text); outline: none;">
+      </div>
+      <sc-if value="{{ hasResults }}" hint-placeholder-val="{{ false }}">
+        <div class="card elev-lg" style="position: absolute; left: 6px; right: 6px; top: 50px; padding: 8px; gap: 2px; background: var(--color-neutral-100); z-index: 5;">
+          <sc-for list="{{ results }}" as="r" hint-placeholder-count="0">
+            <div onClick="{{ r.click }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 999px; font-size: 14px; cursor: pointer;" style-hover="background: var(--color-accent-100);">
+              <span style="width: 10px; height: 10px; border-radius: 50%; background: {{ r.dot }}; flex: none;"></span>
+              <span style="flex: 1;">{{ r.name }}</span>
+              <span style="font-size: 11px; color: var(--color-neutral-600);">{{ r.meta }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; flex-wrap: wrap;">
+      <sc-for list="{{ crumbs }}" as="c" hint-placeholder-count="0"><span onClick="{{ c.click }}" style="padding: 5px 12px; border-radius: 999px; background: {{ c.bg }}; color: {{ c.fg }}; cursor: pointer; transform: rotate({{ c.rot }}deg);">{{ c.t }}</span></sc-for>
+    </div>
+    <sc-if value="{{ hasRecent }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 12px; color: var(--color-neutral-600); margin-top: 6px;">
+        <span style="font-family: var(--font-heading);">Recent hops</span>
+        <sc-for list="{{ recent }}" as="r" hint-placeholder-count="0"><span onClick="{{ r.click }}" class="tag tag-neutral" style="font-size: 12px; cursor: pointer; transform: rotate({{ r.rot }}deg);" style-hover="background: var(--color-accent-100);">{{ r.name }}</span></sc-for>
+      </div>
+    </sc-if>
+  </div>
+
+  <!-- navigator -->
+  <div style="position: absolute; right: {{ navRight }}px; bottom: 20px; width: 104px; height: 104px; border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%; background: var(--color-neutral-100); box-shadow: var(--shadow-sm); display: grid; place-items: center; transition: right 0.45s;">
+    <svg width="104" height="104" viewBox="-64 -64 128 128">
+      <sc-for list="{{ spokes }}" as="s" hint-placeholder-count="0"><path onClick="{{ s.click }}" d="{{ s.d }}" fill="{{ s.f }}" stroke="var(--color-bg)" stroke-width="1.5" style="cursor: pointer;"></path></sc-for>
+      <circle r="16" fill="var(--color-neutral-100)"></circle>
+    </svg>
+  </div>
+
+  <!-- panel -->
+  <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ false }}">
+    <div onPointerDown="{{ stop }}" style="position: absolute; right: 0; top: 0; width: 360px; height: 100%; background: var(--color-neutral-100); box-shadow: var(--shadow-lg); border-radius: 34px 0 0 30px; padding: 26px 26px 30px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; cursor: default; animation: settle 0.3s ease-out;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div><h2 style="margin: 0; font-size: 28px; transform: rotate(-1deg); transform-origin: left;">{{ p.title }}</h2><div onClick="{{ p.chakraClick }}" style="font-size: 13px; color: var(--color-neutral-600); margin-top: 6px; cursor: pointer;" style-hover="color: var(--color-accent-700);">{{ p.sub }}</div><div style="font-size: 13px; color: var(--color-neutral-700); margin-top: 2px;">{{ p.status }}</div></div>
+        <span onClick="{{ closePanel }}" class="btn btn-icon btn-secondary" style="flex: none; font-size: 16px;">×</span>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;"><sc-for list="{{ p.tags }}" as="t" hint-placeholder-count="0"><span class="tag tag-accent-2">{{ t }}</span></sc-for></div>
+      <sc-if value="{{ p.hasScale }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 12px; color: var(--color-neutral-600);">Arohanam</div>
+          <div style="display: flex; gap: 5px; flex-wrap: wrap;"><sc-for list="{{ p.aro }}" as="s" hint-placeholder-count="0"><span style="width: 30px; height: 30px; border-radius: 9px 11px 10px 12px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: {{ s.bg }}; color: {{ s.fg }}; transform: rotate({{ s.rot }}deg); cursor: pointer;">{{ s.t }}</span></sc-for></div>
+          <div style="font-size: 12px; color: var(--color-neutral-600);">Avarohanam</div>
+          <div style="display: flex; gap: 5px; flex-wrap: wrap;"><sc-for list="{{ p.ava }}" as="s" hint-placeholder-count="0"><span style="width: 30px; height: 30px; border-radius: 11px 9px 12px 10px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: {{ s.bg }}; color: {{ s.fg }}; transform: rotate({{ s.rot }}deg); cursor: pointer;">{{ s.t }}</span></sc-for></div>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap;">
+          <span class="btn btn-primary" style="transform: rotate(-0.8deg);">Play arohanam</span>
+          <span onClick="{{ cycleFocus }}" class="btn btn-secondary" style="transform: rotate(0.6deg);">{{ p.markLabel }}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ p.hasShelves }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px;">
+          <h3 style="margin: 0; font-size: 20px;">Janyas by type</h3>
+          <span style="font-size: 12px; color: var(--color-neutral-600);">{{ p.janyaCount }}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <sc-for list="{{ p.shelves }}" as="sh" hint-placeholder-count="0">
+            <div style="padding: 10px 14px; border-radius: 18px 22px 20px 24px; background: {{ sh.bg }}; display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;"><span style="font-family: var(--font-heading); font-size: 15px;">{{ sh.name }}</span><span style="font-size: 11px; color: var(--color-neutral-600); white-space: nowrap;">{{ sh.desc }} · {{ sh.count }}</span></div>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <sc-for list="{{ sh.named }}" as="j" hint-placeholder-count="0"><span onClick="{{ j.click }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 7px; border-radius: 999px; background: var(--color-neutral-100); font-size: 12px; box-shadow: var(--shadow-sm); cursor: pointer; transform: rotate({{ j.rot }}deg);" style-hover="background: var(--color-accent-100);"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{ j.c }};"></span>{{ j.n }}</span></sc-for>
+                <span style="display: inline-flex; gap: 3px; align-items: center;"><sc-for list="{{ sh.seeds }}" as="s" hint-placeholder-count="0"><span style="width: 5px; height: 5px; border-radius: 50%; background: var(--color-neutral-400);"></span></sc-for></span>
+                <sc-if value="{{ sh.hasMore }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: var(--color-neutral-600);">+{{ sh.more }}</span></sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ p.hasList }}" hint-placeholder-val="{{ false }}">
+        <h3 style="margin: 10px 0 0; font-size: 20px;">{{ p.listTitle }}</h3>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <sc-for list="{{ p.list }}" as="j" hint-placeholder-count="0">
+            <div onClick="{{ j.click }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px; font-size: 14px; cursor: pointer;" style-hover="background: var(--color-accent-100);"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{ j.c }};"></span><span style="flex: 1;">{{ j.n }}</span><span style="font-size: 11px; color: var(--color-neutral-600);">{{ j.meta }}</span></div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ p.hasSongs }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size: 12px; color: var(--color-neutral-600); margin-top: 10px;">Songs</div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><sc-for list="{{ p.songs }}" as="g" hint-placeholder-count="0"><div style="display: flex; gap: 8px; align-items: center; font-size: 13px; padding: 8px 12px; border-radius: 999px; background: var(--color-surface);"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent);"></span>{{ g }}</div></sc-for></div>
+      </sc-if>
+      <sc-if value="{{ p.hasScale }}" hint-placeholder-val="{{ false }}"><div style="margin-top: auto; padding-top: 14px; font-size: 13px;"><a href="#">Open on Raga Surabhi ↗</a></div></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showHint }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; right: {{ navRight }}px; top: 18px; font-size: 12px; color: var(--color-neutral-600); text-align: right; transition: right 0.45s;">tap = focus · drag = move · right-click = mark progress</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800}}">
+const MELA = ['Kanakangi','Ratnangi','Ganamurti','Vanaspati','Manavati','Tanarupi','Senavati','Hanumatodi','Dhenuka','Natakapriya','Kokilapriya','Rupavati','Gayakapriya','Vakulabharanam','Mayamalavagowla','Chakravakam','Suryakantam','Hatakambari','Jhankaradhvani','Natabhairavi','Kiravani','Kharaharapriya','Gourimanohari','Varunapriya','Mararanjani','Charukesi','Sarasangi','Harikambhoji','Sankarabharanam','Naganandini','Yagapriya','Ragavardhini','Gangeyabhushani','Vagadheeswari','Sulini','Chalanata','Salagam','Jalarnavam','Jhalavarali','Navaneetam','Pavani','Raghupriya','Gavambhodi','Bhavapriya','Shubhapantuvarali','Shadvidamargini','Suvarnangi','Divyamani','Dhavalambari','Namanarayani','Kamavardhini','Ramapriya','Gamanasrama','Vishwambhari','Shamalangi','Shanmukhapriya','Simhendramadhyamam','Hemavati','Dharmavati','Nitimati','Kantamani','Rishabhapriya','Latangi','Vachaspati','Mechakalyani','Chitrambari','Sucharitra','Jyotiswarupini','Dhatuvardhani','Nasikabhushani','Kosalam','Rasikapriya'];
+const COUNTS = [12,7,5,4,3,1,5,25,5,12,10,2,5,14,58,25,13,4,6,47,19,108,10,1,5,7,14,108,71,4,7,6,1,10,5,4,2,2,8,1,5,4,6,3,14,6,4,5,5,4,18,13,11,7,3,12,10,12,13,7,3,5,11,16,31,5,1,4,4,3,2,4];
+const CHAKRA = ['Indu','Netra','Agni','Veda','Bana','Rutu','Rishi','Vasu','Brahma','Disi','Rudra','Aditya'];
+const CH_SW = ['R₁ G₁','R₁ G₂','R₁ G₃','R₂ G₂','R₂ G₃','R₃ G₃','R₁ G₁','R₁ G₂','R₁ G₃','R₂ G₂','R₂ G₃','R₃ G₃'];
+const MELA_SCALE = { 28: 'S R2 G3 M1 P D2 N2 S', 22: 'S R2 G2 M1 P D2 N2 S', 29: 'S R2 G3 M1 P D2 N3 S', 65: 'S R2 G3 M2 P D2 N3 S', 20: 'S R2 G2 M1 P D1 N2 S', 15: 'S R1 G3 M1 P D1 N3 S', 8: 'S R1 G2 M1 P D1 N2 S', 16: 'S R1 G3 M1 P D2 N2 S', 56: 'S R2 G2 M2 P D1 N2 S', 57: 'S R2 G2 M2 P D1 N3 S' };
+const MELA_SIM = { 28: [29, 22], 22: [28, 20], 29: [28, 65], 65: [29], 20: [22, 8], 15: [16], 16: [15], 8: [20], 56: [57], 57: [56] };
+// janyas: name, parent, shelf, progress, aro, ava, similar names, songs
+const J = [
+  ['Kambhoji', 28, 'Shadava', 'g', 'S R2 G3 M1 P D2 S', 'S N2 D2 P M1 G3 R2 S', ['Kedaragowla', 'Yadukula Kambhoji', 'Harikambhoji'], ['O Rangasayee · Tyagaraja', 'Sri Subrahmanyaya Namaste · Dikshitar']],
+  ['Mohanam', 28, 'Audava', 'g', 'S R2 G3 P D2 S', 'S D2 P G3 R2 S', ['Hamsadhwani', 'Bilahari', 'Suddha Saveri'], ['Nannu Palimpa · Tyagaraja', 'Kapali · Papanasam Sivan']],
+  ['Kedaragowla', 28, 'Audava', 'a', 'S R2 M1 P N2 S', 'S N2 D2 P M1 G3 R2 S', ['Kambhoji', 'Surutti', 'Yadukula Kambhoji', 'Narayanagowla'], ['Tulasi Bilva · Tyagaraja', 'Venugana Loluni · Tyagaraja']],
+  ['Surutti', 28, 'Vakra', 'n', 'S R2 M1 P N2 S', 'S N2 D2 P M1 G3 P M1 R2 S', ['Kedaragowla', 'Khamas'], ['Geetarthamu · Tyagaraja']],
+  ['Sahana', 28, 'Bhashanga', 'a', 'S R2 G3 M1 P M1 D2 N2 S', 'S N2 D2 P M1 G3 M1 R2 G3 R2 S', ['Dwijavanthi', 'Nattakurinji'], ['Giripai · Tyagaraja']],
+  ['Nattakurinji', 28, 'Vakra', 'a', 'S R2 G3 M1 N2 D2 N2 P D2 N2 S', 'S N2 D2 M1 G3 M1 P G3 R2 S', ['Sahana', 'Kambhoji'], ['Manasu Vishaya · Tyagaraja']],
+  ['Yadukula Kambhoji', 28, 'Audava', 'n', 'S R2 M1 P D2 S', 'S N2 D2 P M1 G3 R2 S', ['Kambhoji', 'Kedaragowla'], []],
+  ['Bahudari', 28, 'Vakra', 'n', 'S G3 M1 P D2 N2 S', 'S N2 P M1 G3 S', ['Kambhoji'], ['Brova Barama · Tyagaraja']],
+  ['Khamas', 28, 'Bhashanga', 'n', 'S M1 G3 M1 P D2 N2 S', 'S N2 D2 P M1 G3 R2 S', ['Surutti', 'Harikambhoji'], ['Sujana Jeevana · Tyagaraja']],
+  ['Dwijavanthi', 28, 'Bhashanga', 'n', 'S R2 M1 G3 M1 P D2 S', 'S N2 D2 P M1 G3 M1 R2 G2 R2 S', ['Sahana'], ['Akhilandeswari · Dikshitar']],
+  ['Kapi Narayani', 28, 'Shadava', 'n', 'S R2 M1 P D2 N2 S', 'S N2 D2 P M1 R2 S', ['Kedaragowla'], []],
+  ['Nagaswaravali', 28, 'Audava', 'n', 'S G3 M1 P D2 S', 'S D2 P M1 G3 S', ['Mohanam'], []],
+  ['Harikedaragowla', 28, 'Sampurna', 'n', 'S R2 M1 P N2 D2 N2 S', 'S N2 D2 P M1 G3 R2 S', ['Kedaragowla'], []],
+  ['Jhinjhoti', 28, 'Sampurna', 'n', 'S G3 M1 P D2 N2 S', 'S N2 D2 P M1 G3 R2 S', ['Khamas'], []],
+  ['Navarasa Kannada', 28, 'Vakra', 'n', 'S G3 M1 P S', 'S N2 D2 M1 G3 R2 S', ['Bahudari'], []],
+  ['Balahamsa', 28, 'Vakra', 'n', 'S R2 M1 P D2 S', 'S N2 D2 P M1 R2 M1 G3 S', ['Kedaragowla'], []],
+  ['Bilahari', 29, 'Audava', 'g', 'S R2 G3 P D2 S', 'S N3 D2 P M1 G3 R2 S', ['Mohanam', 'Hamsadhwani'], ['Na Jeevadhara · Tyagaraja']],
+  ['Hamsadhwani', 29, 'Audava', 'g', 'S R2 G3 P N3 S', 'S N3 P G3 R2 S', ['Mohanam', 'Bilahari'], ['Vatapi Ganapatim · Dikshitar']],
+  ['Arabhi', 29, 'Audava', 'a', 'S R2 M1 P D2 S', 'S N3 D2 P M1 G3 R2 S', ['Kedaragowla', 'Suddha Saveri'], []],
+  ['Begada', 29, 'Vakra', 'n', 'S G3 R2 G3 M1 P D2 P S', 'S N2 D2 P M1 G3 R2 S', ['Kedaragowla'], []],
+  ['Atana', 29, 'Bhashanga', 'n', 'S R2 M1 P N3 S', 'S N3 D2 P M1 P G3 R2 S', ['Arabhi'], []],
+  ['Kedaram', 29, 'Vakra', 'n', 'S M1 G3 M1 P N3 S', 'S N3 P M1 G3 R2 S', ['Hamsadhwani'], []],
+  ['Suddha Saveri', 29, 'Audava', 'g', 'S R2 M1 P D2 S', 'S D2 P M1 R2 S', ['Mohanam', 'Arabhi'], []],
+  ['Abhogi', 22, 'Audava', 'g', 'S R2 G2 M1 D2 S', 'S D2 M1 G2 R2 S', ['Sriranjani'], ['Nannu Brova · Tyagaraja']],
+  ['Sriranjani', 22, 'Shadava', 'g', 'S R2 G2 M1 D2 N2 S', 'S N2 D2 M1 G2 R2 S', ['Abhogi'], ['Marubalka · Tyagaraja']],
+  ['Hindolam', 22, 'Audava', 'g', 'S G2 M1 D1 N2 S', 'S N2 D1 M1 G2 S', ['Abheri'], ['Samajavaragamana · Tyagaraja']],
+  ['Abheri', 22, 'Audava', 'a', 'S G2 M1 P N2 S', 'S N2 D2 P M1 G2 R2 S', ['Hindolam', 'Kharaharapriya'], ['Nagumomu · Tyagaraja']],
+  ['Kanada', 22, 'Vakra', 'n', 'S R2 G2 M1 D2 N2 S', 'S N2 P M1 G2 M1 R2 S', ['Abheri'], []],
+  ['Sri', 22, 'Vakra', 'n', 'S R2 M1 P N2 S', 'S N2 P D2 N2 P M1 R2 G2 R2 S', ['Kanada'], ['Endaro Mahanubhavulu · Tyagaraja']],
+  ['Bhairavi', 20, 'Bhashanga', 'g', 'S R2 G2 M1 P D2 N2 S', 'S N2 D1 P M1 G2 R2 S', ['Kharaharapriya'], ['Viriboni · Adiyappayya']],
+  ['Hamsanadam', 65, 'Audava', 'a', 'S R2 M2 P N3 S', 'S N3 P M2 R2 S', ['Hamsadhwani'], ['Bantureethi · Tyagaraja']],
+  ['Saranga', 65, 'Bhashanga', 'n', 'S R2 G3 M2 P D2 N3 S', 'S N3 D2 P M2 R2 G3 M1 R2 S', ['Hamsanadam'], []],
+  ['Malahari', 15, 'Audava', 'g', 'S R1 M1 P D1 S', 'S D1 P M1 G3 R1 S', ['Saveri'], ['Lambodara · Purandaradasa']],
+  ['Saveri', 15, 'Audava', 'a', 'S R1 M1 P D1 S', 'S N3 D1 P M1 G3 R1 S', ['Malahari', 'Arabhi'], []],
+  ['Narayanagowla', 28, 'Vakra', 'n', 'S R2 M1 P N2 S', 'S N2 D2 P M1 G3 R2 S', ['Kedaragowla'], []],
+  ['Sindhu Bhairavi', 20, 'Bhashanga', 'a', 'S R1 G2 M1 P D1 N2 S', 'S N2 D1 P M1 G2 R1 S', ['Bhairavi'], []],
+];
+const SHELVES = [['Audava', '5 notes'], ['Shadava', '6 notes'], ['Sampurna', '7 notes'], ['Vakra', 'zig-zag scale'], ['Bhashanga', 'borrows a note']];
+const SHELF_TOTALS = { 28: [26, 17, 24, 29, 12], 22: [30, 18, 22, 26, 12], 29: [18, 12, 15, 17, 9] };
+const SAGE = 'var(--color-accent-2-500)', SAGE_D = 'var(--color-accent-2-700)', AMBER = 'var(--color-accent-400)', GREY = 'var(--color-neutral-400)', INK = 'var(--color-neutral-800)', MUTED = 'var(--color-neutral-600)', FAINT = 'var(--color-neutral-300)', HEAD = 'var(--font-heading)', BODY = 'var(--font-body)';
+const hash = (s) => { let x = 0; for (const ch of String(s)) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return ((x % 1000) / 1000); };
+const jit = (s, amt) => (hash(s) - 0.5) * 2 * amt;
+const P = (cx, cy, r, deg) => { const a = deg * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+const blobRadius = (s) => { const a = 44 + hash(s) * 12, b = 100 - a, c = 46 + hash(s + 'x') * 10, d = 100 - c, e = 48 + hash(s + 'y') * 8, f = 100 - e, g = 45 + hash(s + 'z') * 10, hh = 100 - g; return `${a}% ${b}% ${c}% ${d}% / ${e}% ${f}% ${g}% ${hh}%`; };
+const wobbleRing = (cx, cy, r, seed) => { const pts = []; for (let i = 0; i < 40; i++) { const rr = r + jit(seed + i, 4); pts.push(P(cx, cy, rr, i * 9)); } let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`; for (let i = 1; i <= 40; i++) { const [x, y] = pts[i % 40]; d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; } return d; };
+const sketchEdge = (x1, y1, x2, y2, seed) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1; const off = jit(seed, 14); return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / len * off).toFixed(1)} ${(my + dx / len * off).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+const wedge = (r0, r1, a0, a1) => { const [ax, ay] = P(0, 0, r1, a0), [bx, by] = P(0, 0, r1, a1), [cx, cy] = P(0, 0, r0, a1), [dx, dy] = P(0, 0, r0, a0); return `M${ax} ${ay} A${r1} ${r1} 0 0 1 ${bx} ${by} L${cx} ${cy} A${r0} ${r0} 0 0 0 ${dx} ${dy} Z`; };
+const anchorFor = (deg) => { const c = Math.cos(deg * Math.PI / 180); return c < -0.25 ? 'translate(-100%, -50%)' : c > 0.25 ? 'translate(0, -50%)' : 'translate(-50%, -50%)'; };
+const SUB = { '1': '₁', '2': '₂', '3': '₃' };
+const swaraChip = (tok, i) => { const role = tok[0]; const t = tok.replace(/[123]/, (d) => SUB[d]); const bg = role === 'S' ? 'var(--color-neutral-800)' : role === 'R' ? 'var(--color-accent-500)' : role === 'G' ? 'var(--color-accent-2-600)' : role === 'M' ? 'var(--color-neutral-500)' : role === 'P' ? 'var(--color-accent-800)' : role === 'D' ? 'var(--color-accent-2-800)' : 'var(--color-accent-300)'; return { t, bg, fg: role === 'N' ? 'var(--color-accent-900)' : 'var(--color-neutral-100)', rot: jit(tok + i, 4).toFixed(1) }; };
+const progColor = (p) => p === 'g' ? SAGE : p === 'a' ? AMBER : GREY;
+
+class Component extends DCLogic {
+  state = { focus: null, history: [], recent: [], query: '', progress: {}, pos: {}, panelOpen: true, w: window.innerWidth || 1200, h: window.innerHeight || 800, bloom: null };
+  stageRef = React.createRef();
+  drag = null;
+
+  componentDidMount() {
+    this.onMove = (e) => this.moveDrag(e); this.onUp = (e) => this.endDrag(e); this.onResize = () => this.measure();
+    window.addEventListener('pointermove', this.onMove); window.addEventListener('pointerup', this.onUp); window.addEventListener('resize', this.onResize);
+    const de = document.documentElement; if (de.clientWidth && de.clientHeight) this.setState({ w: de.clientWidth, h: de.clientHeight });
+    this.poll = setInterval(() => { this.observe(); this.measure(); if (this.observed && this.state.w === (this.observed.clientWidth || -1)) { clearInterval(this.poll); this.poll = null; } }, 120);
+    setTimeout(() => { if (this.poll) { clearInterval(this.poll); this.poll = null; } }, 15000);
+  }
+  componentDidUpdate() { this.observe(); }
+  observe() { const el = this.stageRef.current; if (!el || this.observed === el) return; this.observed = el; this.ro && this.ro.disconnect(); this.ro = new ResizeObserver(() => this.measure()); this.ro.observe(el); this.measure(); }
+  componentWillUnmount() { this.poll && clearInterval(this.poll); this.ro && this.ro.disconnect(); window.removeEventListener('pointermove', this.onMove); window.removeEventListener('pointerup', this.onUp); window.removeEventListener('resize', this.onResize); }
+  measure() { const el = this.stageRef.current; if (!el) return; const w = el.clientWidth, h = el.clientHeight; if (w && h && (w !== this.state.w || h !== this.state.h)) this.setState({ w, h }); }
+
+  // ---- data lookups
+  janya(name) { return J.find((j) => j[0] === name); }
+  isMela(id) { return /^m\d+$/.test(id); }
+  isChakra(id) { return /^c\d+$/.test(id); }
+  nameOf(id) { if (this.isMela(id)) return MELA[+id.slice(1) - 1]; if (this.isChakra(id)) return CHAKRA[+id.slice(1) - 1]; return id; }
+  progressOf(id) { if (this.state.progress[id]) return this.state.progress[id]; const j = this.janya(id); if (j) return j[3]; if (this.isMela(id)) { const kids = J.filter((x) => x[1] === +id.slice(1)); const g = kids.filter((x) => this.progressOf(x[0]) === 'g').length; return g >= 3 ? 'g' : g >= 1 ? 'a' : 'n'; } return 'n'; }
+  colorOf(id) { return progColor(this.progressOf(id)); }
+
+  // ---- actions
+  focus(id) {
+    if (!id) return;
+    this.setState((s) => { const history = s.focus === id ? s.history : [...s.history.filter((h) => h !== id), id]; const recent = s.focus && s.focus !== id ? [s.focus, ...s.recent.filter((r) => r !== s.focus && r !== id)].slice(0, 5) : s.recent; return { focus: id, history, recent, query: '', panelOpen: true }; });
+  }
+  crumbTo(i) { this.setState((s) => ({ focus: i < 0 ? null : s.history[i], history: i < 0 ? [] : s.history.slice(0, i + 1), query: '' })); }
+  cycle(id) { const order = ['n', 'a', 'g']; const cur = this.progressOf(id); const next = order[(order.indexOf(cur) + 1) % 3]; this.setState((s) => ({ progress: { ...s.progress, [id]: next }, bloom: next === 'g' ? id + ':' + Date.now() : s.bloom })); }
+
+  startDrag(id, e) { e.stopPropagation(); e.preventDefault(); this.drag = { id, x0: e.clientX, y0: e.clientY, moved: false, key: this.state.focus + '|' + id, start: this.state.pos[this.state.focus + '|' + id] || { dx: 0, dy: 0 } }; }
+  moveDrag(e) { const d = this.drag; if (!d) return; const dx = e.clientX - d.x0, dy = e.clientY - d.y0; if (!d.moved && Math.hypot(dx, dy) < 4) return; d.moved = true; if (d.id === this.state.focus) return; this.setState((s) => ({ pos: { ...s.pos, [d.key]: { dx: d.start.dx + dx, dy: d.start.dy + dy } } })); }
+  endDrag(e) { const d = this.drag; this.drag = null; if (!d) return; if (!d.moved) this.focus(d.id); }
+
+  // ---- layout
+  layout() {
+    const { focus, w, h, panelOpen, pos, bloom } = this.state;
+    const open = !!focus && panelOpen; const stageW = open ? w - 360 : w; const cx = stageW / 2, cy = h / 2 + 24;
+    const nodes = [], edges = [], rings = [], captions = [];
+    // outer ring must clear: left label margin (110), bottom (40), top-left chrome column (~170px tall) which ring 2 reaches at -135°
+    const fit = Math.min(cx - 110, h - cy - 44, (cy - 60), (cx - 20) / Math.SQRT2 + 40);
+    const scale = Math.max(0.6, Math.min(1, fit / 300));
+    const r1 = Math.max(110, 140 * scale), r2 = Math.min(fit, Math.max(r1 + 95, 240 * scale)), r3 = r2 + Math.max(50, 60 * scale);
+    const small = scale < 0.8;
+    const mk = (id, x, y, s, opts = {}) => { const k = focus + '|' + id; const off = pos[k] || { dx: 0, dy: 0 }; x += off.dx; y += off.dy; const isF = id === focus; const b = bloom && bloom.startsWith(id + ':'); const label = opts.label ?? this.nameOf(id); const deg = opts.deg ?? -90; const lr = s / 2 + 10; let lx = x, ly = y + lr + 6, lt = 'translate(-50%, 0)'; if (!isF && opts.radial) { [lx, ly] = P(x, y, lr, deg); lt = anchorFor(deg); if (Math.cos(deg * Math.PI / 180) < -0.25 && lx - label.length * (opts.fs || 12) * 0.58 < 12) { lx = x; ly = y + lr + 4; lt = 'translate(-50%, 0)'; } } if (isF) { ly = y - s / 2 - 34; } nodes.push({ id, x: +x.toFixed(1), y: +y.toFixed(1), s, bg: opts.bg || this.colorOf(id), br: blobRadius(id), rot: jit(id, 6).toFixed(1), sh: isF ? `0 0 0 ${8 * scale}px ${this.progressOf(id) === 'g' ? 'var(--color-accent-2-200)' : this.progressOf(id) === 'a' ? 'var(--color-accent-200)' : 'var(--color-neutral-200)'}` : opts.sh || 'none', cursor: isF ? 'default' : 'grab', anim: b ? 'bloom 0.7s cubic-bezier(.2,1.2,.4,1)' : 'none', label, lx: +lx.toFixed(1), ly: +ly.toFixed(1), lt, fs: opts.fs || 12, ff: opts.ff || BODY, lc: opts.lc || INK, down: (e) => this.startDrag(id, e), ctx: (e) => { e.preventDefault(); this.cycle(id); } }); return [x, y]; };
+    const edge = (x1, y1, x2, y2, seed, c, da, wdt) => edges.push({ d: sketchEdge(x1, y1, x2, y2, seed), c, da: da || '', w: wdt || 1.6 });
+
+    if (!focus) {
+      const rh = Math.max(170, Math.min(Math.max(215, r2), h - cy - 60, cx - 70));
+      rings.push({ d: wobbleRing(cx, cy, rh, 'home'), c: 'var(--color-neutral-200)', da: '2 8' });
+      CHAKRA.forEach((c, i) => { const deg = -90 + i * 30; const [x, y] = P(cx, cy, rh, deg); const cnt = COUNTS.slice(i * 6, i * 6 + 6).reduce((a, b) => a + b, 0); const s = (54 + Math.sqrt(cnt) * 2.4) * scale; mk('c' + (i + 1), x, y, s, { bg: 'var(--color-surface)', sh: 'var(--shadow-sm)', label: '', fs: 15 }); captions.push({ x, y, t: c, bg: 'transparent', fg: INK, sh: 'none', rot: jit(c, 4).toFixed(1), cursor: 'pointer', click: () => this.focus('c' + (i + 1)), ff: HEAD }); captions.push({ x, y: y + s / 2 + 12, t: `${cnt} janyas`, bg: 'transparent', fg: MUTED, sh: 'none', rot: 0, cursor: 'default', click: null }); });
+      return { nodes, edges, rings, captions, cx, cy };
+    }
+
+    const fs = 20;
+    if (this.isChakra(focus)) {
+      const ci = +focus.slice(1) - 1;
+      rings.push({ d: wobbleRing(cx, cy, r1 + 30, focus), c: 'var(--color-neutral-200)', da: '' });
+      mk(focus, cx, cy, 80 * scale, { bg: 'var(--color-surface)', fs, ff: HEAD, lc: INK });
+      captions.push({ x: cx, y: cy + 40 * scale + 34, t: `Chakra ${ci + 1} · ${CH_SW[ci]} · ${ci < 6 ? 'M₁' : 'M₂'}`, bg: 'transparent', fg: MUTED, sh: 'none', rot: 0, cursor: 'default', click: null });
+      for (let k = 0; k < 6; k++) { const mi = ci * 6 + k; const deg = -90 + k * 60; const [x, y] = P(cx, cy, r1 + 30, deg); edge(cx, cy, x, y, 'e' + mi, 'var(--color-neutral-300)'); mk('m' + (mi + 1), x, y, (16 + Math.sqrt(COUNTS[mi]) * 2.6) * scale, { deg, radial: true, label: `#${mi + 1} ${MELA[mi]} · ${COUNTS[mi]}`, fs: 12.5 }); }
+      return { nodes, edges, rings, captions, cx, cy };
+    }
+
+    rings.push({ d: wobbleRing(cx, cy, r1, focus + 'r1'), c: 'var(--color-neutral-200)', da: '' });
+    rings.push({ d: wobbleRing(cx, cy, r2, focus + 'r2'), c: 'var(--color-neutral-200)', da: '2 7' });
+    mk(focus, cx, cy, 76 * scale, { fs, ff: HEAD, lc: this.progressOf(focus) === 'g' ? SAGE_D : 'var(--color-accent-800)' });
+
+    let ring1 = [], ring2 = [], haloCount = 0, chakraIdx;
+    if (this.isMela(focus)) {
+      const n = +focus.slice(1); chakraIdx = Math.floor((n - 1) / 6);
+      const kids = J.filter((j) => j[1] === n).sort((a, b) => ['g', 'a', 'n'].indexOf(this.progressOf(a[0])) - ['g', 'a', 'n'].indexOf(this.progressOf(b[0]))).slice(0, 12);
+      ring1 = kids.map((j) => j[0]); haloCount = Math.max(0, COUNTS[n - 1] - ring1.length);
+      ring2 = (MELA_SIM[n] || []).map((m) => 'm' + m);
+    } else {
+      const j = this.janya(focus); const n = j[1]; chakraIdx = Math.floor((n - 1) / 6);
+      const sibs = J.filter((x) => x[1] === n && x[0] !== focus).sort((a, b) => ['g', 'a', 'n'].indexOf(this.progressOf(a[0])) - ['g', 'a', 'n'].indexOf(this.progressOf(b[0]))).slice(0, 8);
+      ring1 = ['m' + n, ...sibs.map((x) => x[0])];
+      ring2 = j[6].filter((nm) => nm !== MELA[n - 1]).filter((nm) => this.janya(nm) && !ring1.includes(nm));
+      ring1 = ring1.filter((id) => !ring2.includes(id));
+    }
+    ring1.forEach((id, i) => { const deg = -90 + i * (360 / ring1.length); const [x, y] = P(cx, cy, r1, deg); const isParent = this.isMela(id) && !this.isMela(focus); const quiet = small && !isParent && this.progressOf(id) === 'n'; const [nx, ny] = mk(id, x, y, (isParent ? 34 : 18) * scale, { deg, radial: true, label: quiet ? '' : undefined, fs: isParent ? 14 : 12, ff: isParent ? HEAD : BODY, sh: isParent ? '0 0 0 5px var(--color-neutral-200)' : 'none' }); edge(cx, cy, nx, ny, focus + id, 'var(--color-neutral-300)'); });
+    ring2.forEach((id, i) => { const n2 = ring2.length; const deg = open ? (n2 === 1 ? 180 : n2 === 2 ? 150 + i * 60 : 110 + i * (140 / (n2 - 1))) : -60 + i * (360 / Math.max(n2, 3)); const [x, y] = P(cx, cy, r2, deg); const [nx, ny] = mk(id, x, y, (this.isMela(id) ? 26 : 18) * scale, { deg, radial: true, fs: this.isMela(id) ? 13 : 12, ff: this.isMela(id) ? HEAD : BODY }); edge(cx, cy, nx, ny, focus + id + 's', 'var(--color-accent-400)', '5 6'); });
+    if (ring2.length) { const [qx, qy] = P(cx, cy, r2 + 30, 135); captions.push({ x: qx, y: qy, t: this.isMela(focus) ? 'one swara apart' : 'close relatives', bg: 'var(--color-accent-100)', fg: 'var(--color-accent-800)', sh: 'none', rot: jit(focus, 3).toFixed(1), cursor: 'default', click: null }); }
+    if (haloCount) { for (let i = 0; i < Math.min(haloCount, 96); i++) { const deg = -90 + i * (360 / Math.min(haloCount, 96)) + 1.9; const [x, y] = P(cx, cy, r3, deg); nodes.push({ id: 'h' + i, x: +x.toFixed(1), y: +y.toFixed(1), s: 5, bg: FAINT, br: '50%', rot: 0, sh: 'none', cursor: 'default', anim: 'none', label: '', lx: x, ly: y, lt: '', fs: 10, ff: BODY, lc: INK, down: (e) => e.stopPropagation(), ctx: (e) => e.preventDefault() }); } const [hx, hy] = P(cx, cy, r3 + 10, 120); captions.push({ x: Math.max(hx, 130), y: Math.min(hy, h - 28), t: `${haloCount} more · see the shelves in the panel`, bg: 'var(--color-neutral-100)', fg: INK, sh: 'var(--shadow-sm)', rot: jit(focus + 'h', 2).toFixed(1), cursor: 'pointer', click: () => this.setState({ panelOpen: true }) }); }
+    if (!open) { const [kx, ky] = P(cx, cy, r2 + 30, -135); captions.push({ x: kx, y: ky, t: `Chakra ${chakraIdx + 1} · ${CHAKRA[chakraIdx]}`, bg: 'var(--color-surface)', fg: MUTED, sh: 'none', rot: jit(focus + 'c', 3).toFixed(1), cursor: 'pointer', click: () => this.focus('c' + (chakraIdx + 1)) }); }
+    return { nodes, edges, rings, captions, cx, cy };
+  }
+
+  panel() {
+    const f = this.state.focus; if (!f) return { title: '' };
+    const click = (id) => () => this.focus(id);
+    const chakraClick = this.isChakra(f) ? null : () => this.focus('c' + (Math.floor(((this.isMela(f) ? +f.slice(1) : this.janya(f)[1]) - 1) / 6) + 1));
+    const markLabel = { n: 'Mark familiar', a: 'Mark learnt', g: 'Reset to not yet' }[this.progressOf(f)];
+    if (this.isChakra(f)) { const ci = +f.slice(1) - 1; return { title: CHAKRA[ci], sub: `Chakra ${ci + 1} of 12 · shared swaras ${CH_SW[ci]} · ${ci < 6 ? 'M₁' : 'M₂'}`, tags: ['Grouping, not a raga'], hasScale: false, hasShelves: false, hasList: true, listTitle: 'Six melakartas', list: Array.from({ length: 6 }, (_, k) => { const mi = ci * 6 + k; return { n: `#${mi + 1} ${MELA[mi]}`, c: this.colorOf('m' + (mi + 1)), meta: `${COUNTS[mi]} janyas`, click: click('m' + (mi + 1)) }; }), hasSongs: false, markLabel }; }
+    if (this.isMela(f)) {
+      const n = +f.slice(1); const ci = Math.floor((n - 1) / 6); const scale = MELA_SCALE[n];
+      const kids = J.filter((j) => j[1] === n); const totals = SHELF_TOTALS[n] || SHELVES.map((_, i) => Math.max(kids.filter((j) => j[2] === SHELVES[i][0]).length, Math.round(COUNTS[n - 1] / 5)));
+      const shelves = SHELVES.map(([name, desc], i) => { const named = kids.filter((j) => j[2] === name).map((j) => ({ n: j[0], c: this.colorOf(j[0]), rot: jit(j[0], 2).toFixed(1), click: click(j[0]) })); const total = Math.max(totals[i], named.length); const more = total - named.length; return { name, desc, count: `${total}`, bg: i % 2 ? 'var(--color-neutral-200)' : 'var(--color-surface)', named, seeds: Array.from({ length: Math.min(10, more) }), more, hasMore: more > 0 }; });
+      return { chakraClick, title: MELA[n - 1], sub: `Melakarta #${n} · Chakra ${ci + 1} (${CHAKRA[ci]}) ↗`, status: `${COUNTS[n - 1]} janyas · ${kids.filter((j) => this.progressOf(j[0]) === 'g').length} learnt`, tags: ['Sampurna', 'Parent scale'], hasScale: !!scale, aro: scale ? scale.split(' ').map(swaraChip) : [], ava: scale ? scale.split(' ').reverse().map(swaraChip) : [], hasShelves: true, janyaCount: `${COUNTS[n - 1]} janyas`, shelves, hasList: false, hasSongs: false, markLabel };
+    }
+    const j = this.janya(f); const tags = [j[2] === 'Vakra' ? 'Vakra' : j[2] === 'Bhashanga' ? 'Bhashanga' : j[2], j[2] === 'Bhashanga' ? '' : 'Upanga'].filter(Boolean);
+    const rel = j[6].filter((nm) => this.janya(nm)).map((nm) => ({ n: nm, c: this.colorOf(nm), meta: `janya of ${MELA[this.janya(nm)[1] - 1]}`, click: click(nm) }));
+    const pr = this.progressOf(f);
+    return { chakraClick, title: j[0], sub: `Janya of #${j[1]} ${MELA[j[1] - 1]} · Chakra ${Math.floor((j[1] - 1) / 6) + 1} ${CHAKRA[Math.floor((j[1] - 1) / 6)]} ↗`, status: `${pr === 'g' ? 'Learnt' : pr === 'a' ? 'Familiar' : 'Not yet'}${j[7].length ? ` · ${j[7].length} song${j[7].length > 1 ? 's' : ''}` : ''}`, tags, hasScale: true, aro: j[4].split(' ').map(swaraChip), ava: j[5].split(' ').map(swaraChip), hasShelves: false, hasList: rel.length > 0, listTitle: 'Close relatives', list: rel, hasSongs: j[7].length > 0, songs: j[7], markLabel };
+  }
+
+  renderVals() {
+    const { focus, history, recent, query, panelOpen, w, h } = this.state;
+    const L = this.layout();
+    const q = query.trim().toLowerCase();
+    const results = q.length < 2 ? [] : [
+      ...J.filter((j) => j[0].toLowerCase().includes(q)).map((j) => ({ id: j[0], name: j[0], meta: `janya of ${MELA[j[1] - 1]}`, dot: this.colorOf(j[0]) })),
+      ...MELA.map((m, i) => [m, i]).filter(([m]) => m.toLowerCase().includes(q)).map(([m, i]) => ({ id: 'm' + (i + 1), name: m, meta: `melakarta #${i + 1}`, dot: this.colorOf('m' + (i + 1)) })),
+      ...CHAKRA.map((c, i) => [c, i]).filter(([c]) => c.toLowerCase().includes(q)).map(([c, i]) => ({ id: 'c' + (i + 1), name: c, meta: `chakra ${i + 1}`, dot: 'var(--color-surface)' }))
+    ].slice(0, 7).map((r) => ({ ...r, click: () => this.focus(r.id) }));
+    const chakraOf = (id) => this.isChakra(id) ? +id.slice(1) - 1 : this.isMela(id) ? Math.floor((+id.slice(1) - 1) / 6) : Math.floor((this.janya(id)[1] - 1) / 6);
+    const cur = focus ? chakraOf(focus) : -1;
+    const crumbs = [{ t: 'Home', i: -1 }, ...history.map((id, i) => ({ t: this.nameOf(id), i }))].map((c, k, arr) => ({ t: c.t, bg: k === arr.length - 1 ? (focus && this.progressOf(focus) === 'g' ? 'var(--color-accent-2-600)' : 'var(--color-accent)') : 'var(--color-neutral-200)', fg: k === arr.length - 1 ? 'var(--color-bg)' : MUTED, rot: jit(c.t, 2).toFixed(1), click: () => this.crumbTo(c.i) }));
+    const open = !!focus && panelOpen;
+    return {
+      stageRef: this.stageRef, w, h, cx: L.cx, cy: L.cy, nodes: L.nodes, edges: L.edges, rings: L.rings, captions: L.captions,
+      isHome: !focus, query, onQuery: (e) => this.setState({ query: e.target.value }), onKey: (e) => { if (e.key === 'Enter' && results[0]) this.focus(results[0].id); if (e.key === 'Escape') this.setState({ query: '' }); },
+      hasResults: results.length > 0, results, crumbs,
+      hasRecent: recent.length > 0, recent: recent.map((id) => ({ name: this.nameOf(id), rot: jit(id, 2).toFixed(1), click: () => this.focus(id) })),
+      spokes: CHAKRA.map((c, i) => { const kids = J.filter((j) => Math.floor((j[1] - 1) / 6) === i); const g = kids.filter((j) => this.progressOf(j[0]) === 'g').length; return { d: wedge(20, 56, -90 + i * 30 + 1.5, -60 + i * 30 - 1.5), f: i === cur ? 'var(--color-accent)' : g >= 3 ? SAGE : g >= 1 ? 'var(--color-accent-2-300)' : FAINT, click: () => this.focus('c' + (i + 1)) }; }),
+      navRight: open ? 380 : 20, panelOpen: open, showHint: !open || w > 1150, p: this.panel(),
+      closePanel: () => this.setState({ panelOpen: false }), cycleFocus: () => this.cycle(focus),
+      stop: (e) => e.stopPropagation(), stageDown: () => { if (this.state.query) this.setState({ query: '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

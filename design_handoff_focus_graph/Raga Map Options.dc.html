@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/organic-8156f0ef-1ad5-42be-9a24-4ef6da99a46b/styles.css">
+  <script src="_ds/organic-8156f0ef-1ad5-42be-9a24-4ef6da99a46b/_ds_bundle.js"></script>
+  <style>
+    body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); }
+    a { color: var(--color-accent-700); } a:hover { color: var(--color-accent-900); }
+    @keyframes bloom { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  </style>
+</helmet>
+
+<section style="padding: 40px 48px 64px; display: flex; flex-direction: column; gap: 28px;">
+  <div style="display: flex; flex-direction: column; gap: 8px; max-width: 760px;">
+    <h1 style="font-size: 40px; margin: 0;">RaagaSudhaRasa · raga map, three directions</h1>
+    <p style="font-size: 15px; color: var(--color-neutral-700); margin: 0; text-wrap: pretty;">Each mockup is one screen (1180 × 740) with three states: first open, Harikambhoji with its 108 janyas opened, and a green-heavy map after months of study. The right-hand detail panel is kept as it exists today. Sage = learnt, terracotta = familiar, grey = not yet. Shelf assignments and counts inside the 108 are illustrative.</p>
+    <div style="display: flex; gap: 18px; align-items: center; font-size: 13px; color: var(--color-neutral-700); margin-top: 6px;">
+      <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: var(--color-accent-2-500);"></span>learnt</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: var(--color-accent-400);"></span>familiar</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: var(--color-neutral-400);"></span>not yet</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; border-radius: 50%; background: var(--color-accent-700); color: var(--color-bg); font-size: 9px; display: inline-grid; place-items: center; font-weight: 700;">1</span>annotation</span>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 48px; align-items: flex-start; flex-wrap: wrap;">
+
+    <!-- ══════════ 1a ══════════ -->
+    <div id="1a" style="display: flex; flex-direction: column; gap: 14px; width: 1180px;">
+      <div style="display: flex; align-items: flex-start; gap: 16px;">
+        <a href="#1a" style="text-decoration: none; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--color-accent); color: var(--color-bg); display: grid; place-items: center; font-family: var(--font-heading); font-size: 16px;">1a</a>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+          <h2 style="font-size: 28px; margin: 0;">Constellation + index card</h2>
+          <p style="margin: 0; font-size: 14px; color: var(--color-neutral-700); max-width: 720px; text-wrap: pretty;">The map only ever holds the 72 melakartas (stars, sized by how many janyas they carry) and the janyas you have touched. Chakras are rim labels. Tapping a melakarta opens a hand-written index card of its janyas; picking one pins it inward, toward the centre. The map fills from the outside in as you study.</p>
+        </div>
+        <div class="seg" style="flex: none;">
+          <label class="seg-opt"><input type="radio" name="s1" checked="{{ o1.isOpen }}" onChange="{{ set1open }}">First open</label>
+          <label class="seg-opt"><input type="radio" name="s1" checked="{{ o1.isBig }}" onChange="{{ set1big }}">Harikambhoji · 108</label>
+          <label class="seg-opt"><input type="radio" name="s1" checked="{{ o1.isGrown }}" onChange="{{ set1grown }}">Months later</label>
+        </div>
+      </div>
+
+      <div style="position: relative; width: 1180px; height: 740px; border-radius: var(--radius-lg); background: var(--color-bg); box-shadow: var(--shadow-md); overflow: hidden; border: 1px solid var(--color-neutral-300);">
+        <svg width="860" height="740" style="position: absolute; left: 0; top: 0;">
+          <sc-for list="{{ o1.rims }}" as="r" hint-placeholder-count="0"><path d="{{ r.d }}" fill="none" stroke="{{ r.c }}" stroke-width="{{ r.w }}" stroke-linecap="round"></path></sc-for>
+          <sc-for list="{{ o1.edges }}" as="e" hint-placeholder-count="0"><path d="{{ e.d }}" fill="none" stroke="{{ e.c }}" stroke-width="1.4" stroke-dasharray="{{ e.da }}" stroke-linecap="round"></path></sc-for>
+        </svg>
+        <sc-for list="{{ o1.rimLabels }}" as="l" hint-placeholder-count="0">
+          <div style="position: absolute; left: {{ l.x }}px; top: {{ l.y }}px; transform: {{ l.t }}; font-family: var(--font-heading); font-size: 13px; color: var(--color-neutral-600); white-space: nowrap;">{{ l.text }}</div>
+        </sc-for>
+        <sc-for list="{{ o1.nodes }}" as="n" hint-placeholder-count="0">
+          <div style="position: absolute; left: 0; top: 0;">
+            <div style="position: absolute; left: {{ n.x }}px; top: {{ n.y }}px; width: {{ n.s }}px; height: {{ n.s }}px; transform: translate(-50%, -50%); border-radius: {{ n.br }}; background: {{ n.bg }}; opacity: {{ n.op }}; box-shadow: {{ n.sh }}; border: {{ n.bd }};"></div>
+            <div style="position: absolute; left: {{ n.lx }}px; top: {{ n.ly }}px; transform: {{ n.lt }}; font-size: {{ n.fs }}px; font-family: {{ n.ff }}; color: {{ n.lc }}; white-space: nowrap; opacity: {{ n.lop }};">{{ n.label }}</div>
+          </div>
+        </sc-for>
+
+        <!-- search pill -->
+        <div style="position: absolute; left: 20px; top: 18px; display: flex; align-items: center; gap: 10px;">
+          <div class="input elev-sm" style="width: 300px; display: flex; align-items: center; gap: 8px; color: var(--color-neutral-600); background: var(--color-neutral-100);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <span style="font-size: 14px;">Search a raga, song or swaras like “G2 N2”</span>
+          </div>
+          <span class="tag tag-neutral">{{ o1.progressText }}</span>
+        </div>
+
+        <!-- index card -->
+        <sc-if value="{{ o1.isBig }}" hint-placeholder-val="{{ false }}">
+          <div class="card elev-lg" style="position: absolute; left: 130px; top: 130px; width: 316px; gap: 10px; padding: 18px 20px; background: var(--color-neutral-100); transform: rotate(-1.2deg);">
+            <div style="display: flex; align-items: baseline; justify-content: space-between;">
+              <div class="card-title" style="font-size: 20px;">Harikambhoji</div>
+              <span style="font-size: 12px; color: var(--color-neutral-600);">#28 · Bana · 108 janyas</span>
+            </div>
+            <div class="seg" style="align-self: flex-start; font-size: 12px;">
+              <span class="seg-opt" style="padding: 4px 10px; background: var(--color-accent); color: var(--color-bg);">Well-known · 12</span>
+              <span class="seg-opt" style="padding: 4px 10px;">By type</span>
+              <span class="seg-opt" style="padding: 4px 10px;">A–Z</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px;">
+              <sc-for list="{{ o1.cardItems }}" as="c" hint-placeholder-count="0">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 4px 0; color: {{ c.color }};">
+                  <span style="width: 10px; height: 10px; border-radius: 50%; background: {{ c.dot }}; flex: none;"></span>
+                  <span style="flex: 1;">{{ c.name }}</span>
+                  <span style="font-size: 11px; color: var(--color-neutral-500);">{{ c.pin }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+              <span style="font-size: 12px; color: var(--color-neutral-600);">Tap a name to pin it on the map</span>
+              <span class="btn btn-ghost" style="font-size: 13px; padding: 4px 8px;">All 108 →</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- detail panel -->
+        <sc-if value="{{ o1.panel }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; right: 0; top: 0; width: 320px; height: 740px; background: var(--color-neutral-100); box-shadow: var(--shadow-lg); border-radius: var(--radius-lg) 0 0 var(--radius-lg); padding: 28px 26px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div><h3 style="margin: 0; font-size: 26px;">{{ o1.p.title }}</h3><div style="font-size: 13px; color: var(--color-neutral-600); margin-top: 4px;">{{ o1.p.sub }}</div></div>
+              <span style="font-size: 18px; color: var(--color-neutral-600);">×</span>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;"><sc-for list="{{ o1.p.tags }}" as="t" hint-placeholder-count="0"><span class="tag tag-accent-2">{{ t }}</span></sc-for></div>
+            <div style="font-size: 12px; color: var(--color-neutral-600); margin-top: 6px;">Arohanam</div>
+            <div style="display: flex; gap: 5px;"><sc-for list="{{ o1.p.aro }}" as="s" hint-placeholder-count="0"><span style="width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: {{ s.bg }}; color: {{ s.fg }};">{{ s.t }}</span></sc-for></div>
+            <div style="font-size: 12px; color: var(--color-neutral-600); margin-top: 6px;">Avarohanam</div>
+            <div style="display: flex; gap: 5px;"><sc-for list="{{ o1.p.ava }}" as="s" hint-placeholder-count="0"><span style="width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: {{ s.bg }}; color: {{ s.fg }};">{{ s.t }}</span></sc-for></div>
+            <div style="display: flex; gap: 8px; margin-top: 8px;"><span class="btn btn-primary">Play arohanam</span><span class="btn btn-secondary">Mark learnt</span></div>
+            <div style="font-size: 12px; color: var(--color-neutral-600); margin-top: 10px;">Songs</div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><sc-for list="{{ o1.p.songs }}" as="g" hint-placeholder-count="0"><div style="display: flex; gap: 8px; align-items: center; font-size: 13px; padding: 8px 12px; border-radius: 999px; background: var(--color-surface);"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent);"></span>{{ g }}</div></sc-for></div>
+            <div style="margin-top: auto; font-size: 13px;"><a href="#1a">Open on Raga Surabhi ↗</a></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showNotes }}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{ o1.notes }}" as="a" hint-placeholder-count="0">
+            <div style="position: absolute; left: {{ a.x }}px; top: {{ a.y }}px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-accent-700); color: var(--color-bg); display: grid; place-items: center; font-size: 11px; font-weight: 700; box-shadow: var(--shadow-sm);">{{ a.n }}</div>
+          </sc-for>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ showNotes }}" hint-placeholder-val="{{ true }}">
+        <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; font-size: 13px; color: var(--color-neutral-800);">
+          <sc-for list="{{ o1.notes }}" as="a" hint-placeholder-count="0">
+            <li style="display: flex; gap: 10px; align-items: flex-start;"><span style="flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--color-accent-700); color: var(--color-bg); display: grid; place-items: center; font-size: 11px; font-weight: 700;">{{ a.n }}</span><span style="text-wrap: pretty;">{{ a.text }}</span></li>
+          </sc-for>
+        </ol>
+      </sc-if>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 13px; color: var(--color-neutral-800); max-width: 1100px;">
+        <div><div style="font-family: var(--font-heading); font-size: 15px; margin-bottom: 4px;">Levels</div>Chakra = rim label · Melakarta = node · Janya = list until pinned, then node.</div>
+        <div><div style="font-family: var(--font-heading); font-size: 15px; margin-bottom: 4px;">Trade-offs</div>Janyas you have never touched are not on the map at all, so there is no “sea of grey” to browse serendipitously. The card is a second surface to learn. Best when search is the primary entry.</div>
+      </div>
+    </div>
+
+    <!-- ══════════ 1b ══════════ -->
+    <div id="1b" style="display: flex; flex-direction: column; gap: 14px; width: 1180px;">
+      <div style="display: flex; align-items: flex-start; gap: 16px;">
+        <a href="#1b" style="text-decoration: none; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--color-accent); color: var(--color-bg); display: grid; place-items: center; font-family: var(--font-heading); font-size: 16px;">1b</a>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+          <h2 style="font-size: 28px; margin: 0;">Garden beds · zoom levels</h2>
+          <p style="margin: 0; font-size: 14px; color: var(--color-neutral-700); max-width: 720px; text-wrap: pretty;">Three zoom levels, each showing only its own labels. Far: 12 chakra beds, each with a count and a progress ring. Mid: the 6 melakartas of one bed as pebbles sized by janya count, with learnt janyas sprouting beside them. Near: one melakarta's janyas laid out on shelves by classification. Well-known and learnt ragas get names; the rest are seeds until you ask for them.</p>
+        </div>
+        <div class="seg" style="flex: none;">
+          <label class="seg-opt"><input type="radio" name="s2" checked="{{ o2.isOpen }}" onChange="{{ set2open }}">First open · far</label>
+          <label class="seg-opt"><input type="radio" name="s2" checked="{{ o2.isBig }}" onChange="{{ set2big }}">Harikambhoji · near</label>
+          <label class="seg-opt"><input type="radio" name="s2" checked="{{ o2.isGrown }}" onChange="{{ set2grown }}">Months later · mid</label>
+        </div>
+      </div>
+
+      <div style="position: relative; width: 1180px; height: 740px; border-radius: var(--radius-lg); background: var(--color-bg); box-shadow: var(--shadow-md); overflow: hidden; border: 1px solid var(--color-neutral-300);">
+        <!-- beds (far) -->
+        <sc-if value="{{ o2.isOpen }}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{ o2.beds }}" as="b" hint-placeholder-count="0">
+            <div style="position: absolute; left: {{ b.x }}px; top: {{ b.y }}px; width: 236px; height: 176px; border-radius: {{ b.br }}; background: var(--color-surface); transform: rotate({{ b.rot }}deg); padding: 22px 24px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow-sm);">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div><div style="font-size: 11px; color: var(--color-neutral-600);">Chakra {{ b.i }}</div><div style="font-family: var(--font-heading); font-size: 22px; line-height: 1.1;">{{ b.name }}</div></div>
+                <svg width="44" height="44" viewBox="0 0 44 44" style="flex: none;"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--color-neutral-300)" stroke-width="5"></circle><circle cx="22" cy="22" r="18" fill="none" stroke="var(--color-accent-2-500)" stroke-width="5" stroke-linecap="round" stroke-dasharray="{{ b.dash }}" transform="rotate(-90 22 22)"></circle></svg>
+              </div>
+              <div style="font-size: 12px; color: var(--color-neutral-700);">{{ b.swaras }}</div>
+              <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end;">
+                <div style="font-size: 13px;">{{ b.count }} janyas</div>
+                <div style="display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; max-width: 120px;"><sc-for list="{{ b.dots }}" as="d" hint-placeholder-count="0"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ d }};"></span></sc-for></div>
+              </div>
+            </div>
+          </sc-for>
+        </sc-if>
+
+        <!-- near: shelves -->
+        <sc-if value="{{ o2.isBig }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; left: 24px; top: 74px; width: 812px; display: flex; flex-direction: column; gap: 6px; padding-top: 30px;">
+            <div style="display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px;">
+              <h3 style="margin: 0; font-size: 34px;">Harikambhoji</h3>
+              <span style="font-size: 14px; color: var(--color-neutral-600);">#28 · S R₂ G₃ M₁ P D₂ N₂ Ṡ · 108 janyas</span>
+              <span class="tag tag-outline" style="margin-left: auto; flex: none; white-space: nowrap;">Show all names</span>
+            </div>
+            <sc-for list="{{ o2.shelves }}" as="sh" hint-placeholder-count="0">
+              <div style="display: grid; grid-template-columns: 168px 1fr; gap: 16px; align-items: center; padding: 12px 18px; border-radius: 22px; background: {{ sh.bg }};">
+                <div><div style="font-family: var(--font-heading); font-size: 17px;">{{ sh.name }}</div><div style="font-size: 12px; color: var(--color-neutral-600);">{{ sh.desc }} · {{ sh.count }}</div></div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <sc-for list="{{ sh.named }}" as="j" hint-placeholder-count="0"><span style="display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 8px; border-radius: 999px; background: var(--color-neutral-100); font-size: 13px; box-shadow: var(--shadow-sm);"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{ j.c }};"></span>{{ j.n }}</span></sc-for>
+                  <span style="display: inline-flex; gap: 4px; align-items: center; margin-left: 4px;"><sc-for list="{{ sh.seeds }}" as="s" hint-placeholder-count="0"><span style="width: 6px; height: 6px; border-radius: 50%; background: var(--color-neutral-400);"></span></sc-for></span>
+                  <span style="font-size: 12px; color: var(--color-neutral-600); margin-left: 2px;">+{{ sh.more }}</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- mid: one chakra -->
+        <sc-if value="{{ o2.isGrown }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; left: 60px; top: 80px; font-family: var(--font-heading); font-size: 54px; color: var(--color-neutral-300); line-height: 1;">Bana</div>
+          <div style="position: absolute; left: 62px; top: 140px; font-size: 13px; color: var(--color-neutral-600);">Chakra 5 · R₂ G₃ · 6 melakartas · 209 janyas · 18 learnt</div>
+          <svg width="1180" height="740" style="position: absolute; left: 0; top: 0;"><sc-for list="{{ o2.midEdges }}" as="e" hint-placeholder-count="0"><path d="{{ e.d }}" fill="none" stroke="var(--color-neutral-300)" stroke-width="1.4" stroke-linecap="round"></path></sc-for></svg>
+          <sc-for list="{{ o2.mid }}" as="n" hint-placeholder-count="0">
+            <div style="position: absolute; left: 0; top: 0;">
+              <div style="position: absolute; left: {{ n.x }}px; top: {{ n.y }}px; width: {{ n.s }}px; height: {{ n.s }}px; transform: translate(-50%, -50%); border-radius: {{ n.br }}; background: {{ n.bg }}; opacity: {{ n.op }}; box-shadow: {{ n.sh }}; border: {{ n.bd }};"></div>
+              <div style="position: absolute; left: {{ n.lx }}px; top: {{ n.ly }}px; transform: {{ n.lt }}; font-size: {{ n.fs }}px; font-family: {{ n.ff }}; color: {{ n.lc }}; white-space: nowrap; opacity: {{ n.lop }};">{{ n.label }}</div>
+            </div>
+          </sc-for>
+        </sc-if>
+
+        <!-- breadcrumb + search -->
+        <div style="position: absolute; left: 20px; top: 18px; display: flex; align-items: center; gap: 10px;">
+          <div class="input elev-sm" style="width: 260px; display: flex; align-items: center; gap: 8px; color: var(--color-neutral-600); background: var(--color-neutral-100);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <span style="font-size: 14px;">Search ragas, songs, swaras</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-neutral-700);">
+            <sc-for list="{{ o2.crumbs }}" as="c" hint-placeholder-count="0"><span style="padding: 6px 12px; border-radius: 999px; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.t }}</span></sc-for>
+          </div>
+        </div>
+
+        <!-- corner navigator -->
+        <div style="position: absolute; left: 22px; bottom: 20px; width: 128px; height: 128px; border-radius: 50%; background: var(--color-neutral-100); box-shadow: var(--shadow-sm); display: grid; place-items: center;">
+          <svg width="128" height="128" viewBox="-64 -64 128 128">
+            <sc-for list="{{ o2.spokes }}" as="s" hint-placeholder-count="0"><path d="{{ s.d }}" fill="{{ s.f }}" stroke="var(--color-bg)" stroke-width="1.5"></path></sc-for>
+            <circle r="16" fill="var(--color-neutral-100)"></circle>
+          </svg>
+          <div style="position: absolute; font-size: 10px; color: var(--color-neutral-700); font-weight: 600;">{{ o2.navPct }}</div>
+        </div>
+
+        <!-- detail panel -->
+        <sc-if value="{{ o2.panel }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; right: 0; top: 0; width: 320px; height: 740px; background: var(--color-neutral-100); box-shadow: var(--shadow-lg); border-radius: var(--radius-lg) 0 0 var(--radius-lg); padding: 28px 26px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div><h3 style="margin: 0; font-size: 26px;">{{ o2.p.title }}</h3><div style="font-size: 13px; color: var(--color-neutral-600); margin-top: 4px;">{{ o2.p.sub }}</div></div>
+              <span style="font-size: 18px; color: var(--color-neutral-600);">×</span>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;"><sc-for list="{{ o2.p.tags }}" as="t" hint-placeholder-count="0"><span class="tag tag-accent-2">{{ t }}</span></sc-for></div>
+            <div style="font-size: 12px; color: var(--color-neutral-600); margin-top: 6px;">Arohanam</div>
+            <div style="display: flex; gap: 5px;"><sc-for list="{{ o2.p.aro }}" as="s" hint-placeholder-count="0"><span style="width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: {{ s.bg }}; color: {{ s.fg }};">{{ s.t }}</span></sc-for></div>
+            <div style="font-size: 12px; color: var(--color-neutral-600); margin-top: 6px;">Avarohanam</div>
+            <div style="display: flex; gap: 5px;"><sc-for list="{{ o2.p.ava }}" as="s" hint-placeholder-count="0"><span style="width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: {{ s.bg }}; color: {{ s.fg }};">{{ s.t }}</span></sc-for></div>
+            <div style="display: flex; gap: 8px; margin-top: 8px;"><span class="btn btn-primary">Play arohanam</span><span class="btn btn-secondary">Mark learnt</span></div>
+            <div style="font-size: 12px; color: var(--color-neutral-600); margin-top: 10px;">Songs</div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><sc-for list="{{ o2.p.songs }}" as="g" hint-placeholder-count="0"><div style="display: flex; gap: 8px; align-items: center; font-size: 13px; padding: 8px 12px; border-radius: 999px; background: var(--color-surface);"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent);"></span>{{ g }}</div></sc-for></div>
+            <div style="margin-top: auto; font-size: 13px;"><a href="#1b">Open on Raga Surabhi ↗</a></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showNotes }}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{ o2.notes }}" as="a" hint-placeholder-count="0">
+            <div style="position: absolute; left: {{ a.x }}px; top: {{ a.y }}px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-accent-700); color: var(--color-bg); display: grid; place-items: center; font-size: 11px; font-weight: 700; box-shadow: var(--shadow-sm);">{{ a.n }}</div>
+          </sc-for>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ showNotes }}" hint-placeholder-val="{{ true }}">
+        <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; font-size: 13px; color: var(--color-neutral-800);">
+          <sc-for list="{{ o2.notes }}" as="a" hint-placeholder-count="0">
+            <li style="display: flex; gap: 10px; align-items: flex-start;"><span style="flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--color-accent-700); color: var(--color-bg); display: grid; place-items: center; font-size: 11px; font-weight: 700;">{{ a.n }}</span><span style="text-wrap: pretty;">{{ a.text }}</span></li>
+          </sc-for>
+        </ol>
+      </sc-if>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 13px; color: var(--color-neutral-800); max-width: 1100px;">
+        <div><div style="font-family: var(--font-heading); font-size: 15px; margin-bottom: 4px;">Levels</div>Chakra = region (far) · Melakarta = node (mid) · Janya = shelf item (near), node once learnt. Zoom or tap moves between levels; the navigator and breadcrumb always say where you are.</div>
+        <div><div style="font-family: var(--font-heading); font-size: 15px; margin-bottom: 4px;">Trade-offs</div>You never see the whole 907 at once, and the near view is a structured list more than a graph. Shelves need a classification for every janya (the data already has it). Best at teaching theory while you browse.</div>
+      </div>
+    </div>
+
+    <!-- ══════════ 1c ══════════ -->
+    <div id="1c" style="display: flex; flex-direction: column; gap: 14px; width: 1180px;">
+      <div style="display: flex; align-items: flex-start; gap: 16px;">
+        <a href="#1c" style="text-decoration: none; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--color-accent); color: var(--color-bg); display: grid; place-items: center; font-family: var(--font-heading); font-size: 16px;">1c</a>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+          <h2 style="font-size: 28px; margin: 0;">Focus graph · one raga at the centre</h2>
+          <p style="margin: 0; font-size: 14px; color: var(--color-neutral-700); max-width: 720px; text-wrap: pretty;">Like a local graph in a notes app: whatever you tap moves to the centre and the map rebuilds around it. Ring one is the raga's family (parent and well-known siblings), ring two its relatives one swara apart, the rest a quiet dotted halo you can open. You travel hop by hop; a trail at the top and a small wheel keep you oriented. Never more than ~25 named things on screen.</p>
+        </div>
+        <div class="seg" style="flex: none;">
+          <label class="seg-opt"><input type="radio" name="s3" checked="{{ o3.isOpen }}" onChange="{{ set3open }}">First open</label>
+          <label class="seg-opt"><input type="radio" name="s3" checked="{{ o3.isBig }}" onChange="{{ set3big }}">Harikambhoji · 108</label>
+          <label class="seg-opt"><input type="radio" name="s3" checked="{{ o3.isGrown }}" onChange="{{ set3grown }}">Months later</label>
+        </div>
+      </div>
+
+      <div style="position: relative; width: 1180px; height: 740px; border-radius: var(--radius-lg); background: var(--color-bg); box-shadow: var(--shadow-md); overflow: hidden; border: 1px solid var(--color-neutral-300);">
+        <svg width="1180" height="740" style="position: absolute; left: 0; top: 0;">
+          <sc-for list="{{ o3.rings }}" as="r" hint-placeholder-count="0"><circle cx="{{ r.cx }}" cy="{{ r.cy }}" r="{{ r.r }}" fill="none" stroke="{{ r.c }}" stroke-width="1.5" stroke-dasharray="{{ r.da }}"></circle></sc-for>
+          <sc-for list="{{ o3.edges }}" as="e" hint-placeholder-count="0"><path d="{{ e.d }}" fill="none" stroke="{{ e.c }}" stroke-width="1.4" stroke-dasharray="{{ e.da }}" stroke-linecap="round"></path></sc-for>
+        </svg>
+        <sc-for list="{{ o3.nodes }}" as="n" hint-placeholder-count="0">
+          <div style="position: absolute; left: 0; top: 0;">
+            <div style="position: absolute; left: {{ n.x }}px; top: {{ n.y }}px; width: {{ n.s }}px; height: {{ n.s }}px; transform: translate(-50%, -50%); border-radius: {{ n.br }}; background: {{ n.bg }}; opacity: {{ n.op }}; box-shadow: {{ n.sh }}; border: {{ n.bd }};"></div>
+            <div style="position: absolute; left: {{ n.lx }}px; top: {{ n.ly }}px; transform: {{ n.lt }}; font-size: {{ n.fs }}px; font-family: {{ n.ff }}; color: {{ n.lc }}; white-space: nowrap; opacity: {{ n.lop }};">{{ n.label }}</div>
+          </div>
+        </sc-for>
+        <sc-for list="{{ o3.captions }}" as="c" hint-placeholder-count="0">
+          <div style="position: absolute; left: {{ c.x }}px; top: {{ c.y }}px; transform: translate(-50%, -50%); padding: 5px 12px; border-radius: 999px; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 12px; white-space: nowrap; box-shadow: var(--shadow-sm);">{{ c.t }}</div>
+        </sc-for>
+
+        <!-- home state centre -->
+        <sc-if value="{{ o3.isOpen }}" hint-placeholder-val="{{ true }}">
+          <div style="position: absolute; left: 430px; top: 380px; transform: translate(-50%, -50%); width: 380px; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+            <h3 style="margin: 0; font-size: 30px;">Where to today?</h3>
+            <div class="input elev-md" style="display: flex; align-items: center; gap: 8px; color: var(--color-neutral-600); background: var(--color-neutral-100); min-height: 44px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              <span style="font-size: 14px;">A raga, a song, or swaras like “G2 N2”</span>
+            </div>
+            <div style="font-size: 12px; color: var(--color-neutral-600);">or pick a chakra to start browsing</div>
+          </div>
+        </sc-if>
+
+        <!-- trail -->
+        <div style="position: absolute; left: 20px; top: 18px; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-neutral-700);">
+          <sc-for list="{{ o3.crumbs }}" as="c" hint-placeholder-count="0"><span style="padding: 6px 12px; border-radius: 999px; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.t }}</span></sc-for>
+        </div>
+        <sc-if value="{{ o3.isGrown }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; left: 20px; bottom: 22px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--color-neutral-600);">
+            <span>Recent hops</span>
+            <sc-for list="{{ o3.recent }}" as="r" hint-placeholder-count="0"><span class="tag tag-neutral" style="font-size: 12px;">{{ r }}</span></sc-for>
+          </div>
+        </sc-if>
+
+        <!-- corner navigator -->
+        <div style="position: absolute; right: {{ o3.navRight }}px; bottom: 20px; width: 104px; height: 104px; border-radius: 50%; background: var(--color-neutral-100); box-shadow: var(--shadow-sm); display: grid; place-items: center;">
+          <svg width="104" height="104" viewBox="-64 -64 128 128">
+            <sc-for list="{{ o3.spokes }}" as="s" hint-placeholder-count="0"><path d="{{ s.d }}" fill="{{ s.f }}" stroke="var(--color-bg)" stroke-width="1.5"></path></sc-for>
+            <circle r="16" fill="var(--color-neutral-100)"></circle>
+          </svg>
+        </div>
+
+        <!-- detail panel -->
+        <sc-if value="{{ o3.panel }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; right: 0; top: 0; width: 320px; height: 740px; background: var(--color-neutral-100); box-shadow: var(--shadow-lg); border-radius: var(--radius-lg) 0 0 var(--radius-lg); padding: 28px 26px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div><h3 style="margin: 0; font-size: 26px;">{{ o3.p.title }}</h3><div style="font-size: 13px; color: var(--color-neutral-600); margin-top: 4px;">{{ o3.p.sub }}</div></div>
+              <span style="font-size: 18px; color: var(--color-neutral-600);">×</span>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;"><sc-for list="{{ o3.p.tags }}" as="t" hint-placeholder-count="0"><span class="tag tag-accent-2">{{ t }}</span></sc-for></div>
+            <div style="font-size: 12px; color: var(--color-neutral-600); margin-top: 6px;">Arohanam</div>
+            <div style="display: flex; gap: 5px;"><sc-for list="{{ o3.p.aro }}" as="s" hint-placeholder-count="0"><span style="width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: {{ s.bg }}; color: {{ s.fg }};">{{ s.t }}</span></sc-for></div>
+            <div style="font-size: 12px; color: var(--color-neutral-600); margin-top: 6px;">Avarohanam</div>
+            <div style="display: flex; gap: 5px;"><sc-for list="{{ o3.p.ava }}" as="s" hint-placeholder-count="0"><span style="width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: {{ s.bg }}; color: {{ s.fg }};">{{ s.t }}</span></sc-for></div>
+            <div style="display: flex; gap: 8px; margin-top: 8px;"><span class="btn btn-primary">Play arohanam</span><span class="btn btn-secondary">Mark learnt</span></div>
+            <div style="font-size: 12px; color: var(--color-neutral-600); margin-top: 10px;">Songs</div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><sc-for list="{{ o3.p.songs }}" as="g" hint-placeholder-count="0"><div style="display: flex; gap: 8px; align-items: center; font-size: 13px; padding: 8px 12px; border-radius: 999px; background: var(--color-surface);"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent);"></span>{{ g }}</div></sc-for></div>
+            <div style="margin-top: auto; font-size: 13px;"><a href="#1c">Open on Raga Surabhi ↗</a></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showNotes }}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{ o3.notes }}" as="a" hint-placeholder-count="0">
+            <div style="position: absolute; left: {{ a.x }}px; top: {{ a.y }}px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-accent-700); color: var(--color-bg); display: grid; place-items: center; font-size: 11px; font-weight: 700; box-shadow: var(--shadow-sm);">{{ a.n }}</div>
+          </sc-for>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ showNotes }}" hint-placeholder-val="{{ true }}">
+        <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; font-size: 13px; color: var(--color-neutral-800);">
+          <sc-for list="{{ o3.notes }}" as="a" hint-placeholder-count="0">
+            <li style="display: flex; gap: 10px; align-items: flex-start;"><span style="flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--color-accent-700); color: var(--color-bg); display: grid; place-items: center; font-size: 11px; font-weight: 700;">{{ a.n }}</span><span style="text-wrap: pretty;">{{ a.text }}</span></li>
+          </sc-for>
+        </ol>
+      </sc-if>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 13px; color: var(--color-neutral-800); max-width: 1100px;">
+        <div><div style="font-family: var(--font-heading); font-size: 15px; margin-bottom: 4px;">Levels</div>Chakra = halo label and navigator spoke · Melakarta = node when it is the focus or the parent · Janya = node in ring one, dot in the halo until opened.</div>
+        <div><div style="font-family: var(--font-heading); font-size: 15px; margin-bottom: 4px;">Trade-offs</div>There is no single “whole map” picture; positions are relative, so dragged positions have less meaning. Strongest for the bird and the rasa scenes, which get a calm stage around one raga. Similarity edges become the main structure, which is closer to how ragas are taught.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;annotations&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Review&quot;},&quot;labelDensity&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;sparse&quot;,&quot;options&quot;:[&quot;sparse&quot;,&quot;all&quot;],&quot;tsType&quot;:&quot;'sparse' | 'all'&quot;,&quot;section&quot;:&quot;1a Constellation&quot;}}">
+const MELA = [
+['Kanakangi',12],['Ratnangi',7],['Ganamurti',5],['Vanaspati',4],['Manavati',3],['Tanarupi',1],
+['Senavati',5],['Hanumatodi',25],['Dhenuka',5],['Natakapriya',12],['Kokilapriya',10],['Rupavati',2],
+['Gayakapriya',5],['Vakulabharanam',14],['Mayamalavagowla',58],['Chakravakam',25],['Suryakantam',13],['Hatakambari',4],
+['Jhankaradhvani',6],['Natabhairavi',47],['Kiravani',19],['Kharaharapriya',108],['Gourimanohari',10],['Varunapriya',1],
+['Mararanjani',5],['Charukesi',7],['Sarasangi',14],['Harikambhoji',108],['Sankarabharanam',71],['Naganandini',4],
+['Yagapriya',7],['Ragavardhini',6],['Gangeyabhushani',1],['Vagadheeswari',10],['Sulini',5],['Chalanata',4],
+['Salagam',2],['Jalarnavam',2],['Jhalavarali',8],['Navaneetam',1],['Pavani',5],['Raghupriya',4],
+['Gavambhodi',6],['Bhavapriya',3],['Shubhapantuvarali',14],['Shadvidamargini',6],['Suvarnangi',4],['Divyamani',5],
+['Dhavalambari',5],['Namanarayani',4],['Kamavardhini',18],['Ramapriya',13],['Gamanasrama',11],['Vishwambhari',7],
+['Shamalangi',3],['Shanmukhapriya',12],['Simhendramadhyamam',10],['Hemavati',12],['Dharmavati',13],['Nitimati',7],
+['Kantamani',3],['Rishabhapriya',5],['Latangi',11],['Vachaspati',16],['Mechakalyani',31],['Chitrambari',5],
+['Sucharitra',1],['Jyotiswarupini',4],['Dhatuvardhani',4],['Nasikabhushani',3],['Kosalam',2],['Rasikapriya',4]];
+const CHAKRA = ['Indu','Netra','Agni','Veda','Bana','Rutu','Rishi','Vasu','Brahma','Disi','Rudra','Aditya'];
+const CH_SW = ['R₁ G₁','R₁ G₂','R₁ G₃','R₂ G₂','R₂ G₃','R₃ G₃','R₁ G₁','R₁ G₂','R₁ G₃','R₂ G₂','R₂ G₃','R₃ G₃'];
+const WELL = ['Kambhoji','Mohanam','Kedaragowla','Surutti','Sahana','Nattakurinji','Yadukula Kambhoji','Bahudari','Khamas','Dwijavanthi','Kapi Narayani','Nagaswaravali'];
+const OTHERS = ['Harikedaragowla','Ambhojini','Andhali','Aparoopam','Balahamsa','Chayatarangini','Desh','Jhinjhoti','Navarasa Kannada','Ravichandrika','Suddha Varali','Sindhu Kannada','Pratapa Nattai','Kokiladhwani','Manoharam','Haridasapriya','Narayani','Suvarnakriya','Swaravali','Savithri','Shakunthala','Malavi','Hamsanadam','Mahathi'];
+const SAGE = 'var(--color-accent-2-500)', SAGE_D = 'var(--color-accent-2-700)', AMBER = 'var(--color-accent-400)', AMBER_D = 'var(--color-accent-700)', GREY = 'var(--color-neutral-400)', INK = 'var(--color-neutral-800)', MUTED = 'var(--color-neutral-600)', FAINT = 'var(--color-neutral-300)';
+const HEAD = 'var(--font-heading)', BODY = 'var(--font-body)';
+const h = (i) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const P = (cx, cy, r, deg) => { const a = deg * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+const arc = (cx, cy, r, a0, a1) => { const [x0, y0] = P(cx, cy, r, a0), [x1, y1] = P(cx, cy, r, a1); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+const wedge = (r0, r1, a0, a1) => { const [ax, ay] = P(0, 0, r1, a0), [bx, by] = P(0, 0, r1, a1), [cx, cy] = P(0, 0, r0, a1), [dx, dy] = P(0, 0, r0, a0); return `M${ax} ${ay} A${r1} ${r1} 0 0 1 ${bx} ${by} L${cx} ${cy} A${r0} ${r0} 0 0 0 ${dx} ${dy} Z`; };
+const anchor = (deg) => { const c = Math.cos(deg * Math.PI / 180); return c < -0.2 ? 'translate(-100%, -50%)' : c > 0.2 ? 'translate(0, -50%)' : 'translate(-50%, -50%)'; };
+const node = (x, y, s, bg, o = {}) => ({ x: +x.toFixed(1), y: +y.toFixed(1), s, bg, br: o.br || '50%', op: o.op ?? 1, sh: o.sh || 'none', bd: o.bd || 'none', label: o.label || '', lx: +(o.lx ?? x).toFixed(1), ly: +(o.ly ?? y).toFixed(1), lt: o.lt || 'translate(-50%, -50%)', fs: o.fs || 11, ff: o.ff || BODY, lc: o.lc || INK, lop: o.lop ?? 1 });
+const progColor = (v) => v > 0.68 ? SAGE : v > 0.42 ? AMBER : GREY;
+const SW = (t, role) => ({ t, bg: role === 'S' ? 'var(--color-neutral-800)' : role === 'R' ? 'var(--color-accent-500)' : role === 'G' ? 'var(--color-accent-2-600)' : role === 'M' ? 'var(--color-neutral-500)' : role === 'P' ? 'var(--color-accent-800)' : role === 'D' ? 'var(--color-accent-2-800)' : 'var(--color-accent-300)', fg: role === 'N' ? 'var(--color-accent-900)' : 'var(--color-neutral-100)' });
+const PANEL_HK = { title: 'Harikambhoji', sub: 'Melakarta #28 · Chakra 5 (Bana) · 108 janyas', tags: ['Sampurna', 'Parent scale'], aro: [SW('S','S'),SW('R₂','R'),SW('G₃','G'),SW('M₁','M'),SW('P','P'),SW('D₂','D'),SW('N₂','N'),SW('Ṡ','S')], ava: [SW('Ṡ','S'),SW('N₂','N'),SW('D₂','D'),SW('P','P'),SW('M₁','M'),SW('G₃','G'),SW('R₂','R'),SW('S','S')], songs: ['Dinamani Vamsa · Tyagaraja', 'Enduku Nirdaya · Tyagaraja'] };
+const PANEL_KB = { title: 'Kambhoji', sub: 'Janya of #28 Harikambhoji · learnt', tags: ['Shadava–Sampurna', 'Bhashanga'], aro: [SW('S','S'),SW('R₂','R'),SW('G₃','G'),SW('M₁','M'),SW('P','P'),SW('D₂','D'),SW('Ṡ','S')], ava: [SW('Ṡ','S'),SW('N₂','N'),SW('D₂','D'),SW('P','P'),SW('M₁','M'),SW('G₃','G'),SW('R₂','R'),SW('S','S')], songs: ['O Rangasayee · Tyagaraja', 'Sri Subrahmanyaya Namaste · Dikshitar', 'Evari Mata · Tyagaraja'] };
+const PANEL_MO = { title: 'Mohanam', sub: 'Janya of #28 Harikambhoji · learnt', tags: ['Audava', 'Upanga'], aro: [SW('S','S'),SW('R₂','R'),SW('G₃','G'),SW('P','P'),SW('D₂','D'),SW('Ṡ','S')], ava: [SW('Ṡ','S'),SW('D₂','D'),SW('P','P'),SW('G₃','G'),SW('R₂','R'),SW('S','S')], songs: ['Nannu Palimpa · Tyagaraja', 'Kapali · Papanasam Sivan'] };
+
+class Component extends DCLogic {
+  state = { s1: 'open', s2: 'open', s3: 'open' };
+
+  spokes(fill) { return CHAKRA.map((c, i) => ({ d: wedge(20, 56, -90 + i * 30 + 1.5, -60 + i * 30 - 1.5), f: fill(i) })); }
+
+  opt1(st) {
+    const density = this.props.labelDensity ?? 'sparse';
+    const cx = 400, cy = 385, R = 292, grown = st === 'grown', big = st === 'big';
+    const rims = [], rimLabels = [], nodes = [], edges = [];
+    CHAKRA.forEach((c, i) => {
+      const a0 = -90 + i * 30 + 2, a1 = a0 + 26;
+      rims.push({ d: arc(cx, cy, R + 46, a0, a1), c: FAINT, w: 3 });
+      const mid = a0 + 13; const bottom = mid > 0 && mid < 180;
+      const [lx, ly] = P(cx, cy, R + 46 + (bottom ? -14 : 14), mid);
+      rimLabels.push({ x: +lx.toFixed(1), y: +ly.toFixed(1), t: `translate(-50%, -50%) rotate(${(bottom ? mid - 90 : mid + 90).toFixed(1)}deg)`, text: `${i + 1} · ${c}` });
+    });
+    let greens = 0, ambers = 0;
+    MELA.forEach(([name, n], i) => {
+      const deg = -90 + i * 5 + 2.5; const [x, y] = P(cx, cy, R, deg);
+      const s = Math.max(9, 6 + Math.sqrt(n) * 2);
+      const v = grown ? (i === 27 ? 0.9 : i === 21 ? 0.8 : i === 28 ? 0.72 : h(i)) : 0; const bg = grown ? progColor(v) : GREY; if (grown && v > 0.68) greens++; else if (grown && v > 0.42) ambers++;
+      const sel = big && i === 27;
+      const show = sel || (st === 'open' && (density === 'all' || n >= 25));
+      let [lx, ly] = P(cx, cy, R - s / 2 - 8, deg);
+      const cs = Math.cos(deg * Math.PI / 180); let inAnchor = cs < -0.2 ? 'translate(0, -50%)' : cs > 0.2 ? 'translate(-100%, -50%)' : 'translate(-50%, -50%)';
+      if (sel) { [lx, ly] = P(cx, cy, R - s / 2 - 12, deg); }
+      nodes.push(node(x, y, s, sel ? 'var(--color-accent)' : bg, { op: grown || sel ? 1 : 0.75, sh: sel ? '0 0 0 6px var(--color-accent-200)' : (grown && v > 0.68 ? '0 0 0 4px var(--color-accent-2-200)' : 'none'), label: show ? name : '', lx, ly, lt: inAnchor, fs: sel ? 14 : 11, ff: sel ? HEAD : BODY, lc: sel ? 'var(--color-accent-800)' : MUTED }));
+    });
+    const pinsB = [['Kambhoji', 0, 120, SAGE], ['Mohanam', -2.2, 200, SAGE], ['Kedaragowla', 2.2, 200, AMBER], ['Surutti', -1.1, 165, GREY], ['Sahana', 1.1, 165, GREY], ['Nattakurinji', -3.2, 235, AMBER]];
+    const inLabel = (x, y, deg, r) => { const [lx, ly] = P(cx, cy, r - 12, deg); const cs = Math.cos(deg * Math.PI / 180); return { lx, ly, lt: cs > 0.2 ? 'translate(-100%, -50%)' : cs < -0.2 ? 'translate(0, -50%)' : 'translate(-50%, -50%)' }; };
+    if (big) {
+      const [px, py] = P(cx, cy, R, 45 + 2.5);
+      pinsB.forEach(([nm, off, r, col]) => { const deg = 47.5 + off * 11; const [x, y] = P(cx, cy, r, deg); edges.push({ d: `M${px.toFixed(1)} ${py.toFixed(1)} L${x.toFixed(1)} ${y.toFixed(1)}`, c: FAINT, da: '' }); nodes.push(node(x, y, 14, col, { label: nm, fs: 11, lc: INK, ...inLabel(x, y, deg, r) })); });
+      [21, 28].forEach((j) => { const [x, y] = P(cx, cy, R, -90 + j * 5 + 2.5); edges.push({ d: `M${px.toFixed(1)} ${py.toFixed(1)} Q${cx} ${cy} ${x.toFixed(1)} ${y.toFixed(1)}`, c: 'var(--color-accent-500)', da: '5 6' }); });
+    }
+    if (grown) {
+      const groups = [[27, 5], [21, 4], [28, 2], [14, 4], [19, 3], [64, 3], [7, 2], [15, 2], [50, 1], [55, 1], [58, 1], [38, 1], [20, 1]];
+      const NAMES = { 21: ['Abhogi', 'Sriranjani', 'Hindolam', 'Abheri', 'Kanada'], 28: ['Bilahari', 'Hamsadhwani', 'Arabhi', 'Begada'], 14: ['Malahari', 'Bowli', 'Saveri', 'Gowla'], 19: ['Bhairavi', 'Hindolam', 'Suddha Dhanyasi'], 64: ['Hamsanadam', 'Saranga', 'Yamuna Kalyani'], 7: ['Dhanyasi', 'Bhoopalam'], 15: ['Malayamarutam', 'Kalavati'], 50: ['Basant'], 55: ['Chintamani'], 58: ['Ranjani'], 38: ['Varali'], 20: ['Kiravani'] };
+      let used = 0;
+      groups.forEach(([mi, cnt], gi) => {
+        const deg0 = -90 + mi * 5 + 2.5; const [px, py] = P(cx, cy, R, deg0);
+        const band = 105 + (gi % 3) * 50;
+        for (let k = 0; k < cnt; k++) {
+          const r = band + k * 16, deg = deg0 + (k % 2 ? 1 : -1) * (6 + Math.floor(k / 2) * 14) * (Math.min(1.6, 150 / r)); const [x, y] = P(cx, cy, r, deg);
+          const v = h(mi * 13 + k); const col = v > 0.35 ? SAGE : AMBER; const nm = mi === 27 ? WELL[k] : (NAMES[mi] || OTHERS)[k] || OTHERS[used++];
+          edges.push({ d: `M${px.toFixed(1)} ${py.toFixed(1)} L${x.toFixed(1)} ${y.toFixed(1)}`, c: 'var(--color-neutral-200)', da: '' });
+          nodes.push(node(x, y, 13, col, { label: v > 0.35 ? nm : '', fs: 10.5, lc: INK, ...inLabel(x, y, deg, r) }));
+        }
+      });
+    }
+    const cardItems = WELL.map((nm) => { const p = pinsB.find((q) => q[0] === nm); return { name: nm, dot: p ? p[3] : GREY, color: p ? INK : MUTED, pin: p ? 'pinned' : '' }; });
+    const notes = st === 'open' ? [
+      { n: 1, x: 340, y: 30, text: 'Only the 72 melakartas are on the map. Size = janya count, so Harikambhoji and Kharaharapriya read as big stars, Tanarupi as a faint dot. Names appear only for the big ones (≥25) until you zoom.' },
+      { n: 2, x: 630, y: 300, text: 'Chakras are rim labels, not shapes. No fills, no wedges — the ring stays quiet so the bird and weather scenes have room.' },
+      { n: 3, x: 340, y: 370, text: 'The interior is empty on day one. It is where your janyas will land.' },
+      { n: 4, x: 20, y: 60, text: 'Search is the primary way in: a result zooms to the raga, pins it and opens the panel.' }
+    ] : big ? [
+      { n: 1, x: 700, y: 560, text: 'Tap Harikambhoji: it lights up, dashed lines point to its one-swara relatives (Kharaharapriya, Sankarabharanam), and the index card opens.' },
+      { n: 2, x: 120, y: 110, text: 'The card lists the 108 as text, not nodes. Tabs: well-known (curated + your greens/ambers), by type (Audava / Shadava / Sampurna / Vakra / Bhashanga), A–Z. Scrolls; readable at any count.' },
+      { n: 3, x: 560, y: 460, text: 'Tapping a name pins it as a node inward from its parent, with a thin stem. Pinned nodes stay; drag positions are remembered.' },
+      { n: 4, x: 860, y: 40, text: 'Right-hand panel unchanged. Long-press a node or use “Mark learnt” to cycle grey → familiar → learnt; a bloom animation plays on green.' }
+    ] : [
+      { n: 1, x: 300, y: 640, text: 'After months, the interior is your personal constellation: only ragas you have touched, mostly green, each still tied to its parent by a faint stem.' },
+      { n: 2, x: 60, y: 130, text: 'Melakartas take the colour of your progress within them (share of janyas learnt) and gain a soft halo when mostly green, so the ring itself becomes a progress dial.' },
+      { n: 3, x: 660, y: 30, text: 'Once janyas are pinned, melakarta names step back (shown on hover, tap or zoom) so the inner band belongs to the ragas you know; green janya names are always shown.' }
+    ];
+    return { isOpen: st === 'open', isBig: big, isGrown: grown, rims, rimLabels, nodes, edges, cardItems, panel: st !== 'open', p: big ? PANEL_HK : PANEL_KB, progressText: grown ? `${greens} parents mostly learnt · 44 janyas learnt` : '0 of 907 learnt', notes };
+  }
+
+  opt2(st) {
+    const big = st === 'big', grown = st === 'grown';
+    const beds = CHAKRA.map((c, i) => { const col = i % 4, row = Math.floor(i / 4); const count = MELA.slice(i * 6, i * 6 + 6).reduce((a, m) => a + m[1], 0); return { i: i + 1, name: c, x: 40 + col * 262 + (h(i) - 0.5) * 8, y: 92 + row * 206 + (h(i + 40) - 0.5) * 8, rot: (h(i + 7) - 0.5) * 3, br: `${44 + h(i) * 10}% ${56 - h(i) * 10}% ${50 + h(i + 1) * 8}% ${50 - h(i + 1) * 8}% / ${52 - h(i + 2) * 8}% ${48 + h(i + 2) * 8}% ${50 + h(i + 3) * 8}% ${50 - h(i + 3) * 8}%`, swaras: `${CH_SW[i]} · ${i < 6 ? 'M₁' : 'M₂'} · 6 melakartas`, count, dash: `0 113`, dots: [] }; });
+    const shelves = [
+      ['Audava', '5 notes', 26, [['Mohanam', SAGE], ['Nagaswaravali', GREY], ['Kuntalavarali', GREY]]],
+      ['Shadava', '6 notes', 17, [['Kambhoji', SAGE], ['Kapi Narayani', GREY]]],
+      ['Sampurna', '7 notes', 24, [['Kedaragowla', AMBER], ['Yadukula Kambhoji', GREY], ['Harikedaragowla', GREY]]],
+      ['Vakra', 'zig-zag scale', 29, [['Surutti', GREY], ['Nattakurinji', AMBER], ['Bahudari', GREY], ['Dwijavanthi', GREY]]],
+      ['Bhashanga', 'borrows a note', 12, [['Sahana', GREY], ['Khamas', GREY]]]
+    ].map(([name, desc, count, named], i) => ({ name, desc, count: `${count} janyas`, bg: i % 2 ? 'var(--color-neutral-100)' : 'var(--color-surface)', named: named.map(([n, c]) => ({ n, c })), seeds: Array.from({ length: Math.min(14, count - named.length) }), more: count - named.length }));
+    const mid = [], midEdges = [];
+    if (grown) {
+      const pos = [[300, 250], [470, 200], [640, 260], [420, 470], [780, 470], [1000, 300]];
+      const learnt = [0, 1, 2, 9, 6, 0];
+      const NAMES = [[], ['Tarangini'], ['Nalinakanti', 'Simhavahini'], WELL, ['Bilahari', 'Hamsadhwani', 'Arabhi', 'Begada', 'Atana', 'Kedaram'], []];
+      MELA.slice(24, 30).forEach(([name, n], k) => {
+        const [x, y] = pos[k]; const s = 22 + Math.sqrt(n) * 3.4; const share = learnt[k] / Math.max(4, n / 6);
+        mid.push(node(x, y, s, share > 0.7 ? SAGE : share > 0.3 ? AMBER : 'var(--color-neutral-300)', { br: `${46 + h(k) * 8}% ${54 - h(k) * 8}% ${50 + h(k + 2) * 6}% ${50 - h(k + 2) * 6}%`, sh: 'var(--shadow-sm)', label: `#${25 + k} ${name} · ${n}`, ly: y + s / 2 + 12, fs: 13, ff: HEAD, lc: INK }));
+        const names = NAMES[k];
+        for (let j = 0; j < learnt[k]; j++) { const deg = -150 + j * (240 / Math.max(1, learnt[k])) + h(k + j) * 8; const [jx, jy] = P(x, y, s / 2 + 52 + (j % 2) * 26, deg); midEdges.push({ d: `M${x} ${y} L${jx.toFixed(1)} ${jy.toFixed(1)}` }); mid.push(node(jx, jy, 12, j % 4 === 3 ? AMBER : SAGE, { label: names[j] || OTHERS[j], ly: jy + 13, fs: 10.5, lc: INK })); }
+      });
+    }
+    const navFill = (i) => grown ? (i === 4 ? SAGE : h(i) > 0.5 ? 'var(--color-accent-2-300)' : FAINT) : big ? (i === 4 ? 'var(--color-accent)' : FAINT) : FAINT;
+    const crumbs = big ? [['All chakras', 'var(--color-neutral-200)', MUTED], ['5 · Bana', 'var(--color-neutral-200)', MUTED], ['#28 Harikambhoji', 'var(--color-accent)', 'var(--color-bg)']] : grown ? [['All chakras', 'var(--color-neutral-200)', MUTED], ['5 · Bana', 'var(--color-accent)', 'var(--color-bg)']] : [['All chakras', 'var(--color-accent)', 'var(--color-bg)']];
+    const notes = st === 'open' ? [
+      { n: 1, x: 260, y: 80, text: 'Far level: 12 soft beds in a 4×3 garden, not a wheel. Each bed carries its chakra name, the shared swaras, a janya count and a progress ring. Nothing else is labelled at this zoom.' },
+      { n: 2, x: 20, y: 590, text: 'Corner navigator: the 12 spokes fill as you learn; tapping a spoke flies to that bed.' },
+      { n: 3, x: 290, y: 60, text: 'Pinch or double-tap a bed to go to mid level; the breadcrumb pill row grows by one.' }
+    ] : big ? [
+      { n: 1, x: 300, y: 70, text: 'Near level, Harikambhoji: 108 janyas on five shelves by classification. Names only for the well-known tier and anything you have marked; the rest are seeds with a “+n” count.' },
+      { n: 2, x: 720, y: 84, text: '“Show all names” expands every seed into a chip; the shelf wraps and scrolls. 108 stays readable because they are rows, not a spray.' },
+      { n: 3, x: 170, y: 320, text: 'Tap a chip to select it (panel opens); long-press to cycle progress. A learnt seed blooms into a named chip in place.' },
+      { n: 4, x: 20, y: 590, text: 'Navigator highlights Bana; breadcrumb reads All › Bana › Harikambhoji. Search jumps straight to a shelf row.' }
+    ] : [
+      { n: 1, x: 300, y: 170, text: 'Mid level, Bana, months later: the 6 melakartas are pebbles sized by janya count; colour is your share learnt. Your learnt janyas sprout beside their parent as small leaves and stay visible at this zoom.' },
+      { n: 2, x: 740, y: 460, text: 'Untouched melakartas stay pale; nothing grey clutters the scene.' },
+      { n: 3, x: 20, y: 590, text: 'Navigator now doubles as a progress dial: Bana is full, Veda and Rudra half.' }
+    ];
+    return { isOpen: st === 'open', isBig: big, isGrown: grown, beds, shelves, mid, midEdges, spokes: this.spokes(navFill), navPct: grown ? '31%' : big ? '' : '0%', crumbs: crumbs.map(([t, bg, fg]) => ({ t, bg, fg })), panel: big, p: PANEL_HK, notes };
+  }
+
+  opt3(st) {
+    const big = st === 'big', grown = st === 'grown', open = st === 'open';
+    const cx = open ? 430 : 400, cy = 380; const nodes = [], edges = [], rings = [], captions = [];
+    if (open) {
+      CHAKRA.forEach((c, i) => { const deg = -90 + i * 30; const [x, y] = P(cx, cy, 262, deg); const cnt = MELA.slice(i * 6, i * 6 + 6).reduce((a, m) => a + m[1], 0); const s = 58 + Math.sqrt(cnt) * 2.2; nodes.push(node(x, y, s, 'var(--color-surface)', { br: `${46 + h(i) * 10}% ${54 - h(i) * 10}% ${50 + h(i + 2) * 8}% ${50 - h(i + 2) * 8}%`, sh: 'var(--shadow-sm)', label: c, fs: 15, ff: HEAD, lc: INK })); captions.push({ x, y: y + s / 2 + 14, t: `${cnt} janyas`, bg: 'transparent', fg: MUTED }); });
+      rings.push({ cx, cy, r: 262, c: 'var(--color-neutral-200)', da: '2 8' });
+    }
+    if (big) {
+      rings.push({ cx, cy, r: 150, c: 'var(--color-neutral-200)', da: '' }, { cx, cy, r: 262, c: 'var(--color-neutral-200)', da: '2 7' });
+      nodes.push(node(cx, cy, 72, 'var(--color-accent-200)', { sh: '0 0 0 8px var(--color-accent-100)', label: 'Harikambhoji', ly: cy + 54, fs: 20, ff: HEAD, lc: 'var(--color-accent-800)' }));
+      captions.push({ x: cx, y: cy + 78, t: '#28 · Chakra 5 Bana · 108 janyas', bg: 'transparent', fg: MUTED });
+      WELL.forEach((nm, i) => { const deg = -90 + i * 30; const [x, y] = P(cx, cy, 150, deg); const col = i === 0 ? SAGE : i === 1 ? SAGE : i === 2 ? AMBER : GREY; edges.push({ d: `M${cx} ${cy} L${x.toFixed(1)} ${y.toFixed(1)}`, c: 'var(--color-neutral-200)', da: '' }); const [lx, ly] = P(cx, cy, 168, deg); nodes.push(node(x, y, 18, col, { label: nm, lx, ly, lt: anchor(deg), fs: 12, lc: INK })); });
+      for (let i = 0; i < 96; i++) { const deg = -90 + i * 3.75 + 1.9; const [x, y] = P(cx, cy, 262, deg); nodes.push(node(x, y, 5, FAINT, { op: 0.9 })); }
+      captions.push({ x: cx, y: cy + 262, t: '96 more · browse A–Z or by type', bg: 'var(--color-neutral-100)', fg: INK });
+      captions.push({ x: cx - 262, y: cy, t: 'Chakra 5 · Bana', bg: 'var(--color-surface)', fg: MUTED });
+      [['Sankarabharanam', 24, '#29 · N₃ instead of N₂'], ['Kharaharapriya', -24, '#22 · G₂ instead of G₃']].forEach(([nm, off, why]) => { const deg = off; const [x, y] = P(cx, cy, 320, deg); edges.push({ d: `M${cx} ${cy} L${x.toFixed(1)} ${y.toFixed(1)}`, c: 'var(--color-accent-500)', da: '5 6' }); nodes.push(node(x, y, 26, 'var(--color-accent-300)', { label: nm, ly: y + (off > 0 ? 24 : -24), fs: 13, ff: HEAD, lc: INK })); captions.push({ x, y: y + (off > 0 ? 44 : -44), t: why, bg: 'transparent', fg: MUTED }); });
+    }
+    if (grown) {
+      const ccx = 400;
+      rings.push({ cx: ccx, cy, r: 140, c: 'var(--color-neutral-200)', da: '' }, { cx: ccx, cy, r: 250, c: 'var(--color-neutral-200)', da: '2 7' });
+      nodes.push(node(ccx, cy, 72, SAGE, { sh: '0 0 0 8px var(--color-accent-2-200)', label: 'Kambhoji', ly: cy + 54, fs: 20, ff: HEAD, lc: SAGE_D }));
+      captions.push({ x: ccx, y: cy + 78, t: 'Learnt · 3 songs · janya of Harikambhoji', bg: 'transparent', fg: MUTED });
+      const ring1 = [['Harikambhoji', SAGE, 'parent'], ['Mohanam', SAGE], ['Kedaragowla', SAGE], ['Surutti', AMBER], ['Sahana', SAGE], ['Nattakurinji', AMBER], ['Yadukula Kambhoji', SAGE], ['Bahudari', GREY], ['Khamas', SAGE], ['Dwijavanthi', AMBER]];
+      ring1.forEach(([nm, col, role], i) => { const deg = -90 + i * 36; const [x, y] = P(ccx, cy, 140, deg); edges.push({ d: `M${ccx} ${cy} L${x.toFixed(1)} ${y.toFixed(1)}`, c: 'var(--color-neutral-200)', da: '' }); const [lx, ly] = P(ccx, cy, role ? 178 : 158, deg); nodes.push(node(x, y, role ? 34 : 18, col, { label: nm, lx, ly, lt: anchor(deg), fs: role ? 14 : 12, ff: role ? HEAD : BODY, lc: INK, sh: role ? '0 0 0 5px var(--color-accent-2-200)' : 'none' })); });
+      const ring2 = [['Sankarabharanam', SAGE, 40], ['Bilahari', SAGE, 75], ['Kalyani', SAGE, 115], ['Kharaharapriya', AMBER, 150], ['Sriranjani', SAGE, 200], ['Hamsadhwani', SAGE, 245], ['Arabhi', AMBER, 290], ['Bhairavi', SAGE, 325]];
+      ring2.forEach(([nm, col, deg]) => { const [x, y] = P(ccx, cy, 250, deg); edges.push({ d: `M${ccx} ${cy} L${x.toFixed(1)} ${y.toFixed(1)}`, c: 'var(--color-accent-300)', da: '5 6' }); const [lx, ly] = P(ccx, cy, 268, deg); nodes.push(node(x, y, 16, col, { label: nm, lx, ly, lt: anchor(deg), fs: 12, lc: INK })); });
+      captions.push({ x: ccx, y: cy - 250, t: 'one swara apart', bg: 'var(--color-accent-100)', fg: 'var(--color-accent-800)' });
+      for (let i = 0; i < 36; i++) { const deg = i * 10 + 5; const [x, y] = P(ccx, cy, 330, deg); if (x > 40 && x < 830) nodes.push(node(x, y, 5, FAINT)); }
+    }
+    const navFill = (i) => grown ? (i === 4 ? SAGE : [3, 10, 2].includes(i) ? 'var(--color-accent-2-300)' : FAINT) : big ? (i === 4 ? 'var(--color-accent)' : FAINT) : FAINT;
+    const crumbs = open ? [['Home', 'var(--color-accent)', 'var(--color-bg)']] : big ? [['Home', 'var(--color-neutral-200)', MUTED], ['Bana', 'var(--color-neutral-200)', MUTED], ['Harikambhoji', 'var(--color-accent)', 'var(--color-bg)']] : [['Home', 'var(--color-neutral-200)', MUTED], ['Bana', 'var(--color-neutral-200)', MUTED], ['Harikambhoji', 'var(--color-neutral-200)', MUTED], ['Kambhoji', 'var(--color-accent-2-600)', 'var(--color-bg)']];
+    const notes = open ? [
+      { n: 1, x: 240, y: 300, text: 'Home: a search box at the centre and the 12 chakras as soft petals around it, each with its janya count. Tap a petal and it moves to the centre, its 6 melakartas become ring one.' },
+      { n: 2, x: 20, y: 60, text: 'The trail (Home › …) is the only chrome. Tap any pill to jump back.' },
+      { n: 3, x: 1040, y: 600, text: 'Navigator wheel: which of the 12 chakras you are in, and how much of each is green.' }
+    ] : big ? [
+      { n: 1, x: 430, y: 240, text: 'Harikambhoji at the centre. Ring one: the 12 well-known janyas, named. Ring two: the other 96 as a quiet dotted halo with one handle to open them as an A–Z / by-type list.' },
+      { n: 2, x: 110, y: 400, text: 'Chakra shows as a halo label on the left, not a shape. Its sibling melakartas are one tap away via the trail.' },
+      { n: 3, x: 770, y: 240, text: 'Dashed edges to ragas one swara apart, with the differing swara written out. Tapping one recentres the graph — this is how you hop.' },
+      { n: 4, x: 20, y: 590, text: 'Long-press any node to cycle progress. Marking a halo dot green promotes it into ring one, where it stays.' }
+    ] : [
+      { n: 1, x: 470, y: 280, text: 'Focused on Kambhoji, a janya you have learnt. Ring one is its family (parent on top, siblings), ring two its one-swara relatives from other parents — mostly green now.' },
+      { n: 2, x: 20, y: 590, text: 'Recent hops keep the last few ragas one tap away; the trail shows the full path.' },
+      { n: 3, x: 1040, y: 600, text: 'Greens glow; greys stay small. With only ~25 named nodes on screen at any time, the bird has one clear perch and the rain has one clear stage.' }
+    ];
+    return { isOpen: open, isBig: big, isGrown: grown, nodes, edges, rings, captions, spokes: this.spokes(navFill), crumbs: crumbs.map(([t, bg, fg]) => ({ t, bg, fg })), recent: ['Mohanam', 'Kalyani', 'Bhairavi', 'Abhogi'], panel: !open, p: big ? PANEL_HK : PANEL_KB, navRight: open ? 20 : 340, notes };
+  }
+
+  renderVals() {
+    const { s1, s2, s3 } = this.state;
+    return {
+      showNotes: this.props.annotations ?? true,
+      o1: this.opt1(s1), o2: this.opt2(s2), o3: this.opt3(s3),
+      set1open: () => this.setState({ s1: 'open' }), set1big: () => this.setState({ s1: 'big' }), set1grown: () => this.setState({ s1: 'grown' }),
+      set2open: () => this.setState({ s2: 'open' }), set2big: () => this.setState({ s2: 'big' }), set2grown: () => this.setState({ s2: 'grown' }),
+      set3open: () => this.setState({ s3: 'open' }), set3big: () => this.setState({ s3: 'big' }), set3grown: () => this.setState({ s3: 'grown' })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import type { PanelContent } from '../../shared/panelContent'
+import { displayScale } from '../../shared/swaras'
 import { jitter } from './handmade'
 import { sketchBorder } from './sketchBorder'
 
@@ -33,10 +34,11 @@ const CHIP_BASE =
   "font-family: 'Patrick Hand', cursive; display: inline-block; padding: 4px 11px; margin: 3px 4px; font-size: 14px; cursor: pointer; box-shadow: 1px 1.5px 0 rgba(91,70,54,0.18);"
 
 function swaraChips(swaraIds: string[], role: string): string {
+  const labels = displayScale(swaraIds)
   return swaraIds
     .map((id, index) => {
       const { bg, fg } = SWARA_COLORS[id] ?? { bg: '#F5E1A4', fg: '#5B4636' }
-      return `<span class="swara-chip" data-swara-id="${id}" data-seq="${index}" style="${CHIP_BASE} background: ${bg}; color: ${fg}; ${wobble(`${role}-${id}-${index}`)}">${id}</span>`
+      return `<span class="swara-chip" data-swara-id="${id}" data-seq="${index}" style="${CHIP_BASE} background: ${bg}; color: ${fg}; ${wobble(`${role}-${id}-${index}`)}">${labels[index]}</span>`
     })
     .join('')
 }

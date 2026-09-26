@@ -11,6 +11,9 @@ export const JanyaSchema = z.object({
   arohanam: z.array(z.string()).min(1),
   avarohanam: z.array(z.string()).min(1),
   ragaSurabhiUrl: z.string().url().optional(),
+  aliases: z.array(z.string()).optional(),
+  // provenance, e.g. "wikipedia:List_of_Janya_ragas@<revid>"; absent = hand-curated
+  source: z.string().optional(),
 })
 
 export type Janya = z.infer<typeof JanyaSchema>
@@ -45,9 +48,17 @@ function melakartasAsRagas(): MelakartaRaga[] {
   })
 }
 
-export function loadRagas(yamlText: string): Raga[] {
-  const parsed = load(yamlText)
-  const entries = z.array(z.unknown()).parse(parsed)
-  const janyas = entries.map((entry) => JanyaSchema.parse(entry))
-  return [...melakartasAsRagas(), ...janyas]
+// Several YAML sources merge by id, later ones winning — so the generated
+// Wikipedia list goes first and hand-curated data/ragas.yaml last, letting a
+// curated entry correct a scraped one without editing generated output.
+export function loadRagas(...yamlTexts: string[]): Raga[] {
+  const janyasById = new Map<string, Janya>()
+  for (const yamlText of yamlTexts) {
+    const entries = z.array(z.unknown()).parse(load(yamlText) ?? [])
+    for (const entry of entries) {
+      const janya = JanyaSchema.parse(entry)
+      janyasById.set(janya.id, janya)
+    }
+  }
+  return [...melakartasAsRagas(), ...janyasById.values()]
 }

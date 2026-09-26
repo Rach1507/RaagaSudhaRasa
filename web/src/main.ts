@@ -1,4 +1,5 @@
 import audioManifestYaml from '../../data/audio-manifest.yaml?raw'
+import generatedJanyasYaml from '../../data/janyas.generated.yaml?raw'
 import ragasYaml from '../../data/ragas.yaml?raw'
 import songsYaml from '../../data/songs.yaml?raw'
 import { buildPanelContent } from '../../shared/panelContent'
@@ -48,7 +49,8 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   </div>
 `
 
-const ragas = loadRagas(ragasYaml)
+// Generated Wikipedia list first, hand-curated ragas.yaml last (wins on id).
+const ragas = loadRagas(generatedJanyasYaml, ragasYaml)
 const songs = loadSongs(songsYaml)
 const ragaById = new Map<string, Raga>(ragas.map((r) => [r.id, r]))
 const sideEl = document.getElementById('side')!

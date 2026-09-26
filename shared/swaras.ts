@@ -10,6 +10,21 @@ export interface Swarasthana {
   ratio?: [number, number]
 }
 
+// Display form uses the conventional subscript notation (R₂, N₃); ids stay
+// ASCII ("R2") for data files and lookups. The closing S of a scale is the
+// upper octave, written Ṡ.
+const SUBSCRIPT_DIGITS: Record<string, string> = { '1': '₁', '2': '₂', '3': '₃' }
+
+export function displaySwara(id: string, { upperOctave = false }: { upperOctave?: boolean } = {}): string {
+  if (id === 'S' && upperOctave) return 'Ṡ'
+  return id.replace(/[123]$/, (d) => SUBSCRIPT_DIGITS[d])
+}
+
+// A scale's final S is the upper-octave anchor; everything else is displayed as-is.
+export function displayScale(ids: string[]): string[] {
+  return ids.map((id, i) => displaySwara(id, { upperOctave: i === ids.length - 1 && i > 0 && id === 'S' }))
+}
+
 export const SWARASTHANAS: Swarasthana[] = [
   { id: 'S', name: 'Shadjam', semitone: 0 },
   { id: 'R1', name: 'Shuddha Rishabham', semitone: 1 },

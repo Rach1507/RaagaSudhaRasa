@@ -1,0 +1,20 @@
+19 notes for revision 1376177336
+#14 | Āhiri | dup name (also under #8) → id ahiri-14
+#19 | Poornalalita | dup name (also under #15) → id poornalalita-19
+#22 | Abheri | dup name (also under #20) → id abheri-22
+#22 | Chittaranjani | dup name (also under #19) → id chittaranjani-22
+#22 | Mishramanolayam | dup name (also under #21) → id mishramanolayam-22
+#27 | Sutradhāri | dup name (also under #20) → id sutradhari-27
+#28 | Gāra | dup name (also under #22) → id gara-28
+#28 | Haridasapriya | dup name (also under #22) → id haridasapriya-28
+#28 | Karnātaka Devagāndhāri | dup name (also under #22) → id karnataka-devagandhari-28
+#28 | Sahāna | dup name (also under #22) → id sahana-28
+#29 | Shankara | dup name (also under #29) → id shankara-2
+#29 | Shankaraharigowla | dup name (also under #28) → id shankaraharigowla-29
+#41 | Poornapanchamam | dup name (also under #16) → id poornapanchamam-41
+#43 | Mahathi | dup name (also under #28) → id mahathi-43
+#44 | Bhavāni | dup name (also under #44) → id bhavani-2
+#51 | Basant Bahār | dup name (also under #22) → id basant-bahar-51
+#57 | Suddha | dup name (also under #28) → id suddha-57
+#64 | Shivaranjani | dup name (also under #22) → id shivaranjani-64
+#65 | Kedār | too short: S

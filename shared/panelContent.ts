@@ -1,22 +1,23 @@
 import type { Raga } from './raga'
-import { SWARASTHANAS } from './swaras'
+import { classifyRaga } from './ragaClassification'
+import type { Song } from './song'
 
-const SEMITONE_BY_ID = new Map(SWARASTHANAS.map((s) => [s.id, s.semitone]))
+export interface PanelSong {
+  title: string
+  links: Song['links']
+}
 
 export interface PanelContent {
   title: string
   subtitle: string
   arohanam: string[]
   avarohanam: string[]
-  highlightedSemitones: number[]
+  classification: string[]
   ragaSurabhiUrl?: string
+  songs: PanelSong[]
 }
 
-export function buildPanelContent(raga: Raga): PanelContent {
-  const highlightedSemitones = [...new Set(raga.arohanam.map((id) => SEMITONE_BY_ID.get(id)).filter((s): s is number => s !== undefined))].sort(
-    (a, b) => a - b,
-  )
-
+export function buildPanelContent(raga: Raga, songs: Song[] = [], parent?: Raga): PanelContent {
   const subtitle =
     raga.kind === 'melakarta' ? `Melakarta #${raga.number} · Chakra ${raga.chakra.number} (${raga.chakra.name})` : `Janya of Melakarta #${raga.parentMelakartaNumber}`
 
@@ -25,7 +26,8 @@ export function buildPanelContent(raga: Raga): PanelContent {
     subtitle,
     arohanam: raga.arohanam,
     avarohanam: raga.avarohanam,
-    highlightedSemitones,
+    classification: classifyRaga(raga, parent),
     ragaSurabhiUrl: raga.kind === 'janya' ? raga.ragaSurabhiUrl : undefined,
+    songs: songs.filter((s) => s.ragaIds.includes(raga.id)).map((s) => ({ title: s.title, links: s.links })),
   }
 }

@@ -44,11 +44,15 @@ describe('buildElements', () => {
     expect(melakarta.classes).toContain('hidden')
   })
 
-  it('places chakra-1 on the expected circle position when nothing is saved', () => {
+  it('places chakra-1 near the ring start with a stable freehand jitter when nothing is saved', () => {
     const ragas = loadRagas(ragasYaml)
-    const elements = buildElements(ragas)
-    const chakra1 = elements.find((e) => e.data.id === 'chakra-1')!
-    expect(chakra1.position).toEqual({ x: 400, y: 0 })
+    const chakra1 = buildElements(ragas).find((e) => e.data.id === 'chakra-1')!
+    const { x, y } = chakra1.position!
+    const radius = Math.hypot(x, y)
+    expect(radius).toBeGreaterThan(400 * 0.88)
+    expect(radius).toBeLessThan(400 * 1.12)
+    expect(Math.abs(Math.atan2(y, x))).toBeLessThan(0.12)
+    expect(buildElements(ragas).find((e) => e.data.id === 'chakra-1')!.position).toEqual(chakra1.position)
   })
 
   it('uses a saved position instead of the circle position', () => {

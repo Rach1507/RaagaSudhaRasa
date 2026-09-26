@@ -2,6 +2,10 @@ import cytoscape from 'cytoscape'
 import { CHAKRA_NAMES } from '../../shared/melakarta'
 import type { Raga } from '../../shared/raga'
 import { findSimilar } from '../../shared/similarity'
+import chakraIconSvg from './assets/chakra.svg?raw'
+import janyaIconSvg from './assets/janya.svg?raw'
+import melakartaIconSvg from './assets/melakarta.svg?raw'
+import { jitter, rotateSvg, svgDataUri } from './handmade'
 import { cycleProgress, getProgress, getSavedPosition, savePosition } from './personalState'
 
 const CENTER = { x: 0, y: 0 }
@@ -9,13 +13,30 @@ const CHAKRA_RADIUS = 400
 const MELAKARTA_RADIUS = 90
 const JANYA_RADIUS = 40
 
+const ICON_BY_KIND = { chakra: chakraIconSvg, melakarta: melakartaIconSvg, janya: janyaIconSvg } as const
+const BASE_SIZE = { chakra: 42, melakarta: 28, janya: 20 } as const
+
 function chakraId(chakraNumber: number): string {
   return `chakra-${chakraNumber}`
 }
 
-function circlePosition(center: { x: number; y: number }, radius: number, index: number, count: number) {
-  const theta = (index / count) * 2 * Math.PI
-  return { x: center.x + radius * Math.cos(theta), y: center.y + radius * Math.sin(theta) }
+// Freehand placement: a loose ring, not a compass-drawn one. Jitter is seeded
+// by id so the "sketch" is the same on every load until the user drags a node.
+function circlePosition(id: string, center: { x: number; y: number }, radius: number, index: number, count: number) {
+  const theta = (index / count) * 2 * Math.PI + jitter(id, 'theta', 0.12)
+  const r = radius * (1 + jitter(id, 'radius', 0.12))
+  return { x: center.x + r * Math.cos(theta), y: center.y + r * Math.sin(theta) }
+}
+
+function handmadeNodeData(id: string, kind: keyof typeof ICON_BY_KIND) {
+  return {
+    size: Math.round(BASE_SIZE[kind] * (1 + jitter(id, 'size', 0.18))),
+    icon: svgDataUri(rotateSvg(ICON_BY_KIND[kind], jitter(id, 'rot', 180))),
+  }
+}
+
+function handmadeEdgeData(id: string) {
+  return { bend: Math.round(jitter(id, 'bend', 26)), stroke: +(1 + jitter(id, 'stroke', 0.4)).toFixed(2) }
 }
 
 // Green ragas stay visible regardless of collapse state (see hideRespectingGreen).
@@ -36,44 +57,47 @@ export function buildElements(ragas: Raga[]): cytoscape.ElementDefinition[] {
   CHAKRA_NAMES.forEach((name, index) => {
     const chakraNumber = index + 1
     const id = chakraId(chakraNumber)
-    const position = getSavedPosition(id) ?? circlePosition(CENTER, CHAKRA_RADIUS, index, CHAKRA_NAMES.length)
+    const position = getSavedPosition(id) ?? circlePosition(id, CENTER, CHAKRA_RADIUS, index, CHAKRA_NAMES.length)
     elements.push({
       group: 'nodes',
-      data: { id, label: `#${chakraNumber} ${name}`, kind: 'chakra', chakraNumber },
+      data: { id, label: `#${chakraNumber} ${name}`, kind: 'chakra', chakraNumber, ...handmadeNodeData(id, 'chakra') },
       classes: 'chakra',
       position,
     })
   })
 
   melakartas.forEach((m) => {
-    const chakraPos = getSavedPosition(chakraId(m.chakra.number)) ?? circlePosition(CENTER, CHAKRA_RADIUS, m.chakra.number - 1, CHAKRA_NAMES.length)
+    const parentId = chakraId(m.chakra.number)
+    const chakraPos = getSavedPosition(parentId) ?? circlePosition(parentId, CENTER, CHAKRA_RADIUS, m.chakra.number - 1, CHAKRA_NAMES.length)
     const siblingIndex = ((m.number - 1) % 6)
-    const position = getSavedPosition(m.id) ?? circlePosition(chakraPos, MELAKARTA_RADIUS, siblingIndex, 6)
+    const position = getSavedPosition(m.id) ?? circlePosition(m.id, chakraPos, MELAKARTA_RADIUS, siblingIndex, 6)
+    const edgeId = `edge-${parentId}-${m.id}`
     elements.push({
       group: 'nodes',
-      data: { id: m.id, label: `#${m.number} ${m.name}`, kind: 'melakarta', chakraNumber: m.chakra.number, melakartaNumber: m.number },
+      data: { id: m.id, label: `#${m.number} ${m.name}`, kind: 'melakarta', chakraNumber: m.chakra.number, melakartaNumber: m.number, ...handmadeNodeData(m.id, 'melakarta') },
       classes: `melakarta hidden${statusClass(m.id)}`,
       position,
     })
     elements.push({
       group: 'edges',
-      data: { id: `edge-${chakraId(m.chakra.number)}-${m.id}`, source: chakraId(m.chakra.number), target: m.id },
+      data: { id: edgeId, source: parentId, target: m.id, ...handmadeEdgeData(edgeId) },
     })
   })
 
   janyas.forEach((j, index) => {
     const parentId = `melakarta-${j.parentMelakartaNumber}`
     const parentPosition = getSavedPosition(parentId) ?? CENTER
-    const position = getSavedPosition(j.id) ?? circlePosition(parentPosition, JANYA_RADIUS, index, janyas.length)
+    const position = getSavedPosition(j.id) ?? circlePosition(j.id, parentPosition, JANYA_RADIUS, index, janyas.length)
+    const edgeId = `edge-${parentId}-${j.id}`
     elements.push({
       group: 'nodes',
-      data: { id: j.id, label: j.name, kind: 'janya', parentMelakartaNumber: j.parentMelakartaNumber },
+      data: { id: j.id, label: j.name, kind: 'janya', parentMelakartaNumber: j.parentMelakartaNumber, ...handmadeNodeData(j.id, 'janya') },
       classes: `janya hidden${statusClass(j.id)}`,
       position,
     })
     elements.push({
       group: 'edges',
-      data: { id: `edge-${parentId}-${j.id}`, source: parentId, target: j.id },
+      data: { id: edgeId, source: parentId, target: j.id, ...handmadeEdgeData(edgeId) },
     })
   })
 
@@ -120,23 +144,52 @@ export function showSimilarity(cy: cytoscape.Core, ragas: Raga[], ragaId: string
 
   findSimilar(raga, ragas, 1).forEach((similar) => {
     if (!cy.getElementById(similar.id).length) return
+    const edgeId = `similarity-${raga.id}-${similar.id}`
     cy.add({
       group: 'edges',
-      data: { id: `similarity-${raga.id}-${similar.id}`, source: raga.id, target: similar.id },
+      data: { id: edgeId, source: raga.id, target: similar.id, ...handmadeEdgeData(edgeId) },
       classes: 'similarity-edge',
     })
   })
 }
 
+// Node size/icon and edge bend/stroke come from per-element data (see
+// handmadeNodeData / handmadeEdgeData) so no two look identical.
 const STYLESHEET: cytoscape.StylesheetJson = [
-  { selector: 'node', style: { 'background-color': '#FFF1D6', label: 'data(label)', color: '#5B4636', 'font-size': 10, 'text-valign': 'bottom' } },
-  { selector: 'node.chakra', style: { 'background-color': '#F4A87C', width: 40, height: 40, 'font-size': 12 } },
-  { selector: 'node.melakarta', style: { 'background-color': '#F5E1A4', width: 24, height: 24, opacity: 0.4 } },
-  { selector: 'node.janya', style: { 'background-color': '#FFF1D6', width: 16, height: 16, opacity: 0.4 } },
+  {
+    selector: 'node',
+    style: {
+      'background-color': '#FFF1D6',
+      'background-image': 'data(icon)',
+      'background-fit': 'contain',
+      'background-clip': 'node',
+      width: 'data(size)',
+      height: 'data(size)',
+      label: 'data(label)',
+      color: '#5B4636',
+      'font-family': 'Patrick Hand, cursive',
+      'font-size': 12,
+      'text-valign': 'bottom',
+      'text-margin-y': 4,
+    },
+  },
+  { selector: 'node.chakra', style: { 'background-color': '#EE9B66', 'font-size': 15 } },
+  { selector: 'node.melakarta', style: { 'background-color': '#F5E1A4', opacity: 0.6 } },
+  { selector: 'node.janya', style: { 'background-color': '#F7DFB5', opacity: 0.8 } },
   { selector: 'node.status-amber', style: { 'background-color': '#E8B86D', opacity: 1 } },
   { selector: 'node.status-green', style: { 'background-color': '#8FBF8F', opacity: 1 } },
-  { selector: 'edge', style: { 'line-color': '#D8C3A5', width: 1, 'curve-style': 'bezier' } },
-  { selector: 'edge.similarity-edge', style: { 'line-color': '#C98B7D', 'line-style': 'dashed', width: 1.5 } },
+  {
+    selector: 'edge',
+    style: {
+      'line-color': '#C9AE8B',
+      width: 'data(stroke)',
+      'curve-style': 'unbundled-bezier',
+      'control-point-distances': 'data(bend)',
+      'control-point-weights': 0.5,
+      'line-cap': 'round',
+    },
+  },
+  { selector: 'edge.similarity-edge', style: { 'line-color': '#C98B7D', 'line-style': 'dashed', 'line-dash-pattern': [6, 5] } },
   { selector: '.hidden', style: { display: 'none' } },
 ]
 

@@ -1,0 +1,29 @@
+# Seed songs — fill in your own known recordings and real YouTube/Spotify links.
+# ragaIds is always an array: length 1 = single-raga song, length 2+ = ragamalika.
+# NOTE: links below are left blank — paste your own real links here (I won't
+# fabricate video/track IDs). A song needs at least one of youtube/spotify.
+- id: vatapi-ganapatim
+  title: Vatapi Ganapatim
+  ragaIds: [hamsadhwani]
+  links: {}
+
+- id: nagumomu
+  title: Nagumomu
+  ragaIds: [abhogi]
+  links: {}
+
+- id: samajavaragamana
+  title: Samajavaragamana
+  ragaIds: [hindolam]
+  links: {}
+
+- id: manasa-verutarama
+  title: Manasa Verutarama
+  ragaIds: [mohanam]
+  links: {}
+
+- id: bhavayami-raghuramam
+  title: Bhavayami Raghuramam
+  # ragamalika: touches multiple ragas across its charanams
+  ragaIds: [mohanam, hindolam, hamsadhwani]
+  links: {}

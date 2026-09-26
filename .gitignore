@@ -3,3 +3,6 @@ dist/
 .DS_Store
 .playwright-mcp/
 ml/venv/
+ml/download.log
+ml/data/
+ml/.venv/

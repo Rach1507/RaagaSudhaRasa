@@ -3,9 +3,14 @@ import { join } from 'node:path'
 import cytoscape from 'cytoscape'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { loadRagas } from '../../shared/raga'
-import { buildElements, showSimilarity, toggleChakra, toggleMelakarta } from './graph'
+import { buildElements, collapseChakra, showSimilarity, toggleMelakarta } from './graph'
+import { MELAKARTA_RING_RADIUS, wedgeAt } from './wheelGeometry'
 
-const ragasYaml = readFileSync(join(__dirname, '..', '..', 'data', 'ragas.yaml'), 'utf-8')
+const dataDir = join(__dirname, '..', '..', 'data')
+const generatedYaml = readFileSync(join(dataDir, 'janyas.generated.yaml'), 'utf-8')
+const ragasYaml = readFileSync(join(dataDir, 'ragas.yaml'), 'utf-8')
+const ragas = loadRagas(generatedYaml, ragasYaml)
+const janyaCount = ragas.filter((r) => r.kind === 'janya').length
 
 function freshLocalStorage() {
   const store = new Map<string, string>()
@@ -26,91 +31,98 @@ describe('buildElements', () => {
     freshLocalStorage()
   })
 
-  it('produces 12 chakra + 72 melakarta + 4 janya nodes', () => {
-    const ragas = loadRagas(ragasYaml)
-    const elements = buildElements(ragas)
-    const nodes = elements.filter((e) => e.group === 'nodes')
-    expect(nodes.filter((n) => (n.classes as string).includes('chakra')).length).toBe(12)
+  it('has no chakra nodes: 72 melakartas + every janya', () => {
+    const nodes = buildElements(ragas).filter((e) => e.group === 'nodes')
+    expect(nodes.some((n) => (n.classes as string).includes('chakra'))).toBe(false)
     expect(nodes.filter((n) => (n.classes as string).includes('melakarta')).length).toBe(72)
-    expect(nodes.filter((n) => (n.classes as string).includes('janya')).length).toBe(4)
+    expect(nodes.filter((n) => (n.classes as string).includes('janya')).length).toBe(janyaCount)
   })
 
-  it('hides melakarta/janya nodes by default, shows chakra nodes', () => {
-    const ragas = loadRagas(ragasYaml)
+  it('shows melakartas and hides janyas on a first visit', () => {
     const elements = buildElements(ragas)
-    const chakra = elements.find((e) => e.data.id === 'chakra-1')!
-    const melakarta = elements.find((e) => e.data.id === 'melakarta-1')!
-    expect(chakra.classes).not.toContain('hidden')
-    expect(melakarta.classes).toContain('hidden')
+    expect(elements.find((e) => e.data.id === 'melakarta-28')!.classes).not.toContain('hidden')
+    expect(elements.find((e) => e.data.id === 'kambhoji')!.classes).toContain('hidden')
   })
 
-  it('places chakra-1 near the ring start with a stable freehand jitter when nothing is saved', () => {
-    const ragas = loadRagas(ragasYaml)
-    const chakra1 = buildElements(ragas).find((e) => e.data.id === 'chakra-1')!
-    const { x, y } = chakra1.position!
-    const radius = Math.hypot(x, y)
-    expect(radius).toBeGreaterThan(400 * 0.88)
-    expect(radius).toBeLessThan(400 * 1.12)
-    expect(Math.abs(Math.atan2(y, x))).toBeLessThan(0.12)
-    expect(buildElements(ragas).find((e) => e.data.id === 'chakra-1')!.position).toEqual(chakra1.position)
+  it('puts each melakarta on the ring inside its own chakra wedge', () => {
+    const elements = buildElements(ragas)
+    for (let n = 1; n <= 72; n++) {
+      const node = elements.find((e) => e.data.id === `melakarta-${n}`)!
+      const radius = Math.hypot(node.position!.x, node.position!.y)
+      expect(radius).toBeGreaterThan(MELAKARTA_RING_RADIUS * 0.95)
+      expect(radius).toBeLessThan(MELAKARTA_RING_RADIUS * 1.05)
+      expect(wedgeAt(node.position!)).toBe(Math.ceil(n / 6))
+    }
   })
 
-  it('uses a saved position instead of the circle position', () => {
+  it('fans janyas outward from their parent without stacking them', () => {
+    const elements = buildElements(ragas)
+    const parent = elements.find((e) => e.data.id === 'melakarta-28')!.position!
+    const parentRadius = Math.hypot(parent.x, parent.y)
+    const children = elements.filter((e) => e.group === 'nodes' && e.data.parentMelakartaNumber === 28)
+    expect(children.length).toBeGreaterThan(40)
+    const seen = new Set<string>()
+    for (const child of children) {
+      const { x, y } = child.position!
+      expect(Math.hypot(x, y)).toBeGreaterThan(parentRadius + 30)
+      const key = `${Math.round(x / 20)},${Math.round(y / 20)}`
+      expect(seen.has(key), `two janyas share a 20px cell near ${key}`).toBe(false)
+      seen.add(key)
+    }
+  })
+
+  it('uses a saved position instead of the computed one', () => {
     ;(globalThis as unknown as { localStorage: Storage }).localStorage.setItem(
       'raga-graph-positions',
-      JSON.stringify({ 'chakra-1': { x: 123, y: 456 } }),
+      JSON.stringify({ 'melakarta-1': { x: 123, y: 456 } }),
     )
-    const ragas = loadRagas(ragasYaml)
+    expect(buildElements(ragas).find((e) => e.data.id === 'melakarta-1')!.position).toEqual({ x: 123, y: 456 })
+  })
+
+  it('opens the melakartas that were expanded last time', () => {
+    ;(globalThis as unknown as { localStorage: Storage }).localStorage.setItem('raga-expanded', JSON.stringify(['melakarta-28']))
     const elements = buildElements(ragas)
-    const chakra1 = elements.find((e) => e.data.id === 'chakra-1')!
-    expect(chakra1.position).toEqual({ x: 123, y: 456 })
+    expect(elements.find((e) => e.data.id === 'kambhoji')!.classes).not.toContain('hidden')
+    expect(elements.find((e) => e.data.id === 'bilahari')!.classes).toContain('hidden')
   })
 })
 
-describe('toggleChakra / toggleMelakarta', () => {
+describe('toggleMelakarta / collapseChakra', () => {
   beforeEach(() => {
     freshLocalStorage()
   })
 
-  function buildCy() {
-    const ragas = loadRagas(ragasYaml)
-    return cytoscape({ headless: true, elements: buildElements(ragas) })
-  }
+  const buildCy = () => cytoscape({ headless: true, elements: buildElements(ragas) })
 
-  it('expanding chakra 5 reveals melakarta #29 (Dheerasankarabharanam)', () => {
+  it('toggles janyas and remembers the state', () => {
     const cy = buildCy()
-    expect(cy.getElementById('melakarta-29').hasClass('hidden')).toBe(true)
+    toggleMelakarta(cy, 28)
+    expect(cy.getElementById('kambhoji').hasClass('hidden')).toBe(false)
+    expect(JSON.parse(globalThis.localStorage.getItem('raga-expanded')!)).toEqual(['melakarta-28'])
 
-    toggleChakra(cy, 5)
-    expect(cy.getElementById('melakarta-29').hasClass('hidden')).toBe(false)
-
-    toggleChakra(cy, 5)
-    expect(cy.getElementById('melakarta-29').hasClass('hidden')).toBe(true)
+    toggleMelakarta(cy, 28)
+    expect(cy.getElementById('kambhoji').hasClass('hidden')).toBe(true)
+    expect(JSON.parse(globalThis.localStorage.getItem('raga-expanded')!)).toEqual([])
   })
 
-  it('expanding melakarta 29 reveals its janya Hamsadhwani, collapsing the chakra hides it too', () => {
+  it('a green janya stays visible after its melakarta collapses', () => {
+    ;(globalThis as unknown as { localStorage: Storage }).localStorage.setItem('raga-progress', JSON.stringify({ kambhoji: 'green' }))
     const cy = buildCy()
-    toggleChakra(cy, 5)
+    expect(cy.getElementById('kambhoji').hasClass('hidden')).toBe(false)
+    toggleMelakarta(cy, 28)
+    toggleMelakarta(cy, 28)
+    expect(cy.getElementById('kambhoji').hasClass('hidden')).toBe(false)
+    expect(cy.getElementById('mohanam').hasClass('hidden')).toBe(true)
+  })
 
+  it('collapseChakra closes every open melakarta in the wedge and reports it', () => {
+    const cy = buildCy()
+    toggleMelakarta(cy, 28)
     toggleMelakarta(cy, 29)
-    expect(cy.getElementById('hamsadhwani').hasClass('hidden')).toBe(false)
-
-    toggleChakra(cy, 5)
-    expect(cy.getElementById('hamsadhwani').hasClass('hidden')).toBe(true)
-  })
-
-  it('a raga marked green stays visible after its chakra collapses', () => {
-    ;(globalThis as unknown as { localStorage: Storage }).localStorage.setItem(
-      'raga-progress',
-      JSON.stringify({ 'melakarta-29': 'green' }),
-    )
-    const cy = buildCy()
-    toggleChakra(cy, 5)
-    expect(cy.getElementById('melakarta-29').hasClass('hidden')).toBe(false)
-
-    toggleChakra(cy, 5)
-    expect(cy.getElementById('melakarta-29').hasClass('hidden')).toBe(false)
-    expect(cy.getElementById('melakarta-30').hasClass('hidden')).toBe(true)
+    expect(collapseChakra(cy, 5)).toBe(true)
+    expect(cy.getElementById('kambhoji').hasClass('hidden')).toBe(true)
+    expect(cy.getElementById('bilahari').hasClass('hidden')).toBe(true)
+    expect(collapseChakra(cy, 5)).toBe(false)
   })
 })
 
@@ -120,14 +132,24 @@ describe('showSimilarity', () => {
   })
 
   it('draws a dashed edge from Mechakalyani to Dheerasankarabharanam, replacing prior similarity edges', () => {
-    const ragas = loadRagas(ragasYaml)
     const cy = cytoscape({ headless: true, elements: buildElements(ragas) })
 
     showSimilarity(cy, ragas, 'melakarta-65')
-    expect(cy.edges('.similarity-edge').length).toBeGreaterThan(0)
     expect(cy.getElementById('similarity-melakarta-65-melakarta-29').length).toBe(1)
 
     showSimilarity(cy, ragas, 'melakarta-1')
     expect(cy.getElementById('similarity-melakarta-65-melakarta-29').length).toBe(0)
+  })
+
+  it('skips hidden janyas and the node’s own children/parent', () => {
+    const cy = cytoscape({ headless: true, elements: buildElements(ragas) })
+    toggleMelakarta(cy, 28)
+    showSimilarity(cy, ragas, 'melakarta-28')
+    cy.edges('.similarity-edge').forEach((edge) => {
+      expect(edge.target().hasClass('hidden')).toBe(false)
+      expect(edge.target().data('parentMelakartaNumber')).not.toBe(28)
+    })
+    showSimilarity(cy, ragas, 'kambhoji')
+    expect(cy.getElementById('similarity-kambhoji-melakarta-28').length).toBe(0)
   })
 })

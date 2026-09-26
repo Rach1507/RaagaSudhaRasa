@@ -40,6 +40,31 @@ export function savePosition(nodeId: string, position: Position): void {
   getStorage().setItem(POSITIONS_KEY, JSON.stringify(positions))
 }
 
+// Which melakartas currently show their janyas. Remembered so the map opens the
+// way you left it; first visit = nothing expanded.
+const EXPANDED_KEY = 'raga-expanded'
+
+function readExpanded(): Set<string> {
+  const raw = getStorage().getItem(EXPANDED_KEY)
+  if (!raw) return new Set()
+  try {
+    return new Set(JSON.parse(raw) as string[])
+  } catch {
+    return new Set()
+  }
+}
+
+export function isExpanded(nodeId: string): boolean {
+  return readExpanded().has(nodeId)
+}
+
+export function setExpanded(nodeId: string, expanded: boolean): void {
+  const set = readExpanded()
+  if (expanded) set.add(nodeId)
+  else set.delete(nodeId)
+  getStorage().setItem(EXPANDED_KEY, JSON.stringify([...set]))
+}
+
 const PROGRESS_KEY = 'raga-progress'
 export type Progress = 'gray' | 'amber' | 'green'
 const PROGRESS_CYCLE: Progress[] = ['gray', 'amber', 'green']

@@ -1,5 +1,20 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cycleProgress, getProgress } from './personalState'
+import { cycleProgress, getProgress, isExpanded, setExpanded } from './personalState'
+
+describe('expanded', () => {
+  beforeEach(() => {
+    freshLocalStorage()
+  })
+
+  it('starts collapsed and remembers toggles per node', () => {
+    expect(isExpanded('melakarta-28')).toBe(false)
+    setExpanded('melakarta-28', true)
+    expect(isExpanded('melakarta-28')).toBe(true)
+    expect(isExpanded('melakarta-29')).toBe(false)
+    setExpanded('melakarta-28', false)
+    expect(isExpanded('melakarta-28')).toBe(false)
+  })
+})
 
 function freshLocalStorage() {
   const store = new Map<string, string>()

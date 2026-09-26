@@ -2,7 +2,7 @@ node_modules
 dist/
 .DS_Store
 .playwright-mcp/
-ml/venv/
+ml/venv
 ml/download.log
-ml/data/
-ml/.venv/
+ml/data
+ml/.venv

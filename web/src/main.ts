@@ -9,6 +9,7 @@ import janyaIconSvg from './assets/janya.svg?raw'
 import { parseManifest, RecordedAudioSource } from './audio/RecordedAudioSource'
 import { SynthAudioSource } from './audio/SynthAudioSource'
 import { playArohanam, playSwara } from './audio/playSwara'
+import { createChakraWheel, handleWedgeTap } from './chakraWheel'
 import { createGraph } from './graph'
 import { jitter, PAPER_GRAIN, rotateSvg, svgDataUri } from './handmade'
 import { renderPanel } from './panel'
@@ -39,6 +40,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     </filter>
   </svg>
   <div id="doodles" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none;">${doodles(9)}</div>
+  <div id="wheel" style="position: absolute; inset: 0; pointer-events: none;"></div>
   <div id="graph" style="position: absolute; inset: 0;"></div>
   <div id="shruti-bar" style="position: absolute; top: 10px; right: 14px; padding: 6px 12px; background: #FFF8EE; font-size: 14px; transform: rotate(-1.2deg); box-shadow: 1px 2px 0 rgba(91,70,54,0.15); border-radius: 14px 9px 16px 7px;">
     Shruti (Hz): <input id="shruti-input" type="number" value="220" style="width: 60px; font-family: inherit; border: none; border-bottom: 1.5px solid #C9AE8B; background: transparent; color: inherit; font-size: 14px;">
@@ -98,7 +100,8 @@ panelEl.addEventListener('click', (event) => {
 // Cytoscape rasterises labels to canvas, so the handwritten font must be loaded
 // before the first draw or labels fall back to system sans and stay that way.
 document.fonts.ready.then(() => {
-  createGraph(document.getElementById('graph')!, ragas, {
+  const cy = createGraph(document.getElementById('graph')!, ragas, {
+    onBackgroundTap: (point) => handleWedgeTap(cy, point),
     onSelectRaga: (ragaId) => {
       selectedRagaId = ragaId || undefined
       const raga = ragaById.get(ragaId)
@@ -111,4 +114,9 @@ document.fonts.ready.then(() => {
       setPanelOpen(true)
     },
   })
+  createChakraWheel().mount(cy, document.getElementById('wheel')!)
+  // Dev-only handle for poking the graph from the console / browser automation.
+  if (import.meta.env.DEV) (window as unknown as { cy: typeof cy }).cy = cy
+  // Open on the whole wheel (melakarta ring + wedge labels), not just the nodes.
+  cy.fit(cy.nodes('.melakarta'), 120)
 })

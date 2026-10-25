@@ -15,6 +15,7 @@ import { parseManifest, RecordedAudioSource } from './audio/RecordedAudioSource'
 import { SynthAudioSource } from './audio/SynthAudioSource'
 import { playArohanam, playSwara } from './audio/playSwara'
 import { createFocusGraph } from './focusGraph'
+import { createHome } from './home'
 import { PANEL_WIDTH } from './focusLayout'
 import { backTo, focusOn, initialFocusState, type FocusState } from './focusState'
 import { jitter, rotateSvg, svgDataUri } from './handmade'
@@ -53,10 +54,12 @@ installTokens()
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div id="doodles" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none;">${doodles(9)}</div>
   <div id="stage" style="position: absolute; inset: 0;">
-    <div id="world-under" style="position: absolute; inset: 0; pointer-events: none;"><div id="rings" style="position: absolute; inset: 0;"></div></div>
+    <div id="world-under" style="position: absolute; inset: 0; pointer-events: none;"><div id="kolam-host" style="position: absolute; inset: 0;"></div><div id="rings" style="position: absolute; inset: 0;"></div></div>
     <div id="graph" style="position: absolute; inset: 0;"></div>
-    <div id="world-over" style="position: absolute; inset: 0; pointer-events: none;"><div id="captions" style="position: absolute; inset: 0;"></div></div>
+    <div id="world-over" style="position: absolute; inset: 0; pointer-events: none;"><div id="captions" style="position: absolute; inset: 0;"></div><div id="home-over" style="position: absolute; inset: 0;"></div></div>
   </div>
+  <div id="home-column" style="position: absolute; left: 24px; top: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px;"></div>
+  <div id="draw-again" style="position: absolute; right: 24px; top: 24px;"></div>
   <div id="chrome" style="position: absolute; left: 20px; top: 18px; width: 340px; display: flex; flex-direction: column; gap: 10px;">
     <div style="position: relative;">
       <div id="search-box" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: ${COLOR.neutral100}; border-radius: ${RADIUS.pill}px; box-shadow: ${SHADOW.md}; transform: rotate(-0.6deg);">
@@ -102,7 +105,10 @@ const audioSources = [new RecordedAudioSource(parseManifest(audioManifestYaml)),
 fontsLoaded().then(() => {
   const graph = createFocusGraph($('graph'), ragas, { isWellKnown }, {
     onFocus: setFocus,
-    onBackgroundTap: () => clearSearch(),
+    onBackgroundTap: (position) => {
+      clearSearch()
+      if (!state.focus) home.tapAt(position)
+    },
     onProgressCycle: (id) => {
       cycleProgress(id)
       afterProgressChange()
@@ -112,16 +118,35 @@ fontsLoaded().then(() => {
   const overlay = createOverlay($('rings'), $('captions'), { onFocus: setFocus, onOpenPanel: () => setPanelOpen(true) })
   const navigator = createNavigator($('navigator'), ragas, setFocus)
   const world = createWorld(graph.cy, [$('world-under'), $('world-over')])
+  // "today · …" picks a well-known raga by the day of the year, so it changes daily but not per reload.
+  const todayIds = [...wellKnown].filter((id) => ragaById.has(id))
+  const dayOfYear = Math.floor((Date.now() - Date.UTC(new Date().getUTCFullYear(), 0, 0)) / 864e5)
+  const todayId = todayIds.length ? todayIds[dayOfYear % todayIds.length] : null
+  const home = createHome(
+    { under: $('kolam-host'), over: $('home-over'), column: $('home-column'), replay: $('draw-again') },
+    { todayRagaId: todayId, todayRagaName: todayId ? ragaById.get(todayId)!.name : null, onListen: () => {} },
+  )
 
   function stage() {
     return { w: window.innerWidth, h: window.innerHeight, panelOpen: panelOpen && !!state.focus }
   }
 
+  let onHome = false
+
   function renderAll(): void {
     const s = stage()
-    const rendered = graph.render(state.focus, s, progressOf)
-    overlay.render(rendered, s)
-    navigator.render(state.focus ? chakraOfId(ragas, state.focus) : undefined, progressOf)
+    if (state.focus) {
+      if (onHome) home.hide()
+      onHome = false
+      const rendered = graph.render(state.focus, s, progressOf)
+      overlay.render(rendered, s)
+      navigator.render(chakraOfId(ragas, state.focus), progressOf)
+    } else {
+      graph.clear()
+      overlay.clear()
+      if (!onHome) home.show()
+      onHome = true
+    }
     renderChrome()
     renderSide()
   }
@@ -133,7 +158,11 @@ fontsLoaded().then(() => {
     $('navigator').style.right = right
     $('shruti-bar').style.right = right
     $('hint').style.right = right
-    $('hint').style.display = open && window.innerWidth < 1150 ? 'none' : ''
+    $('hint').style.display = onHome || (open && window.innerWidth < 1150) ? 'none' : ''
+    // Home has its own chrome: the wordmark column, the lotus (which is the navigator) and the centre pad's search.
+    $('chrome').style.display = onHome ? 'none' : ''
+    $('shruti-bar').style.display = onHome ? 'none' : ''
+    $('navigator').style.display = onHome ? 'none' : ''
     renderPanel(panelEl, state.focus ? buildPanelContent(state.focus, { ragas, songs, progressOf, isWellKnown }) : null)
   }
 
@@ -183,16 +212,23 @@ fontsLoaded().then(() => {
   }
 
   // ---- search
+  const searchBoxes: [HTMLInputElement, HTMLElement][] = [
+    [searchInput, resultsEl],
+    [home.searchInput, home.resultsEl],
+  ]
+
   function clearSearch(): void {
-    searchInput.value = ''
-    resultsEl.style.display = 'none'
-    resultsEl.innerHTML = ''
+    for (const [input, results] of searchBoxes) {
+      input.value = ''
+      results.style.display = 'none'
+      results.innerHTML = ''
+    }
   }
 
-  function renderResults(): void {
-    const results = searchRagas(searchInput.value, ragas, progressOf)
-    resultsEl.style.display = results.length ? 'block' : 'none'
-    resultsEl.innerHTML = results
+  function renderResults(input: HTMLInputElement, results: HTMLElement): void {
+    const found = searchRagas(input.value, ragas, progressOf)
+    results.style.display = found.length ? 'block' : 'none'
+    results.innerHTML = found
       .map(
         (r, i) =>
           `<div class="result focus-link" data-focus-id="${r.id}" data-first="${i === 0}" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 999px; font-size: 14px; cursor: pointer;"><span style="width: 10px; height: 10px; border-radius: 50%; background: ${PROGRESS_FILL[r.progress]}; flex: none;"></span><span style="flex: 1;">${r.name}</span><span style="font-size: 11px; color: ${MUTED};">${r.meta}</span></div>`,
@@ -200,14 +236,16 @@ fontsLoaded().then(() => {
       .join('')
   }
 
-  searchInput.addEventListener('input', renderResults)
-  searchInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      const first = resultsEl.querySelector<HTMLElement>('[data-first="true"]')
-      if (first?.dataset.focusId) setFocus(first.dataset.focusId)
-    }
-    if (event.key === 'Escape') clearSearch()
-  })
+  for (const [input, results] of searchBoxes) {
+    input.addEventListener('input', () => renderResults(input, results))
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        const first = results.querySelector<HTMLElement>('[data-first="true"]')
+        if (first?.dataset.focusId) setFocus(first.dataset.focusId)
+      }
+      if (event.key === 'Escape') clearSearch()
+    })
+  }
 
   // ---- delegated clicks: anything with data-focus-id focuses; crumbs go back
   document.addEventListener('click', (event) => {
@@ -255,10 +293,11 @@ fontsLoaded().then(() => {
     window.clearTimeout(resizeTimer)
     resizeTimer = window.setTimeout(() => {
       graph.cy.resize()
+      home.resize()
       renderAll()
     }, 80)
   })
 
-  if (import.meta.env.DEV) Object.assign(window as unknown as Record<string, unknown>, { cy: graph.cy, setFocus, world })
+  if (import.meta.env.DEV) Object.assign(window as unknown as Record<string, unknown>, { cy: graph.cy, setFocus, world, home })
   renderAll()
 })

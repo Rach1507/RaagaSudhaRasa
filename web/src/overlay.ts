@@ -62,18 +62,6 @@ export function createOverlay(ringsHost: HTMLElement, captionsHost: HTMLElement,
     const { cx, cy, r1, r2, r3, scale } = geometry
     const focusSeed = view.centre?.id ?? 'home'
 
-    if (view.kind === 'home') {
-      ring(cx, cy, rendered.nodes.length ? Math.hypot(rendered.nodes[0].x - cx, rendered.nodes[0].y - cy) : r2, 'home', true)
-      const heading = document.createElement('div')
-      heading.style.cssText = `position: absolute; left: ${cx}px; top: ${cy}px; transform: translate(-50%, -50%); width: 360px; text-align: center; pointer-events: none;`
-      heading.innerHTML = `<div style="font-family: ${FONT.heading}; font-size: 30px; color: ${COLOR.ink}; transform: rotate(-1.5deg);">Where to today?</div><div style="font-size: 13px; color: ${MUTED}; margin-top: 6px;">search above, or pick a chakra to start browsing</div>`
-      captionsHost.appendChild(heading)
-      rendered.nodes.forEach((n) => {
-        captionsHost.appendChild(pill(`${n.count} janyas`, n.x, n.y + n.size / 2 + 12, n.id, `color: ${MUTED}; pointer-events: none;`))
-      })
-      return
-    }
-
     if (view.kind === 'chakra') {
       ring(cx, cy, r1 + 30, focusSeed, false)
       captionsHost.appendChild(pill(`Chakra ${view.chakraNumber} · ${chakraSwaras(view.chakraNumber!)}`, cx, cy + 40 * scale + 34, focusSeed + 'c', `color: ${MUTED}; pointer-events: none;`))
@@ -102,7 +90,12 @@ export function createOverlay(ringsHost: HTMLElement, captionsHost: HTMLElement,
     }
   }
 
-  return { render }
+  function clear(): void {
+    svg.replaceChildren()
+    captionsHost.replaceChildren()
+  }
+
+  return { render, clear }
 }
 
 export type Overlay = ReturnType<typeof createOverlay>

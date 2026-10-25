@@ -39,13 +39,14 @@ export interface FocusRender {
 
 export interface FocusGraphOptions {
   onFocus: (id: string) => void
-  onBackgroundTap?: () => void
+  onBackgroundTap?: (position: { x: number; y: number }) => void
   onProgressCycle: (id: string) => Progress
 }
 
 export interface FocusGraph {
   cy: cytoscape.Core
   render(focus: string | null, stage: Stage, progressOf: (id: string) => Progress): FocusRender
+  clear(): void
   recolor(progressOf: (id: string) => Progress): void
   bloom(id: string): void
 }
@@ -266,6 +267,13 @@ export function createFocusGraph(container: HTMLElement, ragas: Raga[], inputs: 
     return placed
   }
 
+  // Home shows the kolam instead of nodes (home.ts), so the graph empties.
+  function clear(): void {
+    currentFocus = null
+    currentView = null
+    cy.elements().remove()
+  }
+
   function recolor(progressOf: (id: string) => Progress): void {
     if (!currentView) return
     cy.nodes().not('.halo').forEach((node) => {
@@ -302,7 +310,7 @@ export function createFocusGraph(container: HTMLElement, ragas: Raga[], inputs: 
   })
 
   cy.on('tap', (event) => {
-    if (event.target === cy) options.onBackgroundTap?.()
+    if (event.target === cy) options.onBackgroundTap?.(event.position)
   })
 
   cy.on('dragfree', 'node', (event) => {
@@ -319,5 +327,5 @@ export function createFocusGraph(container: HTMLElement, ragas: Raga[], inputs: 
     if (next === 'green') bloom(node.id())
   })
 
-  return { cy, render, recolor, bloom }
+  return { cy, render, clear, recolor, bloom }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FIRST_STROKE_AT, hitSector, inkCentre, meanPoint, petalTips, scheduleStrokes, sectorAngle, sectorOfAngle, strokeSectors, TOTAL_DRAW_SECONDS, type Stroke } from './geometry'
+import { FIRST_STROKE_AT, hitSector, inkCentre, innerRingCentre, meanPoint, petalTips, scheduleStrokes, sectorAngle, sectorOfAngle, strokeSectors, TOTAL_DRAW_SECONDS, type Stroke } from './geometry'
 import { LOTUS } from './lotus'
 
 const centre = { x: 500, y: 500 }
@@ -60,9 +60,15 @@ describe('stroke → sector', () => {
     expect(sectors.size).toBe(12)
     const tips = petalTips(LOTUS.strokes, ink)
     expect(tips).toHaveLength(12)
-    const pad = meanPoint(tips)
-    // The pad centre sits near, but not on, the skewed ink centre.
-    expect(Math.hypot(pad.x - ink.x, pad.y - ink.y)).toBeLessThan(60)
+    expect(Math.hypot(meanPoint(tips).x - ink.x, meanPoint(tips).y - ink.y)).toBeLessThan(60)
+  })
+
+  it('centres the pad on the inner petal ring, left of the tip mean', () => {
+    const inner = innerRingCentre(LOTUS.strokes)
+    const ink = inkCentre(LOTUS.strokes)
+    const tipMean = meanPoint(petalTips(LOTUS.strokes, ink))
+    expect(inner.x).toBeLessThan(tipMean.x)
+    expect(Math.hypot(inner.x - ink.x, inner.y - ink.y)).toBeLessThan(20)
   })
 })
 

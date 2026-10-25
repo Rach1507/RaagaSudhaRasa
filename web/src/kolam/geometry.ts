@@ -80,6 +80,28 @@ export function petalTips(strokes: Stroke[], centre: Centre): Centre[] {
   return tips.map(({ x, y }) => ({ x, y }))
 }
 
+// The centre of the mandala's inner circle: the petal bases, i.e. the point
+// closest to the centre in each sector (short strokes are stray marks and are
+// ignored). Iterated a few times since sectors depend on the centre itself.
+// This is where the eye reads the middle, unlike the ink bounding box or the
+// petal tips, both skewed by uneven petals and stray marks (README known issue).
+export function innerRingCentre(strokes: Stroke[], minStrokeLength = 150, iterations = 5): Centre {
+  const long = strokes.filter((s) => strokeLength(s) > minStrokeLength)
+  if (long.length === 0) return inkCentre(strokes)
+  let centre = inkCentre(long)
+  for (let n = 0; n < iterations; n++) {
+    const nearest: (Centre & { d: number })[] = Array.from({ length: SECTORS }, () => ({ x: centre.x, y: centre.y, d: Infinity }))
+    for (const stroke of long)
+      for (const [x, y] of stroke) {
+        const d = Math.hypot(x - centre.x, y - centre.y)
+        const sector = sectorOfAngle(Math.atan2(y - centre.y, x - centre.x))
+        if (d < nearest[sector].d) nearest[sector] = { x, y, d }
+      }
+    centre = meanPoint(nearest.filter((p) => Number.isFinite(p.d)))
+  }
+  return centre
+}
+
 export function meanPoint(points: Centre[]): Centre {
   const n = Math.max(1, points.length)
   return { x: points.reduce((s, p) => s + p.x, 0) / n, y: points.reduce((s, p) => s + p.y, 0) / n }

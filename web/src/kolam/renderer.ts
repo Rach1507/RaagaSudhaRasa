@@ -1,5 +1,5 @@
 import { COLOR } from '../tokens'
-import { type Centre, fitKolam, inkCentre, type KolamData, meanPoint, petalTips, scheduleStrokes } from './geometry'
+import { type Centre, fitKolam, inkCentre, innerRingCentre, type KolamData, scheduleStrokes } from './geometry'
 
 // Draws a traced kolam into an SVG as chalk on a cream ground, animated the
 // way the handoff prototype does it: every stroke is a dust halo plus a chalk
@@ -23,7 +23,7 @@ export interface KolamRenderResult {
   end: number // seconds until the last stroke lands
   scale: number
   inkCentre: Centre
-  padCentre: Centre // mean of the twelve petal tips, mapped to SVG space
+  padCentre: Centre // centre of the inner petal ring, mapped to SVG space
   radius: number // size / 2
 }
 
@@ -91,8 +91,7 @@ export function renderKolam(svg: SVGSVGElement, data: KolamData, options: KolamR
   })
 
   svg.append(inkGroup, movers)
-  const tips = petalTips(data.strokes, ink)
-  const padModel = meanPoint(tips)
+  const padModel = innerRingCentre(data.strokes)
   return { end: animate ? schedule.end : 0, scale: fit.scale, inkCentre: centre, padCentre: { x: fit.toX(padModel.x), y: fit.toY(padModel.y) }, radius: size / 2 }
 }
 

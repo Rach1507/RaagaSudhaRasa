@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/organic-8156f0ef-1ad5-42be-9a24-4ef6da99a46b/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; background: var(--color-neutral-300); color: var(--color-text); font-family: var(--font-body); }
+    a { color: var(--color-accent-700); } a:hover { color: var(--color-accent-900); }
+    input::placeholder { color: var(--color-neutral-500); }
+    @keyframes kdraw { to { stroke-dashoffset: 0; } }
+    @keyframes kpop { 0% { opacity: 0; transform: scale(0); } 70% { opacity: 1; transform: scale(1.4); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes settle { 0% { opacity: 0; transform: translate(-50%, -50%) translateY(6px); } 100% { opacity: 1; transform: translate(-50%, -50%) translateY(0); } }
+    @keyframes padin { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+    @keyframes settle-up { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes travel { 0% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--color-accent-300); } 100% { box-shadow: 0 0 0 22px transparent; } }
+  </style>
+</helmet>
+
+<section style="display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; align-items: flex-start;">
+  <sc-for list="{{ boards }}" as="b" hint-placeholder-count="1">
+    <div id="{{ b.id }}" style="display: flex; flex-direction: column; gap: 10px;">
+      <div style="display: flex; align-items: baseline; gap: 12px;"><span style="font-family: var(--font-heading); font-size: 14px; padding: 3px 10px; border-radius: 999px; background: var(--color-accent-800); color: var(--color-bg);">{{ b.id }}</span><span style="font-size: 14px; color: var(--color-neutral-800);">{{ b.title }}</span></div>
+      <div style="position: relative; width: 900px; height: 640px; overflow: hidden; border-radius: 28px; box-shadow: var(--shadow-lg); background: radial-gradient(ellipse at 60% 50%, var(--color-neutral-100) 0%, transparent 60%), var(--color-bg); user-select: none;">
+        <svg width="900" height="640" style="position: absolute; left: 0; top: 0;">{{ b.kolam }}</svg>
+        <sc-for list="{{ b.labels }}" as="l" hint-placeholder-count="0">
+          <div onClick="{{ l.click }}" style="position: absolute; left: {{ l.x }}px; top: {{ l.y }}px; transform: translate(-50%, -50%); animation: {{ l.anim }}; cursor: pointer; text-align: center; white-space: nowrap; line-height: 1.05;">
+            <div style="font-family: var(--font-heading); font-size: 15px; color: {{ l.color }};">{{ l.name }}</div>
+            <div style="font-size: 10px; letter-spacing: 0.08em; color: var(--color-neutral-600); text-transform: uppercase; margin-top: 2px;">{{ l.meta }}</div>
+          </div>
+        </sc-for>
+        <div style="position: absolute; left: 24px; top: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; pointer-events: none;">
+          <div style="font-family: var(--font-heading); font-size: 22px; color: var(--color-accent-900); transform: rotate(-1.5deg);">Raga Chakra</div>
+          <sc-if value="{{ b.side }}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: center; gap: 10px; pointer-events: auto;">
+            <div title="Hum it · find the raga" style="width: 50px; height: 50px; border-radius: 50%; background: var(--color-accent); color: var(--color-bg); display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow-md); animation: pulse 2.4s ease-out 4s infinite; flex: none;" style-hover="background: var(--color-accent-600);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"></path></svg>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; width: 150px; padding: 8px 12px; border-radius: 999px; background: var(--color-neutral-100); box-shadow: var(--shadow-sm); box-sizing: border-box;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent-700)" stroke-width="2.75" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              <input placeholder="raga or chakra" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 13px; color: var(--color-text); outline: none;">
+            </div>
+          </div></sc-if>
+          <div style="font-family: 'Caveat', cursive; font-weight: 600; font-size: 17px; color: var(--color-accent-800); transform: rotate(-2deg); margin-left: 6px;">today · Kambhoji</div>
+          <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin-top: 6px; animation: settle-up 0.4s ease both;">
+              <span style="font-family: var(--font-heading); font-size: 15px; color: var(--color-accent-900); margin-bottom: 2px;">{{ selName }} chakra</span>
+              <sc-for list="{{ selMelas }}" as="m" hint-placeholder-count="0"><span class="tag tag-accent" style="font-size: 12px;">{{ m.n }} · {{ m.name }}</span></sc-for>
+            </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ b.centre }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; left: {{ b.cx }}px; top: {{ b.cy }}px; width: {{ b.padD }}px; height: {{ b.padD }}px; transform: translate(-50%, -50%); border-radius: 50%; background: color-mix(in srgb, var(--color-bg) 88%, transparent); box-shadow: 0 0 0 1.5px var(--color-accent-200), 0 0 28px 18px color-mix(in srgb, var(--color-bg) 85%, transparent); backdrop-filter: blur(1.5px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px; box-sizing: border-box; animation: padin 0.5s ease 3.2s both;">
+            <div title="Hum it · find the raga" style="width: 48px; height: 48px; border-radius: 50%; background: var(--color-accent); color: var(--color-bg); display: grid; place-items: center; cursor: pointer; animation: pulse 2.4s ease-out 4s infinite;" style-hover="background: var(--color-accent-600);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"></path></svg>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; width: 112px; padding: 5px 10px; border-radius: 999px; background: var(--color-bg); box-shadow: inset 0 0 0 1.5px var(--color-neutral-300); box-sizing: border-box;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent-700)" stroke-width="2.75" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              <input placeholder="raga or chakra" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 12px; color: var(--color-text); outline: none;">
+            </div>
+          </div>
+        </sc-if>
+        <div onClick="{{ replay }}" style="position: absolute; right: 24px; top: 24px; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-neutral-700); cursor: pointer;" style-hover="color: var(--color-accent-800);">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+          <span>draw again</span>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;speed&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0.25,&quot;max&quot;:3,&quot;step&quot;:0.25,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Chalk animation&quot;},&quot;lanes&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:3,&quot;min&quot;:1,&quot;max&quot;:6,&quot;step&quot;:1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Chalk animation&quot;},&quot;dust&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Chalk animation&quot;},&quot;grain&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Chalk look&quot;}}">
+const MELA = ['Kanakangi','Ratnangi','Ganamurti','Vanaspati','Manavati','Tanarupi','Senavati','Hanumatodi','Dhenuka','Natakapriya','Kokilapriya','Rupavati','Gayakapriya','Vakulabharanam','Mayamalavagowla','Chakravakam','Suryakantam','Hatakambari','Jhankaradhvani','Natabhairavi','Keeravani','Kharaharapriya','Gourimanohari','Varunapriya','Mararanjani','Charukesi','Sarasangi','Harikambhoji','Dheerasankarabharanam','Naganandini','Yagapriya','Ragavardhini','Gangeyabhushani','Vagadheeswari','Shulini','Chalanata','Salagam','Jalarnavam','Jhalavarali','Navaneetam','Pavani','Raghupriya','Gavambodhi','Bhavapriya','Shubhapantuvarali','Shadvidamargini','Suvarnangi','Divyamani','Dhavalambari','Namanarayani','Kamavardhini','Ramapriya','Gamanashrama','Vishwambari','Shamalangi','Shanmukhapriya','Simhendramadhyamam','Hemavati','Dharmavati','Neetimati','Kantamani','Rishabhapriya','Latangi','Vachaspati','Mechakalyani','Chitrambari','Sucharitra','Jyotisvarupini','Dhatuvardhini','Nasikabhushani','Kosalam','Rasikapriya'];
+const CHAKRA = ['Indu','Netra','Agni','Veda','Bana','Rutu','Rishi','Vasu','Brahma','Disi','Rudra','Aditya'];
+const RG = ['R₁ G₁','R₁ G₂','R₁ G₃','R₂ G₂','R₂ G₃','R₃ G₃'];
+const CHALK = '#643312', DUST = '#8c491a';
+const F = (n) => +n.toFixed(1);
+const DESIGNS = [
+  { id: 'home', file: './kolam-lotus.js', title: 'Twelve-petal lotus · one petal per chakra', extra: [], centre: true, pad: 0.27 }];
+const UNUSED = [
+  { id: '3a', file: './kolam-lotus.js', title: 'Twelve-petal lotus · one petal per chakra', extra: [], centre: true, pad: 0.27 },
+  { id: '3b', file: './kolam-knot.js', title: 'Interlaced knot with flower borders (blue stencil)', extra: [[93, 83, 14], [904, 77, 14], [94, 900, 14], [916, 900, 14]] },
+  { id: '3c', file: './kolam-star.js', title: 'Eight-loop star with pulli rings', extra: [], centre: true, pad: 0.27 },
+  { id: '3d', file: './kolam-maroon.js', title: 'Six-arm pinwheel (maroon stamp)', extra: [] },
+  { id: '3e', file: './kolam-green.js', title: 'Square pulli kolam (green stamp)', extra: [] }];
+const BW = 900, BH = 640, LEFT = 230;
+
+class Component extends DCLogic {
+  state = { run: 0, sel: null, K: {} };
+  componentDidMount() { DESIGNS.forEach((d) => import(d.file).then((m) => this.setState((s) => ({ K: { ...s.K, [d.id]: m.KOLAM } })))); }
+
+  draw(dsg, K) {
+    const { run, sel } = this.state; const h_ = React.createElement; const sp = this.props.speed ?? 1, dust = this.props.dust ?? true, grain = this.props.grain ?? true, lanes = this.props.lanes ?? 3;
+    const d = (t) => (t / sp).toFixed(2) + 's'; const k = (x) => `${run}-${dsg.id}-${x}`;
+    const size = Math.min(BW - LEFT - 40, BH - 56) * 0.86; const s = size / Math.max(1000, K.h);
+    // centre the traced design on its own ink, not the photo's frame
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; K.strokes.forEach((p) => p.forEach(([x, y]) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }));
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    const cx = LEFT + (BW - LEFT) / 2, cy = BH / 2 + 6; const ox = cx - mx * s, oy = cy - my * s;
+    const X = (x) => F(ox + x * s), Y = (y) => F(oy + y * s);
+    const len = (p) => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; };
+    const ang = (p) => { const c = p[Math.floor(p.length / 2)]; return Math.atan2(c[1] - my, c[0] - mx); };
+    const secOf = (p) => { const a = ang(p) + Math.PI / 2; return ((Math.round(a / (Math.PI / 6)) % 12) + 12) % 12; };
+    const order = K.strokes.map((p, i) => ({ p, i, a: ang(p), L: len(p) })).sort((a, b) => a.a - b.a);
+    const total = order.reduce((a, o) => a + o.L, 0); const speed = total / lanes / 2.4; const laneT = new Array(lanes).fill(0.3);
+    const els = [], movers = []; const bw = Math.max(1.8, 3.2 * s);
+    order.forEach((o, n) => { const lane = n % lanes; const t0 = laneT[lane], dur = Math.max(0.08, o.L / speed); laneT[lane] += dur;
+      const path = o.p.map(([x, y], i) => (i ? 'L' : 'M') + X(x) + ' ' + Y(y)).join(' ');
+      const on = sel !== null && secOf(o.p) === sel; const col = on ? 'var(--color-accent-500)' : CHALK;
+      const base = { d: path, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round', pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1, style: { animation: `kdraw ${d(dur)} linear ${d(t0)} both` } };
+      els.push(h_('path', { key: k('h' + o.i), ...base, stroke: DUST, strokeWidth: bw * 2.6, opacity: 0.13 }));
+      els.push(h_('path', { key: k('s' + o.i), ...base, stroke: col, strokeWidth: bw, opacity: 0.92 }));
+      if (dust && o.L > 40) movers.push(h_('circle', { key: k('m' + o.i), r: bw * 1.3, fill: 'var(--color-accent-400)', style: { offsetPath: `path("${path}")`, animation: `travel ${d(dur)} linear ${d(t0)} both`, opacity: 0 } })); });
+    const tEnd = Math.max(...laneT);
+    const dots = [...(K.dots || []), ...dsg.extra].map(([x, y, r], i) => h_('circle', { key: k('c' + i), cx: X(x), cy: Y(y), r: Math.max(2.2, r * s * 0.9), fill: CHALK, opacity: 0.92, style: { transformBox: 'fill-box', transformOrigin: 'center', animation: `kpop 0.35s ease-out ${d(tEnd + 0.1 + i * 0.03)} both` } }));
+    const R = size * 0.5 + 12; const labels = [], hits = [];
+    for (let i = 0; i < 12; i++) { const a = (-90 + i * 30) * Math.PI / 180; const on = sel === i; const click = () => this.setState({ sel: on ? null : i });
+      labels.push({ x: F(cx + Math.cos(a) * (R + 16)), y: F(cy + Math.sin(a) * (R + 16)), name: CHAKRA[i], color: on ? 'var(--color-accent-700)' : 'var(--color-accent-900)', meta: `${i + 1} · ${RG[i % 6]}`, anim: `settle 0.5s ease ${d(tEnd + 0.2 + i * 0.04)} both`, click });
+      const a0 = a - Math.PI / 12, a1 = a + Math.PI / 12; hits.push(h_('path', { key: 'hit' + i, d: `M${F(cx)} ${F(cy)} L${F(cx + Math.cos(a0) * R)} ${F(cy + Math.sin(a0) * R)} A${F(R)} ${F(R)} 0 0 1 ${F(cx + Math.cos(a1) * R)} ${F(cy + Math.sin(a1) * R)}Z`, fill: 'transparent', style: { cursor: 'pointer' }, onClick: click })); }
+    const fid = 'chalk' + dsg.id;
+    const filter = grain ? [h_('filter', { key: 'f', id: fid, x: '-5%', y: '-5%', width: '110%', height: '110%' },
+      h_('feTurbulence', { type: 'fractalNoise', baseFrequency: 0.05, numOctaves: 2, seed: 7, result: 'warp' }),
+      h_('feDisplacementMap', { in: 'SourceGraphic', in2: 'warp', scale: 1.6, xChannelSelector: 'R', yChannelSelector: 'G', result: 'w' }),
+      h_('feTurbulence', { type: 'fractalNoise', baseFrequency: 1.3, numOctaves: 3, seed: 3, result: 'g' }),
+      h_('feColorMatrix', { in: 'g', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.4 -0.45', result: 'ga' }),
+      h_('feComposite', { in: 'w', in2: 'ga', operator: 'in' }))] : [];
+    const kolam = h_('g', { key: 'root' }, h_('defs', { key: 'd' }, ...filter), h_('g', { key: 'k', style: { filter: grain ? `url(#${fid})` : 'none' } }, ...els, ...dots), h_('g', { key: 'm' }, ...movers), h_('g', { key: 'hits' }, ...hits));
+    return { kolam, labels, cx: F(cx), cy: F(cy), padD: F(size * (dsg.pad ?? 0.3)) };
+  }
+
+  renderVals() {
+    const { run, sel, K } = this.state;
+    const boards = DESIGNS.map((dsg) => ({ id: dsg.id, title: dsg.title, centre: !!dsg.centre, side: !dsg.centre, ...(K[dsg.id] ? this.draw(dsg, K[dsg.id]) : { kolam: null, labels: [], cx: -999, cy: -999, padD: 0 }) }));
+    return { boards, replay: () => this.setState({ run: run + 1, sel: null }), hasSel: sel !== null, selName: sel === null ? '' : CHAKRA[sel], selMelas: sel === null ? [] : [0, 1, 2, 3, 4, 5].map((j) => ({ n: sel * 6 + j + 1, name: MELA[sel * 6 + j] })) };
+  }
+}
+</script>
+</body>
+</html>

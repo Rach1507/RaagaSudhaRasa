@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/organic-8156f0ef-1ad5-42be-9a24-4ef6da99a46b/styles.css">
+  <script src="_ds/organic-8156f0ef-1ad5-42be-9a24-4ef6da99a46b/_ds_bundle.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; height: 100%; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); overflow: hidden; }
+    a { color: var(--color-accent-700); } a:hover { color: var(--color-accent-900); }
+    textarea::placeholder { color: var(--color-neutral-400); }
+    @keyframes bloom { 0% { transform: translate(-50%, -50%) scale(0.4) rotate(-20deg); } 60% { transform: translate(-50%, -50%) scale(1.25) rotate(4deg); } 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); } }
+    @keyframes settle { 0% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes bars { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--color-accent-300); } 100% { box-shadow: 0 0 0 22px transparent; } }
+    @keyframes kdraw { to { stroke-dashoffset: 0; } }
+    @keyframes kfill { to { fill-opacity: 1; } }
+    @keyframes kpop { 0% { opacity: 0; transform: scale(0); } 70% { transform: scale(1.35); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  </style>
+</helmet>
+
+<div ref="{{ stageRef }}" onPointerDown="{{ stageDown }}" style="position: relative; width: 100%; height: 100vh; overflow: hidden; background: radial-gradient(ellipse at 30% 20%, var(--color-neutral-100) 0%, transparent 55%), radial-gradient(ellipse at 80% 90%, var(--color-accent-100) 0%, transparent 50%), var(--color-bg); cursor: {{ stageCursor }}; user-select: none; touch-action: none;">
+
+  <div style="position: absolute; left: 0; top: 0; width: 0; height: 0; transform: {{ layerT }}; transform-origin: 0 0;">
+  <!-- kolam home: padi kolam drawn in chalk-brown — pulli first, then the centre star, then one lobe per chakra -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <svg width="{{ w }}" height="{{ h }}" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: {{ nodePE }};">
+      <defs><filter id="chalk" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter></defs>
+      <g style="filter: url(#chalk);">
+        <sc-for list="{{ pulli }}" as="d" hint-placeholder-count="0"><circle cx="{{ d.x }}" cy="{{ d.y }}" r="{{ d.r }}" fill="var(--color-accent-800)" style="pointer-events: none; transform-box: fill-box; transform-origin: center; animation: {{ d.anim }};"></circle></sc-for>
+        <sc-for list="{{ petals }}" as="s" hint-placeholder-count="0">
+          <path onClick="{{ s.click }}" d="{{ s.d }}" pathLength="1" fill="{{ s.fill }}" stroke="var(--color-accent-800)" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" style="cursor: pointer; transition: fill 0.25s; stroke-dasharray: 1; stroke-dashoffset: {{ s.off }}; fill-opacity: {{ s.fo }}; animation: {{ s.anim }};" style-hover="fill: var(--color-accent-100);"></path>
+        </sc-for>
+        <sc-for list="{{ loops }}" as="l" hint-placeholder-count="0"><path d="{{ l.d }}" pathLength="1" fill="none" stroke="var(--color-accent-800)" stroke-width="{{ l.w }}" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none; stroke-dasharray: 1; stroke-dashoffset: {{ l.off }}; animation: {{ l.anim }};"></path></sc-for>
+      </g>
+      <sc-for list="{{ melaDots }}" as="m" hint-placeholder-count="0"><circle onClick="{{ m.click }}" cx="{{ m.x }}" cy="{{ m.y }}" r="{{ m.r }}" fill="{{ m.fill }}" stroke="var(--color-accent-800)" stroke-width="1.5" style="cursor: pointer; transform-box: fill-box; transform-origin: center; animation: {{ m.anim }};" style-hover="r: 6.5;"><title>{{ m.title }}</title></circle></sc-for>
+    </svg>
+    <sc-for list="{{ sectorLabels }}" as="l" hint-placeholder-count="0">
+      <div style="position: absolute; left: {{ l.x }}px; top: {{ l.y }}px; transform: translate(-50%, -50%) rotate({{ l.rot }}deg); pointer-events: none; text-align: center; white-space: nowrap; animation: {{ l.anim }};">
+        <div style="font-family: var(--font-heading); font-size: {{ l.fs }}px; color: var(--color-accent-900);">{{ l.name }}</div>
+        <div style="font-size: 10px; color: var(--color-accent-800);">{{ l.meta }}</div>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <svg width="{{ w }}" height="{{ h }}" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none;">
+    <sc-for list="{{ rings }}" as="r" hint-placeholder-count="0"><path d="{{ r.d }}" fill="none" stroke="{{ r.c }}" stroke-width="1.6" stroke-dasharray="{{ r.da }}" stroke-linecap="round"></path></sc-for>
+    <sc-for list="{{ edges }}" as="e" hint-placeholder-count="0"><path d="{{ e.d }}" fill="none" stroke="{{ e.c }}" stroke-width="{{ e.w }}" stroke-dasharray="{{ e.da }}" stroke-linecap="round"></path></sc-for>
+  </svg>
+
+  <sc-for list="{{ nodes }}" as="n" hint-placeholder-count="0">
+    <div style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: {{ nodePE }};">
+      <div onPointerDown="{{ n.down }}" onContextMenu="{{ n.ctx }}" style="position: absolute; left: {{ n.x }}px; top: {{ n.y }}px; width: {{ n.s }}px; height: {{ n.s }}px; transform: translate(-50%, -50%) rotate({{ n.rot }}deg); border-radius: {{ n.br }}; background: {{ n.bg }}; box-shadow: {{ n.sh }}; cursor: {{ n.cursor }}; animation: {{ n.anim }}; transition: left 0.45s cubic-bezier(.3,.9,.4,1), top 0.45s cubic-bezier(.3,.9,.4,1);" style-hover="filter: brightness(0.94);"></div>
+      <div style="position: absolute; left: {{ n.lx }}px; top: {{ n.ly }}px; transform: {{ n.lt }}; font-size: {{ n.fs }}px; font-family: {{ n.ff }}; color: {{ n.lc }}; white-space: nowrap; pointer-events: none; transition: left 0.45s cubic-bezier(.3,.9,.4,1), top 0.45s cubic-bezier(.3,.9,.4,1);">{{ n.label }}</div>
+    </div>
+  </sc-for>
+
+  <sc-for list="{{ captions }}" as="c" hint-placeholder-count="0">
+    <div onClick="{{ c.click }}" style="position: absolute; left: {{ c.x }}px; top: {{ c.y }}px; transform: translate(-50%, -50%) rotate({{ c.rot }}deg); padding: 5px 12px; border-radius: 999px; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 12px; white-space: nowrap; box-shadow: {{ c.sh }}; cursor: {{ c.cursor }}; pointer-events: {{ nodePE }};">{{ c.t }}</div>
+  </sc-for>
+
+  <!-- board items: pen, highlighter, arrows, shapes -->
+  <svg width="{{ w }}" height="{{ h }}" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none;">
+    <sc-for list="{{ strokes }}" as="s" hint-placeholder-count="0">
+      <path d="{{ s.d }}" fill="{{ s.fill }}" stroke="{{ s.c }}" stroke-width="{{ s.w }}" stroke-linecap="round" stroke-linejoin="round" opacity="{{ s.op }}" style="mix-blend-mode: {{ s.blend }};"></path>
+      <path onPointerDown="{{ s.down }}" d="{{ s.d }}" fill="transparent" stroke="transparent" stroke-width="{{ s.hw }}" style="pointer-events: {{ s.hp }}; cursor: {{ itemCursor }};"></path>
+    </sc-for>
+    <sc-if value="{{ hasLive }}" hint-placeholder-val="{{ false }}"><path d="{{ liveD }}" fill="{{ liveFill }}" stroke="{{ liveC }}" stroke-width="{{ liveW }}" stroke-linecap="round" stroke-linejoin="round" opacity="{{ liveOp }}" style="mix-blend-mode: {{ liveBlend }};"></path></sc-if>
+  </svg>
+
+  <!-- board items: images -->
+  <sc-if value="{{ hasImages }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ images }}" as="g" hint-placeholder-count="0">
+    <div onPointerDown="{{ g.down }}" class="washed" style="position: absolute; left: {{ g.x }}px; top: {{ g.y }}px; width: {{ g.w }}px; height: {{ g.h }}px; transform: rotate({{ g.rot }}deg); border-radius: 18px 22px 20px 24px; overflow: hidden; box-shadow: var(--shadow-sm); pointer-events: {{ itemPE }}; cursor: {{ itemCursor }}; background: var(--color-neutral-200) center / cover no-repeat; background-image: {{ g.bgi }};"></div>
+  </sc-for></sc-if>
+
+  <!-- board items: handwritten text + sticky notes -->
+  <sc-for list="{{ texts }}" as="t" hint-placeholder-count="0">
+    <div onPointerDown="{{ t.down }}" style="position: absolute; left: {{ t.x }}px; top: {{ t.y }}px; width: {{ t.w }}px; height: {{ t.h }}px; transform: rotate({{ t.rot }}deg); cursor: {{ t.cursor }}; pointer-events: {{ t.wpe }}; padding: {{ t.pad }}px; box-sizing: border-box; border-radius: {{ t.br }}; border: 1.5px dashed {{ t.border }}; background: {{ t.bg }}; box-shadow: {{ t.sh }};">
+      <textarea ref="{{ t.ref }}" data-note="{{ t.i }}" value="{{ t.text }}" onChange="{{ t.change }}" onKeyDown="{{ t.key }}" onBlur="{{ t.blur }}" autoFocus="{{ t.editing }}" readOnly="{{ t.ro }}" placeholder="{{ t.ph }}" spellCheck="{{ false }}" style="display: block; width: 100%; height: 100%; border: 0; padding: 0; margin: 0; background: transparent; resize: none; overflow: hidden; outline: none; font-family: 'Caveat', cursive; font-weight: 600; font-size: {{ t.fs }}px; line-height: 1.15; color: {{ t.c }}; pointer-events: {{ t.pe }}; cursor: inherit; white-space: {{ t.ws }};"></textarea>
+    </div>
+  </sc-for>
+
+  <!-- selection box -->
+  <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: {{ selX }}px; top: {{ selY }}px; width: {{ selW }}px; height: {{ selH }}px; border: 1.5px dashed var(--color-accent-500); border-radius: 12px 16px 14px 18px; pointer-events: none;"></div></sc-if>
+
+  <!-- centre pad (home) -->
+  <sc-if value="{{ showPad }}" hint-placeholder-val="{{ true }}">
+    <div onPointerDown="{{ stop }}" style="position: absolute; left: {{ cx }}px; top: {{ cy }}px; transform: translate(-50%, -50%); width: {{ padD }}px; height: {{ padD }}px; border-radius: 50%; background: var(--color-neutral-100); box-shadow: var(--shadow-md); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: default; padding: 14px;">
+      <h1 style="margin: 0; font-size: {{ padTitle }}px; transform: rotate(-1.5deg); text-align: center;">Where to today?</h1>
+      <div class="input elev-sm" style="width: 150px; display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 12px; background: var(--color-bg);">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent-700)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <input value="{{ query }}" onChange="{{ onQuery }}" onKeyDown="{{ onKey }}" placeholder="raga or chakra" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 13px; color: var(--color-text); outline: none;">
+      </div>
+      <div onClick="{{ startListen }}" class="btn btn-primary btn-icon" style="width: 54px; height: 54px; border-radius: 50%; transform: rotate(3deg);" title="Listen and find the raga">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
+      </div>
+      <sc-if value="{{ padBig }}" hint-placeholder-val="{{ true }}"><div style="font-size: 11px; color: var(--color-neutral-600); text-align: center;">hum or play a clip · or tap a petal</div></sc-if>
+    </div>
+    <sc-if value="{{ hasResults }}" hint-placeholder-val="{{ false }}">
+      <div onPointerDown="{{ stop }}" class="card elev-lg" style="position: absolute; left: {{ cx }}px; top: {{ padBottom }}px; transform: translateX(-50%); width: 300px; padding: 8px; gap: 2px; background: var(--color-neutral-100); z-index: 5; cursor: default;">
+        <sc-for list="{{ results }}" as="r" hint-placeholder-count="0">
+          <div onClick="{{ r.click }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 999px; font-size: 14px; cursor: pointer;" style-hover="background: var(--color-accent-100);">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: {{ r.dot }}; flex: none;"></span><span style="flex: 1;">{{ r.name }}</span><span style="font-size: 11px; color: var(--color-neutral-600);">{{ r.meta }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  </div>
+  <input type="file" accept="image/*" ref="{{ fileRef }}" onChange="{{ onFile }}" style="display: none;">
+
+  <!-- listen card -->
+  <sc-if value="{{ listening }}" hint-placeholder-val="{{ false }}">
+    <div onPointerDown="{{ stop }}" class="card elev-lg" style="position: absolute; left: {{ cx }}px; top: {{ cy }}px; transform: translate(-50%, -50%) rotate(-0.8deg); width: 340px; padding: 22px 22px 18px; gap: 12px; background: var(--color-neutral-100); z-index: 6; cursor: default; animation: settle 0.25s ease-out;">
+      <sc-if value="{{ L.recording }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 54px; height: 54px; border-radius: 50%; background: var(--color-accent); color: var(--color-bg); display: grid; place-items: center; animation: pulse 1.2s ease-out infinite;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
+          </div>
+          <div style="flex: 1;"><div class="card-title" style="font-size: 20px;">Listening…</div><div style="font-size: 12px; color: var(--color-neutral-600);">{{ L.time }} · hum, sing or hold the phone to the speaker</div></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 5px; height: 42px; justify-content: center;">
+          <sc-for list="{{ L.bars }}" as="b" hint-placeholder-count="0"><span style="width: 6px; height: 40px; border-radius: 999px; background: var(--color-accent-2-500); transform-origin: center; animation: bars {{ b.dur }}s ease-in-out infinite; animation-delay: {{ b.delay }}s;"></span></sc-for>
+        </div>
+        <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center;">
+          <span onClick="{{ uploadClip }}" style="font-size: 13px; color: var(--color-accent-700); cursor: pointer;">Upload a clip instead</span>
+          <span onClick="{{ stopListen }}" class="btn btn-secondary">Stop</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ L.thinking }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 54px; height: 54px; border-radius: 45% 55% 50% 50%; background: var(--color-accent-2-200); display: grid; place-items: center; animation: sway 1.1s ease-in-out infinite;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent-2-800)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+          </div>
+          <div><div class="card-title" style="font-size: 20px;">Finding the raga…</div><div style="font-size: 12px; color: var(--color-neutral-600);">matching the swaras you sang</div></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ L.done }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div><div style="font-size: 12px; color: var(--color-neutral-600);">Sounds like</div><div class="card-title" style="font-size: 26px; transform: rotate(-1deg); transform-origin: left;">{{ L.name }}</div><div style="font-size: 12px; color: var(--color-neutral-600); margin-top: 2px;">{{ L.meta }}</div></div>
+          <span onClick="{{ closeListen }}" class="btn btn-icon btn-secondary" style="font-size: 16px;">×</span>
+        </div>
+        <div style="display: flex; gap: 5px; flex-wrap: wrap;"><sc-for list="{{ L.aro }}" as="s" hint-placeholder-count="0"><span style="width: 26px; height: 26px; border-radius: 8px 10px 9px 11px; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: {{ s.bg }}; color: {{ s.fg }}; transform: rotate({{ s.rot }}deg);">{{ s.t }}</span></sc-for></div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--color-neutral-600);"><span>could also be</span><sc-for list="{{ L.alts }}" as="a" hint-placeholder-count="0"><span onClick="{{ a.click }}" class="tag tag-outline" style="cursor: pointer;" style-hover="background: var(--color-accent-100);">{{ a.n }}</span></sc-for></div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
+          <span onClick="{{ L.open }}" class="btn btn-primary" style="transform: rotate(-0.8deg);">Open on map</span>
+          <span class="btn btn-secondary">Play</span>
+          <span onClick="{{ L.add }}" class="btn btn-ghost">{{ L.addLabel }}</span>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- top-left chrome (focused) -->
+  <sc-if value="{{ notHome }}" hint-placeholder-val="{{ false }}">
+    <div onPointerDown="{{ stop }}" style="position: absolute; left: 20px; top: 18px; display: flex; flex-direction: column; gap: 10px; width: 340px; cursor: default;">
+      <div style="position: relative;">
+        <div class="input elev-md" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 6px; background: var(--color-neutral-100); transform: rotate(-0.6deg);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent-700)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input value="{{ query }}" onChange="{{ onQuery }}" onKeyDown="{{ onKey }}" placeholder="A raga, a chakra, or swaras like “G2 N2”" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--color-text); outline: none;">
+          <span onClick="{{ startListen }}" class="btn btn-primary btn-icon" style="width: 34px; height: 34px; border-radius: 50%; flex: none;" title="Listen and find the raga"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg></span>
+        </div>
+        <sc-if value="{{ hasResults }}" hint-placeholder-val="{{ false }}">
+          <div class="card elev-lg" style="position: absolute; left: 6px; right: 6px; top: 50px; padding: 8px; gap: 2px; background: var(--color-neutral-100); z-index: 5;">
+            <sc-for list="{{ results }}" as="r" hint-placeholder-count="0">
+              <div onClick="{{ r.click }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 999px; font-size: 14px; cursor: pointer;" style-hover="background: var(--color-accent-100);">
+                <span style="width: 10px; height: 10px; border-radius: 50%; background: {{ r.dot }}; flex: none;"></span><span style="flex: 1;">{{ r.name }}</span><span style="font-size: 11px; color: var(--color-neutral-600);">{{ r.meta }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; flex-wrap: wrap;">
+        <sc-for list="{{ crumbs }}" as="c" hint-placeholder-count="0"><span onClick="{{ c.click }}" style="padding: 5px 12px; border-radius: 999px; background: {{ c.bg }}; color: {{ c.fg }}; cursor: pointer; transform: rotate({{ c.rot }}deg);">{{ c.t }}</span></sc-for>
+      </div>
+      <sc-if value="{{ hasRecent }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 12px; color: var(--color-neutral-600); margin-top: 6px;">
+          <span style="font-family: var(--font-heading);">Recent hops</span>
+          <sc-for list="{{ recent }}" as="r" hint-placeholder-count="0"><span onClick="{{ r.click }}" class="tag tag-neutral" style="font-size: 12px; cursor: pointer; transform: rotate({{ r.rot }}deg);" style-hover="background: var(--color-accent-100);">{{ r.name }}</span></sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- layout A: bottom-left island (heard lately → style popover → toolbar) -->
+  <sc-if value="{{ isIsland }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 20px; bottom: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; pointer-events: none; max-width: {{ toolMax }}px;">
+      <sc-if value="{{ hasHeard }}" hint-placeholder-val="{{ false }}">
+        <div onPointerDown="{{ stop }}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-neutral-600); cursor: default; max-width: 420px; pointer-events: auto;">
+          <span style="font-family: var(--font-heading);">Heard lately</span>
+          <sc-for list="{{ heard }}" as="r" hint-placeholder-count="0"><span onClick="{{ r.click }}" class="tag tag-accent-2" style="font-size: 12px; cursor: pointer; transform: rotate({{ r.rot }}deg);">{{ r.name }} · {{ r.when }}</span></sc-for>
+        </div>
+      </sc-if>
+    <sc-if value="{{ popOpen }}" hint-placeholder-val="{{ false }}">
+      <div onPointerDown="{{ stop }}" style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 22px 26px 24px 28px; background: var(--color-neutral-100); box-shadow: var(--shadow-md); cursor: default; pointer-events: auto; min-width: 176px; transform: rotate({{ popRot }}deg);">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;"><span style="font-family: var(--font-heading); font-size: 15px; color: var(--color-accent-800);">{{ popTitle }}</span><sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}"><span onClick="{{ deleteSel }}" title="Delete (⌫)" style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--color-neutral-700);" style-hover="background: var(--color-accent-100);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></span></sc-if></div>
+        <sc-if value="{{ showStroke }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 11px; color: var(--color-neutral-600);">{{ strokeLabel }}</span>
+            <div style="display: flex; gap: 8px;"><sc-for list="{{ inks }}" as="k" hint-placeholder-count="0"><span onClick="{{ k.click }}" title="{{ k.title }}" style="width: 24px; height: 24px; border-radius: 45% 55% 50% 50%; background: {{ k.c }}; cursor: pointer; box-shadow: {{ k.sh }};"></span></sc-for></div></div>
+        </sc-if>
+        <sc-if value="{{ showWidth }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 11px; color: var(--color-neutral-600);">Width</span>
+            <div style="display: flex; gap: 6px;"><sc-for list="{{ widths }}" as="z" hint-placeholder-count="0"><span onClick="{{ z.click }}" title="{{ z.title }}" style="width: 34px; height: 30px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; background: {{ z.bg }}; color: {{ z.fg }};"><svg width="20" height="12" viewBox="0 0 20 12"><path d="M2 8 Q8 2 12 7 T18 4" fill="none" stroke="currentColor" stroke-width="{{ z.sw }}" stroke-linecap="round"></path></svg></span></sc-for></div></div>
+        </sc-if>
+        <sc-if value="{{ showShape }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 11px; color: var(--color-neutral-600);">Shape</span>
+            <div style="display: flex; gap: 6px;"><sc-for list="{{ kinds }}" as="k" hint-placeholder-count="0"><span onClick="{{ k.click }}" title="{{ k.title }}" style="width: 34px; height: 30px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; background: {{ k.bg }}; color: {{ k.fg }};"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linejoin="round"><path d="{{ k.icon }}"></path></svg></span></sc-for></div></div>
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 11px; color: var(--color-neutral-600);">Fill</span>
+            <div style="display: flex; gap: 6px;"><sc-for list="{{ fills }}" as="f" hint-placeholder-count="0"><span onClick="{{ f.click }}" title="{{ f.title }}" style="width: 34px; height: 30px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; background: {{ f.bg }}; color: {{ f.fg }};"><span style="width: 16px; height: 12px; border-radius: 4px 6px 5px 7px; border: 1.5px solid currentColor; background: {{ f.swatch }};"></span></span></sc-for></div></div>
+        </sc-if>
+        <sc-if value="{{ showPaper }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 11px; color: var(--color-neutral-600);">Paper</span>
+            <div style="display: flex; gap: 8px;"><sc-for list="{{ papers }}" as="k" hint-placeholder-count="0"><span onClick="{{ k.click }}" title="{{ k.title }}" style="width: 26px; height: 22px; border-radius: 6px 8px 7px 9px; background: {{ k.c }}; cursor: pointer; box-shadow: {{ k.sh }};"></span></sc-for></div></div>
+        </sc-if>
+        <sc-if value="{{ showSize }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 11px; color: var(--color-neutral-600);">Size</span>
+            <div style="display: flex; gap: 6px;"><sc-for list="{{ sizes }}" as="z" hint-placeholder-count="0"><span onClick="{{ z.click }}" title="{{ z.title }}" style="width: 34px; height: 30px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; font-family: 'Caveat', cursive; font-weight: 600; font-size: {{ z.fs }}px; line-height: 1; background: {{ z.bg }}; color: {{ z.fg }};">A</span></sc-for></div></div>
+        </sc-if>
+        <span onClick="{{ clearPage }}" style="align-self: flex-start; font-size: 12px; padding: 5px 10px; margin: 2px 0 0 -10px; border-radius: 999px; color: var(--color-neutral-700); cursor: pointer;" style-hover="background: var(--color-accent-100);">Clear this page</span>
+      </div>
+    </sc-if>
+      <div onPointerDown="{{ stop }}" style="display: flex; align-items: center; flex-wrap: wrap; gap: 3px; row-gap: 2px; padding: 6px; border-radius: 26px; background: var(--color-neutral-100); box-shadow: var(--shadow-sm); cursor: default; pointer-events: auto; transform: rotate(0.5deg);">
+      <sc-for list="{{ tools }}" as="t" hint-placeholder-count="0">
+        <span onClick="{{ t.click }}" title="{{ t.title }}" style="position: relative; width: 36px; height: 36px; border-radius: {{ t.br }}; display: grid; place-items: center; cursor: pointer; background: {{ t.bg }}; color: {{ t.fg }};" style-hover="filter: brightness(0.95);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{ t.icon }}"></path></svg>
+          <span style="position: absolute; right: 3px; bottom: 1px; font-size: 8px; font-weight: 700; opacity: 0.55; font-family: var(--font-body);">{{ t.key }}</span>
+        </span>
+      </sc-for>
+      </div>
+    </div>
+    <div style="position: absolute; right: {{ clusterRight }}px; bottom: 20px; display: flex; pointer-events: none; transition: right 0.45s;">
+      <div onPointerDown="{{ stop }}" style="display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; background: var(--color-neutral-100); box-shadow: var(--shadow-sm); cursor: default; pointer-events: auto; transform: rotate(-0.4deg);">
+        <span onClick="{{ undo }}" title="Undo (⌘Z)" style="width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--color-neutral-700); opacity: {{ undoOp }};" style-hover="background: var(--color-accent-100);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg></span>
+        <span onClick="{{ redo }}" title="Redo (⇧⌘Z)" style="width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--color-neutral-700); opacity: {{ redoOp }};" style-hover="background: var(--color-accent-100);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path></svg></span>
+        <span style="width: 1px; height: 20px; background: var(--color-neutral-300); margin: 0 4px;"></span>
+        <span onClick="{{ zoomOut }}" title="Zoom out (⌘−)" style="width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--color-neutral-700); font-size: 18px; line-height: 1;" style-hover="background: var(--color-accent-100);">−</span>
+        <span onClick="{{ zoomReset }}" title="Reset view (⌘0)" style="min-width: 44px; text-align: center; font-size: 12px; font-weight: 700; color: var(--color-neutral-700); cursor: pointer; padding: 6px 4px; border-radius: 999px;" style-hover="background: var(--color-accent-100);">{{ zoomPct }}</span>
+        <span onClick="{{ zoomIn }}" title="Zoom in (⌘+)" style="width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--color-neutral-700); font-size: 18px; line-height: 1;" style-hover="background: var(--color-accent-100);">+</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- layout B: right-hand rail (flyout to its left), undo + zoom bottom-left -->
+  <sc-if value="{{ isRail }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; right: {{ navRight }}px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: row-reverse; align-items: center; gap: 12px; pointer-events: none; transition: right 0.45s;">
+      <div onPointerDown="{{ stop }}" style="display: flex; flex-direction: column; flex-wrap: wrap; align-items: center; gap: 3px; column-gap: 2px; padding: 6px; max-height: {{ railMax }}px; border-radius: 26px; background: var(--color-neutral-100); box-shadow: var(--shadow-sm); cursor: default; pointer-events: auto;">
+      <sc-for list="{{ tools }}" as="t" hint-placeholder-count="0">
+        <span onClick="{{ t.click }}" title="{{ t.title }}" style="position: relative; width: 36px; height: 36px; border-radius: {{ t.br }}; display: grid; place-items: center; cursor: pointer; background: {{ t.bg }}; color: {{ t.fg }};" style-hover="filter: brightness(0.95);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{ t.icon }}"></path></svg>
+          <span style="position: absolute; right: 3px; bottom: 1px; font-size: 8px; font-weight: 700; opacity: 0.55; font-family: var(--font-body);">{{ t.key }}</span>
+        </span>
+      </sc-for>
+      </div>
+    <sc-if value="{{ popOpen }}" hint-placeholder-val="{{ false }}">
+      <div onPointerDown="{{ stop }}" style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 22px 26px 24px 28px; background: var(--color-neutral-100); box-shadow: var(--shadow-md); cursor: default; pointer-events: auto; min-width: 176px; transform: rotate({{ popRot }}deg);">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;"><span style="font-family: var(--font-heading); font-size: 15px; color: var(--color-accent-800);">{{ popTitle }}</span><sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}"><span onClick="{{ deleteSel }}" title="Delete (⌫)" style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--color-neutral-700);" style-hover="background: var(--color-accent-100);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></span></sc-if></div>
+        <sc-if value="{{ showStroke }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 11px; color: var(--color-neutral-600);">{{ strokeLabel }}</span>
+            <div style="display: flex; gap: 8px;"><sc-for list="{{ inks }}" as="k" hint-placeholder-count="0"><span onClick="{{ k.click }}" title="{{ k.title }}" style="width: 24px; height: 24px; border-radius: 45% 55% 50% 50%; background: {{ k.c }}; cursor: pointer; box-shadow: {{ k.sh }};"></span></sc-for></div></div>
+        </sc-if>
+        <sc-if value="{{ showWidth }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 11px; color: var(--color-neutral-600);">Width</span>
+            <div style="display: flex; gap: 6px;"><sc-for list="{{ widths }}" as="z" hint-placeholder-count="0"><span onClick="{{ z.click }}" title="{{ z.title }}" style="width: 34px; height: 30px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; background: {{ z.bg }}; color: {{ z.fg }};"><svg width="20" height="12" viewBox="0 0 20 12"><path d="M2 8 Q8 2 12 7 T18 4" fill="none" stroke="currentColor" stroke-width="{{ z.sw }}" stroke-linecap="round"></path></svg></span></sc-for></div></div>
+        </sc-if>
+        <sc-if value="{{ showShape }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 11px; color: var(--color-neutral-600);">Shape</span>
+            <div style="display: flex; gap: 6px;"><sc-for list="{{ kinds }}" as="k" hint-placeholder-count="0"><span onClick="{{ k.click }}" title="{{ k.title }}" style="width: 34px; height: 30px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; background: {{ k.bg }}; color: {{ k.fg }};"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linejoin="round"><path d="{{ k.icon }}"></path></svg></span></sc-for></div></div>
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 11px; color: var(--color-neutral-600);">Fill</span>
+            <div style="display: flex; gap: 6px;"><sc-for list="{{ fills }}" as="f" hint-placeholder-count="0"><span onClick="{{ f.click }}" title="{{ f.title }}" style="width: 34px; height: 30px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; background: {{ f.bg }}; color: {{ f.fg }};"><span style="width: 16px; height: 12px; border-radius: 4px 6px 5px 7px; border: 1.5px solid currentColor; background: {{ f.swatch }};"></span></span></sc-for></div></div>
+        </sc-if>
+        <sc-if value="{{ showPaper }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 11px; color: var(--color-neutral-600);">Paper</span>
+            <div style="display: flex; gap: 8px;"><sc-for list="{{ papers }}" as="k" hint-placeholder-count="0"><span onClick="{{ k.click }}" title="{{ k.title }}" style="width: 26px; height: 22px; border-radius: 6px 8px 7px 9px; background: {{ k.c }}; cursor: pointer; box-shadow: {{ k.sh }};"></span></sc-for></div></div>
+        </sc-if>
+        <sc-if value="{{ showSize }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 11px; color: var(--color-neutral-600);">Size</span>
+            <div style="display: flex; gap: 6px;"><sc-for list="{{ sizes }}" as="z" hint-placeholder-count="0"><span onClick="{{ z.click }}" title="{{ z.title }}" style="width: 34px; height: 30px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; font-family: 'Caveat', cursive; font-weight: 600; font-size: {{ z.fs }}px; line-height: 1; background: {{ z.bg }}; color: {{ z.fg }};">A</span></sc-for></div></div>
+        </sc-if>
+        <span onClick="{{ clearPage }}" style="align-self: flex-start; font-size: 12px; padding: 5px 10px; margin: 2px 0 0 -10px; border-radius: 999px; color: var(--color-neutral-700); cursor: pointer;" style-hover="background: var(--color-accent-100);">Clear this page</span>
+      </div>
+    </sc-if>
+    </div>
+    <div style="position: absolute; left: 20px; bottom: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; pointer-events: none;">
+      <sc-if value="{{ hasHeard }}" hint-placeholder-val="{{ false }}">
+        <div onPointerDown="{{ stop }}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-neutral-600); cursor: default; max-width: 420px; pointer-events: auto;">
+          <span style="font-family: var(--font-heading);">Heard lately</span>
+          <sc-for list="{{ heard }}" as="r" hint-placeholder-count="0"><span onClick="{{ r.click }}" class="tag tag-accent-2" style="font-size: 12px; cursor: pointer; transform: rotate({{ r.rot }}deg);">{{ r.name }} · {{ r.when }}</span></sc-for>
+        </div>
+      </sc-if>
+      <div onPointerDown="{{ stop }}" style="display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; background: var(--color-neutral-100); box-shadow: var(--shadow-sm); cursor: default; pointer-events: auto; transform: rotate(-0.4deg);">
+        <span onClick="{{ undo }}" title="Undo (⌘Z)" style="width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--color-neutral-700); opacity: {{ undoOp }};" style-hover="background: var(--color-accent-100);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg></span>
+        <span onClick="{{ redo }}" title="Redo (⇧⌘Z)" style="width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--color-neutral-700); opacity: {{ redoOp }};" style-hover="background: var(--color-accent-100);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path></svg></span>
+        <span style="width: 1px; height: 20px; background: var(--color-neutral-300); margin: 0 4px;"></span>
+        <span onClick="{{ zoomOut }}" title="Zoom out (⌘−)" style="width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--color-neutral-700); font-size: 18px; line-height: 1;" style-hover="background: var(--color-accent-100);">−</span>
+        <span onClick="{{ zoomReset }}" title="Reset view (⌘0)" style="min-width: 44px; text-align: center; font-size: 12px; font-weight: 700; color: var(--color-neutral-700); cursor: pointer; padding: 6px 4px; border-radius: 999px;" style-hover="background: var(--color-accent-100);">{{ zoomPct }}</span>
+        <span onClick="{{ zoomIn }}" title="Zoom in (⌘+)" style="width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--color-neutral-700); font-size: 18px; line-height: 1;" style-hover="background: var(--color-accent-100);">+</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- navigator -->
+  <div onPointerDown="{{ stop }}" style="position: absolute; right: {{ navRight }}px; bottom: 20px; width: 104px; height: 104px; border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%; background: var(--color-neutral-100); box-shadow: var(--shadow-sm); display: grid; place-items: center; transition: right 0.45s; cursor: default;">
+    <svg width="104" height="104" viewBox="-64 -64 128 128">
+      <sc-for list="{{ spokes }}" as="s" hint-placeholder-count="0"><path onClick="{{ s.click }}" d="{{ s.d }}" fill="{{ s.f }}" stroke="var(--color-bg)" stroke-width="1.5" style="cursor: pointer;"></path></sc-for>
+      <circle r="16" fill="var(--color-neutral-100)"></circle>
+    </svg>
+  </div>
+
+  <!-- panel -->
+  <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ false }}">
+    <div onPointerDown="{{ stop }}" style="position: absolute; right: 0; top: 0; width: 360px; height: 100%; background: var(--color-neutral-100); box-shadow: var(--shadow-lg); border-radius: 34px 0 0 30px; padding: 26px 26px 30px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; cursor: default; animation: settle 0.3s ease-out;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div><h2 style="margin: 0; font-size: 28px; transform: rotate(-1deg); transform-origin: left;">{{ p.title }}</h2><div onClick="{{ p.chakraClick }}" style="font-size: 13px; color: var(--color-neutral-600); margin-top: 6px; cursor: pointer;" style-hover="color: var(--color-accent-700);">{{ p.sub }}</div><div style="font-size: 12px; color: var(--color-neutral-600); margin-top: 2px;">{{ p.status }}</div></div>
+        <span onClick="{{ closePanel }}" class="btn btn-icon btn-secondary" style="flex: none; font-size: 16px;">×</span>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;"><sc-for list="{{ p.tags }}" as="t" hint-placeholder-count="0"><span class="tag tag-accent-2">{{ t }}</span></sc-for></div>
+      <sc-if value="{{ p.hasScale }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 12px; color: var(--color-neutral-600);">Arohanam</div>
+          <div style="display: flex; gap: 5px; flex-wrap: wrap;"><sc-for list="{{ p.aro }}" as="s" hint-placeholder-count="0"><span style="width: 30px; height: 30px; border-radius: 9px 11px 10px 12px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: {{ s.bg }}; color: {{ s.fg }}; transform: rotate({{ s.rot }}deg); cursor: pointer;">{{ s.t }}</span></sc-for></div>
+          <div style="font-size: 12px; color: var(--color-neutral-600);">Avarohanam</div>
+          <div style="display: flex; gap: 5px; flex-wrap: wrap;"><sc-for list="{{ p.ava }}" as="s" hint-placeholder-count="0"><span style="width: 30px; height: 30px; border-radius: 11px 9px 12px 10px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: {{ s.bg }}; color: {{ s.fg }}; transform: rotate({{ s.rot }}deg); cursor: pointer;">{{ s.t }}</span></sc-for></div>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap;">
+          <span class="btn btn-primary" style="transform: rotate(-0.8deg);">Play arohanam</span>
+          <span onClick="{{ cycleFocus }}" class="btn btn-secondary" style="transform: rotate(0.6deg);">{{ p.markLabel }}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ p.hasShelves }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px;"><h3 style="margin: 0; font-size: 20px;">Janyas by type</h3><span style="font-size: 12px; color: var(--color-neutral-600);">{{ p.janyaCount }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <sc-for list="{{ p.shelves }}" as="sh" hint-placeholder-count="0">
+            <div style="padding: 10px 14px; border-radius: 18px 22px 20px 24px; background: {{ sh.bg }}; display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;"><span style="font-family: var(--font-heading); font-size: 15px;">{{ sh.name }}</span><span style="font-size: 11px; color: var(--color-neutral-600); white-space: nowrap;">{{ sh.desc }} · {{ sh.count }}</span></div>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <sc-for list="{{ sh.named }}" as="j" hint-placeholder-count="0"><span onClick="{{ j.click }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 7px; border-radius: 999px; background: var(--color-neutral-100); font-size: 12px; box-shadow: var(--shadow-sm); cursor: pointer; transform: rotate({{ j.rot }}deg);" style-hover="background: var(--color-accent-100);"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{ j.c }};"></span>{{ j.n }}</span></sc-for>
+                <span style="display: inline-flex; gap: 3px; align-items: center;"><sc-for list="{{ sh.seeds }}" as="s" hint-placeholder-count="0"><span style="width: 5px; height: 5px; border-radius: 50%; background: var(--color-neutral-400);"></span></sc-for></span>
+                <sc-if value="{{ sh.hasMore }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: var(--color-neutral-600);">+{{ sh.more }}</span></sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ p.hasList }}" hint-placeholder-val="{{ false }}">
+        <h3 style="margin: 10px 0 0; font-size: 20px;">{{ p.listTitle }}</h3>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <sc-for list="{{ p.list }}" as="j" hint-placeholder-count="0"><div onClick="{{ j.click }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px; font-size: 14px; cursor: pointer;" style-hover="background: var(--color-accent-100);"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{ j.c }};"></span><span style="flex: 1;">{{ j.n }}</span><span style="font-size: 11px; color: var(--color-neutral-600);">{{ j.meta }}</span></div></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ p.isRaga }}" hint-placeholder-val="{{ false }}">
+        <h3 style="margin: 12px 0 0; font-size: 20px;">Songs I've learned</h3>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <sc-for list="{{ p.songs }}" as="g" hint-placeholder-count="0"><div style="display: flex; gap: 8px; align-items: center; font-size: 13px; padding: 7px 8px 7px 12px; border-radius: 999px; background: {{ g.bg }};"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); flex: none;"></span><span style="flex: 1;">{{ g.t }}</span><sc-if value="{{ g.mine }}" hint-placeholder-val="{{ false }}"><span onClick="{{ g.remove }}" style="width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: var(--color-neutral-600); cursor: pointer;" style-hover="background: var(--color-accent-100);">×</span></sc-if></div></sc-for>
+          <div class="input" style="display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 12px; background: var(--color-bg);"><span style="color: var(--color-accent-700); font-weight: 700;">+</span><input value="{{ newSong }}" onChange="{{ onNewSong }}" onKeyDown="{{ onSongKey }}" placeholder="Add a song · composer, then Enter" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 13px; color: var(--color-text); outline: none;"></div>
+        </div>
+        <h3 style="margin: 12px 0 0; font-size: 20px;">My notes</h3>
+        <textarea value="{{ noteText }}" onChange="{{ onNote }}" placeholder="Prayogas, gamakas, what it reminds you of…" class="input" style="min-height: 96px; resize: vertical; border-radius: 18px 22px 20px 24px; font-family: 'Caveat', cursive; font-weight: 500; font-size: 18px; line-height: 1.3; background: var(--color-bg); color: var(--color-text); padding: 12px 14px;"></textarea>
+        <div style="margin-top: auto; padding-top: 14px; font-size: 13px;"><a href="#">Open on Raga Surabhi ↗</a></div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showHint }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; right: {{ navRight }}px; top: 18px; font-size: 12px; color: var(--color-neutral-600); text-align: right; transition: right 0.45s; pointer-events: none;">{{ hint }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;layout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;island&quot;,&quot;options&quot;:[&quot;island&quot;,&quot;rail&quot;],&quot;tsType&quot;:&quot;'island' | 'rail'&quot;,&quot;section&quot;:&quot;Whiteboard&quot;},&quot;sketchy&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Whiteboard&quot;},&quot;drawSpeed&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0,&quot;max&quot;:3,&quot;step&quot;:0.25,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Kolam&quot;,&quot;unit&quot;:&quot;×&quot;},&quot;wobble&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0,&quot;max&quot;:2,&quot;step&quot;:0.25,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Hand-drawn feel&quot;}}">
+const MELA = ['Kanakangi','Ratnangi','Ganamurti','Vanaspati','Manavati','Tanarupi','Senavati','Hanumatodi','Dhenuka','Natakapriya','Kokilapriya','Rupavati','Gayakapriya','Vakulabharanam','Mayamalavagowla','Chakravakam','Suryakantam','Hatakambari','Jhankaradhvani','Natabhairavi','Kiravani','Kharaharapriya','Gourimanohari','Varunapriya','Mararanjani','Charukesi','Sarasangi','Harikambhoji','Sankarabharanam','Naganandini','Yagapriya','Ragavardhini','Gangeyabhushani','Vagadheeswari','Sulini','Chalanata','Salagam','Jalarnavam','Jhalavarali','Navaneetam','Pavani','Raghupriya','Gavambhodi','Bhavapriya','Shubhapantuvarali','Shadvidamargini','Suvarnangi','Divyamani','Dhavalambari','Namanarayani','Kamavardhini','Ramapriya','Gamanasrama','Vishwambhari','Shamalangi','Shanmukhapriya','Simhendramadhyamam','Hemavati','Dharmavati','Nitimati','Kantamani','Rishabhapriya','Latangi','Vachaspati','Mechakalyani','Chitrambari','Sucharitra','Jyotiswarupini','Dhatuvardhani','Nasikabhushani','Kosalam','Rasikapriya'];
+const COUNTS = [12,7,5,4,3,1,5,25,5,12,10,2,5,14,58,25,13,4,6,47,19,108,10,1,5,7,14,108,71,4,7,6,1,10,5,4,2,2,8,1,5,4,6,3,14,6,4,5,5,4,18,13,11,7,3,12,10,12,13,7,3,5,11,16,31,5,1,4,4,3,2,4];
+const CHAKRA = ['Indu','Netra','Agni','Veda','Bana','Rutu','Rishi','Vasu','Brahma','Disi','Rudra','Aditya'];
+const RG = [['R1','G1'],['R1','G2'],['R1','G3'],['R2','G2'],['R2','G3'],['R3','G3']];
+const DN = [['D1','N1'],['D1','N2'],['D1','N3'],['D2','N2'],['D2','N3'],['D3','N3']];
+const melaSwaras = (n) => { const c = Math.floor((n - 1) / 6), k = (n - 1) % 6; return ['S', RG[c % 6][0], RG[c % 6][1], n <= 36 ? 'M1' : 'M2', 'P', DN[k][0], DN[k][1], 'S']; };
+const melaSim = (n) => { const a = melaSwaras(n), out = []; for (let m = 1; m <= 72; m++) { if (m === n) continue; const b = melaSwaras(m); let d = 0; for (let i = 1; i < 7; i++) if (a[i] !== b[i]) d++; if (d === 1) out.push(m); } return out; };
+const CH_SW = CHAKRA.map((_, i) => RG[i % 6].join(' ').replace(/([RG])(\d)/g, (m, l, d) => l + '₁₂₃'[+d - 1]));
+const J = [
+  ['Kambhoji', 28, 'Shadava', 'g', 'S R2 G3 M1 P D2 S', 'S N2 D2 P M1 G3 R2 S', ['Kedaragowla', 'Yadukula Kambhoji', 'Harikambhoji'], ['O Rangasayee · Tyagaraja', 'Sri Subrahmanyaya Namaste · Dikshitar']],
+  ['Mohanam', 28, 'Audava', 'g', 'S R2 G3 P D2 S', 'S D2 P G3 R2 S', ['Hamsadhwani', 'Bilahari', 'Suddha Saveri'], ['Nannu Palimpa · Tyagaraja', 'Kapali · Papanasam Sivan']],
+  ['Kedaragowla', 28, 'Audava', 'a', 'S R2 M1 P N2 S', 'S N2 D2 P M1 G3 R2 S', ['Kambhoji', 'Surutti', 'Yadukula Kambhoji', 'Narayanagowla'], ['Tulasi Bilva · Tyagaraja', 'Venugana Loluni · Tyagaraja']],
+  ['Surutti', 28, 'Vakra', 'n', 'S R2 M1 P N2 S', 'S N2 D2 P M1 G3 P M1 R2 S', ['Kedaragowla', 'Khamas'], ['Geetarthamu · Tyagaraja']],
+  ['Sahana', 28, 'Bhashanga', 'a', 'S R2 G3 M1 P M1 D2 N2 S', 'S N2 D2 P M1 G3 M1 R2 G3 R2 S', ['Dwijavanthi', 'Nattakurinji'], ['Giripai · Tyagaraja']],
+  ['Nattakurinji', 28, 'Vakra', 'a', 'S R2 G3 M1 N2 D2 N2 P D2 N2 S', 'S N2 D2 M1 G3 M1 P G3 R2 S', ['Sahana', 'Kambhoji'], ['Manasu Vishaya · Tyagaraja']],
+  ['Yadukula Kambhoji', 28, 'Audava', 'n', 'S R2 M1 P D2 S', 'S N2 D2 P M1 G3 R2 S', ['Kambhoji', 'Kedaragowla'], []],
+  ['Bahudari', 28, 'Vakra', 'n', 'S G3 M1 P D2 N2 S', 'S N2 P M1 G3 S', ['Kambhoji'], ['Brova Barama · Tyagaraja']],
+  ['Khamas', 28, 'Bhashanga', 'n', 'S M1 G3 M1 P D2 N2 S', 'S N2 D2 P M1 G3 R2 S', ['Surutti', 'Harikambhoji'], ['Sujana Jeevana · Tyagaraja']],
+  ['Dwijavanthi', 28, 'Bhashanga', 'n', 'S R2 M1 G3 M1 P D2 S', 'S N2 D2 P M1 G3 M1 R2 G2 R2 S', ['Sahana'], ['Akhilandeswari · Dikshitar']],
+  ['Kapi Narayani', 28, 'Shadava', 'n', 'S R2 M1 P D2 N2 S', 'S N2 D2 P M1 R2 S', ['Kedaragowla'], []],
+  ['Nagaswaravali', 28, 'Audava', 'n', 'S G3 M1 P D2 S', 'S D2 P M1 G3 S', ['Mohanam'], []],
+  ['Harikedaragowla', 28, 'Sampurna', 'n', 'S R2 M1 P N2 D2 N2 S', 'S N2 D2 P M1 G3 R2 S', ['Kedaragowla'], []],
+  ['Jhinjhoti', 28, 'Sampurna', 'n', 'S G3 M1 P D2 N2 S', 'S N2 D2 P M1 G3 R2 S', ['Khamas'], []],
+  ['Navarasa Kannada', 28, 'Vakra', 'n', 'S G3 M1 P S', 'S N2 D2 M1 G3 R2 S', ['Bahudari'], []],
+  ['Balahamsa', 28, 'Vakra', 'n', 'S R2 M1 P D2 S', 'S N2 D2 P M1 R2 M1 G3 S', ['Kedaragowla'], []],
+  ['Narayanagowla', 28, 'Vakra', 'n', 'S R2 M1 P N2 S', 'S N2 D2 P M1 G3 R2 S', ['Kedaragowla'], []],
+  ['Bilahari', 29, 'Audava', 'g', 'S R2 G3 P D2 S', 'S N3 D2 P M1 G3 R2 S', ['Mohanam', 'Hamsadhwani'], ['Na Jeevadhara · Tyagaraja']],
+  ['Hamsadhwani', 29, 'Audava', 'g', 'S R2 G3 P N3 S', 'S N3 P G3 R2 S', ['Mohanam', 'Bilahari'], ['Vatapi Ganapatim · Dikshitar']],
+  ['Arabhi', 29, 'Audava', 'a', 'S R2 M1 P D2 S', 'S N3 D2 P M1 G3 R2 S', ['Kedaragowla', 'Suddha Saveri'], []],
+  ['Begada', 29, 'Vakra', 'n', 'S G3 R2 G3 M1 P D2 P S', 'S N2 D2 P M1 G3 R2 S', ['Kedaragowla'], []],
+  ['Atana', 29, 'Bhashanga', 'n', 'S R2 M1 P N3 S', 'S N3 D2 P M1 P G3 R2 S', ['Arabhi'], []],
+  ['Kedaram', 29, 'Vakra', 'n', 'S M1 G3 M1 P N3 S', 'S N3 P M1 G3 R2 S', ['Hamsadhwani'], []],
+  ['Suddha Saveri', 29, 'Audava', 'g', 'S R2 M1 P D2 S', 'S D2 P M1 R2 S', ['Mohanam', 'Arabhi'], []],
+  ['Abhogi', 22, 'Audava', 'g', 'S R2 G2 M1 D2 S', 'S D2 M1 G2 R2 S', ['Sriranjani'], ['Nannu Brova · Tyagaraja']],
+  ['Sriranjani', 22, 'Shadava', 'g', 'S R2 G2 M1 D2 N2 S', 'S N2 D2 M1 G2 R2 S', ['Abhogi'], ['Marubalka · Tyagaraja']],
+  ['Hindolam', 22, 'Audava', 'g', 'S G2 M1 D1 N2 S', 'S N2 D1 M1 G2 S', ['Abheri'], ['Samajavaragamana · Tyagaraja']],
+  ['Abheri', 22, 'Audava', 'a', 'S G2 M1 P N2 S', 'S N2 D2 P M1 G2 R2 S', ['Hindolam', 'Kharaharapriya'], ['Nagumomu · Tyagaraja']],
+  ['Kanada', 22, 'Vakra', 'n', 'S R2 G2 M1 D2 N2 S', 'S N2 P M1 G2 M1 R2 S', ['Abheri'], []],
+  ['Sri', 22, 'Vakra', 'n', 'S R2 M1 P N2 S', 'S N2 P D2 N2 P M1 R2 G2 R2 S', ['Kanada'], ['Endaro Mahanubhavulu · Tyagaraja']],
+  ['Bhairavi', 20, 'Bhashanga', 'g', 'S R2 G2 M1 P D2 N2 S', 'S N2 D1 P M1 G2 R2 S', ['Kharaharapriya'], ['Viriboni · Adiyappayya']],
+  ['Sindhu Bhairavi', 20, 'Bhashanga', 'a', 'S R1 G2 M1 P D1 N2 S', 'S N2 D1 P M1 G2 R1 S', ['Bhairavi'], []],
+  ['Hamsanadam', 65, 'Audava', 'a', 'S R2 M2 P N3 S', 'S N3 P M2 R2 S', ['Hamsadhwani'], ['Bantureethi · Tyagaraja']],
+  ['Saranga', 65, 'Bhashanga', 'n', 'S R2 G3 M2 P D2 N3 S', 'S N3 D2 P M2 R2 G3 M1 R2 S', ['Hamsanadam'], []],
+  ['Malahari', 15, 'Audava', 'g', 'S R1 M1 P D1 S', 'S D1 P M1 G3 R1 S', ['Saveri'], ['Lambodara · Purandaradasa']],
+  ['Saveri', 15, 'Audava', 'a', 'S R1 M1 P D1 S', 'S N3 D1 P M1 G3 R1 S', ['Malahari', 'Arabhi'], []],
+];
+const SHELVES = [['Audava', '5 notes'], ['Shadava', '6 notes'], ['Sampurna', '7 notes'], ['Vakra', 'zig-zag scale'], ['Bhashanga', 'borrows a note']];
+const SHELF_TOTALS = { 28: [26, 17, 24, 29, 12], 22: [30, 18, 22, 26, 12], 29: [18, 12, 15, 17, 9] };
+const HEARD_CYCLE = ['Kedaragowla', 'Kambhoji', 'Hamsadhwani', 'Bhairavi', 'Mohanam', 'Abhogi'];
+const SAGE = 'var(--color-accent-2-500)', SAGE_D = 'var(--color-accent-2-700)', AMBER = 'var(--color-accent-400)', GREY = 'var(--color-neutral-400)', INK = 'var(--color-neutral-800)', MUTED = 'var(--color-neutral-600)', FAINT = 'var(--color-neutral-300)', HEAD = 'var(--font-heading)', BODY = 'var(--font-body)';
+const INKS = { ink: 'var(--color-neutral-800)', clay: 'var(--color-accent-600)', sage: 'var(--color-accent-2-600)', stone: 'var(--color-neutral-500)' };
+const INK_NAMES = { ink: 'Ink', clay: 'Terracotta', sage: 'Sage', stone: 'Stone' };
+const TINT = { [INKS.ink]: 'var(--color-neutral-200)', [INKS.clay]: 'var(--color-accent-100)', [INKS.sage]: 'var(--color-accent-2-100)', [INKS.stone]: 'var(--color-neutral-100)' };
+const HLC = { [INKS.ink]: 'var(--color-neutral-400)', [INKS.clay]: 'var(--color-accent-400)', [INKS.sage]: 'var(--color-accent-2-400)', [INKS.stone]: 'var(--color-neutral-300)' };
+const PAPERS = { sand: 'var(--color-neutral-200)', clay: 'var(--color-accent-100)', sage: 'var(--color-accent-2-100)' };
+const SIZES = { s: 16, m: 22, l: 32 };
+const PENW = { s: 2, m: 3, l: 5 }, HLW = { s: 10, m: 16, l: 24 }, ARW = { s: 1.8, m: 2.4, l: 3.6 }, SHW = { s: 1.4, m: 2, l: 3 };
+const STICKY = { w: 180, h: 150 };
+const KINDS = { rect: 'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', ellipse: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18', diamond: 'M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z' };
+const TOOLS = [['select', 'Select & move', 'V'], ['pan', 'Hand · pan the board', 'H'], ['draw', 'Pen', 'P'], ['hl', 'Highlighter', 'M'], ['shape', 'Shape · press again to cycle', 'S'], ['arrow', 'Arrow', 'A'], ['text', 'Handwritten text', 'T'], ['sticky', 'Sticky note', 'N'], ['image', 'Insert image · or paste', 'I'], ['erase', 'Eraser', 'E']];
+const KEYMAP = { v: 'select', h: 'pan', p: 'draw', m: 'hl', s: 'shape', a: 'arrow', t: 'text', n: 'sticky', e: 'erase' };
+const ICONS = { select: 'M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z', hl: 'm9 11-6 6v3h9l3-3M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4', sticky: 'M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9ZM15 3v4a2 2 0 0 0 2 2h4', image: 'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 11a2 2 0 1 0 0-4 2 2 0 1 0 0 4M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21', pan: 'M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15', draw: 'M21.17 2.83a2.83 2.83 0 0 0-4 0L3 17v4h4L21.17 6.83a2.83 2.83 0 0 0 0-4M15 5l4 4', arrow: 'M7 7h10v10M7 17 17 7', text: 'M4 7V4h16v3M9 20h6M12 4v16', erase: 'm7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21M22 21H7M5 11l9 9' };
+const HINTS = { select: 'tap = focus · drag = move · drag empty space = pan · scroll = pan · ⌘scroll = zoom · right-click = mark progress', pan: 'drag to pan · ⌘scroll to zoom', draw: 'draw anywhere · V to get back to selecting', hl: 'sweep over anything to highlight it', shape: 'drag out a box · S again cycles rectangle / ellipse / diamond', arrow: 'drag from one thing to another', text: 'click where the text should go, then type · Esc to finish', sticky: 'click to drop a note · type · Esc to finish', image: 'pick a file · or paste an image anywhere', erase: 'click a stroke, shape, image or note to remove it' };
+let WOB = 1;
+const hash = (s) => { let x = 0; for (const ch of String(s)) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return (x % 1000) / 1000; };
+const jit = (s, amt) => (hash(s) - 0.5) * 2 * amt * WOB;
+const P = (cx, cy, r, deg) => { const a = deg * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+const F = (v) => (+v).toFixed(1);
+const blobRadius = (s) => { const a = 44 + hash(s) * 12 * WOB, c = 46 + hash(s + 'x') * 10 * WOB, e = 48 + hash(s + 'y') * 8 * WOB, g = 45 + hash(s + 'z') * 10 * WOB; return `${a}% ${100 - a}% ${c}% ${100 - c}% / ${e}% ${100 - e}% ${g}% ${100 - g}%`; };
+const wobbleRing = (cx, cy, r, seed) => { const pts = []; for (let i = 0; i < 40; i++) pts.push(P(cx, cy, r + jit(seed + i, 4), i * 9)); let d = `M${F(pts[0][0])} ${F(pts[0][1])}`; for (let i = 1; i <= 40; i++) { const [x, y] = pts[i % 40]; d += ` L${F(x)} ${F(y)}`; } return d; };
+const sketchEdge = (x1, y1, x2, y2, seed) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, off = jit(seed, 14); return `M${F(x1)} ${F(y1)} Q${F(mx - dy / len * off)} ${F(my + dx / len * off)} ${F(x2)} ${F(y2)}`; };
+const arrowPath = (a, b, seed) => { const [x1, y1] = a, [x2, y2] = b; const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1; const off = jit(seed, Math.min(18, len / 6)); const mx = (x1 + x2) / 2 - dy / len * off, my = (y1 + y2) / 2 + dx / len * off; const ang = Math.atan2(y2 - my, x2 - mx); const hl = Math.min(16, len / 3); const h1 = [x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45)], h2 = [x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45)]; return `M${F(x1)} ${F(y1)} Q${F(mx)} ${F(my)} ${F(x2)} ${F(y2)} M${F(h1[0])} ${F(h1[1])} L${F(x2)} ${F(y2)} L${F(h2[0])} ${F(h2[1])}`; };
+const wedge = (r0, r1, a0, a1) => { const [ax, ay] = P(0, 0, r1, a0), [bx, by] = P(0, 0, r1, a1), [cx, cy] = P(0, 0, r0, a1), [dx, dy] = P(0, 0, r0, a0); return `M${ax} ${ay} A${r1} ${r1} 0 0 1 ${bx} ${by} L${cx} ${cy} A${r0} ${r0} 0 0 0 ${dx} ${dy} Z`; };
+const petalPath = (cx, cy, r0, r1, m, half, seed) => { const j = (k, a) => jit(seed + k, a); const p0 = P(cx, cy, r0 + j('a', 3), m), tip = P(cx, cy, r1 + j('b', 4), m); const rm = r0 + (r1 - r0) * 0.5; const c1 = P(cx, cy, r0 + (r1 - r0) * 0.15, m - half * 0.6), c2 = P(cx, cy, rm + j('c', 6), m - half), c3 = P(cx, cy, r1 - (r1 - r0) * 0.12, m - half * 0.55); const d1 = P(cx, cy, r1 - (r1 - r0) * 0.12, m + half * 0.55), d2 = P(cx, cy, rm + j('d', 6), m + half), d3 = P(cx, cy, r0 + (r1 - r0) * 0.15, m + half * 0.6); const s = (p) => `${F(p[0])} ${F(p[1])}`; return `M${s(p0)} C${s(c1)} ${s(c2)} ${s(P(cx, cy, rm, m - half))} S${s(c3)} ${s(tip)} S${s(d1)} ${s(P(cx, cy, rm, m + half))} C${s(d2)} ${s(d3)} ${s(p0)} Z`; };
+const lens = (cx, cy, r0, r1, m, half, seed) => { const span = r1 - r0; const j = (k, a) => jit(seed + k, a); const s = (p) => `${F(p[0])} ${F(p[1])}`; const base = P(cx, cy, r0 + j('a', 2), m), tip = P(cx, cy, r1 + j('b', 3), m); const hw = half * (1 + j('w', 0.06)); return `M${s(base)} C${s(P(cx, cy, r0 + span * 0.22, m - hw * 1.05))} ${s(P(cx, cy, r1 - span * 0.22, m - hw * 1.05))} ${s(tip)} C${s(P(cx, cy, r1 - span * 0.22, m + hw * 1.05))} ${s(P(cx, cy, r0 + span * 0.22, m + hw * 1.05))} ${s(base)} Z`; };
+const scallop = (cx, cy, r, a, half, bulge, seed) => { const s = (p) => `${F(p[0])} ${F(p[1])}`; return `M${s(P(cx, cy, r, a - half))} Q${s(P(cx, cy, r + bulge + jit(seed, 2), a))} ${s(P(cx, cy, r, a + half))}`; };
+const loopPath = (cx, cy, r, a, seed) => { const c = P(cx, cy, r, a); const k = 7 + jit(seed, 1.5); const s = (p) => `${F(p[0])} ${F(p[1])}`; const ra = a * Math.PI / 180, ux = Math.cos(ra), uy = Math.sin(ra), vx = -uy, vy = ux; const pt = (t, n) => [c[0] + ux * t + vx * n, c[1] + uy * t + vy * n]; return `M${s(pt(-k * 2.2, 0))} C${s(pt(-k * 2.2, k * 1.6))} ${s(pt(k * 2.2, k * 1.6))} ${s(pt(k * 2.2, 0))} C${s(pt(k * 2.2, -k * 1.6))} ${s(pt(-k * 2.2, -k * 1.6))} ${s(pt(-k * 2.2, 0))} Z`; };
+const lobePath = (cx, cy, r0, r1, a, hw, seed, inset = 0) => { const ra = a * Math.PI / 180, ux = Math.cos(ra), uy = Math.sin(ra); const T = (u, v) => `${F(cx + u * ux - v * uy)} ${F(cy + u * uy + v * ux)}`; const j = (k, amp) => jit(seed + k, amp); const u0 = r0 + inset, u1 = r1 - inset * 1.8, w = hw - inset, L = u1 - u0; return `M${T(u0, -w * 0.6)} C${T(u0 + L * 0.22 + j('a', 2), -w * 1.08)} ${T(u1 - L * 0.28 + j('b', 2), -w * 0.9)} ${T(u1, 0)} C${T(u1 - L * 0.28 + j('c', 2), w * 0.9)} ${T(u0 + L * 0.22 + j('d', 2), w * 1.08)} ${T(u0, w * 0.6)} Q${T(u0 - w * 0.42, 0)} ${T(u0, -w * 0.6)}Z`; };
+const squarePath = (cx, cy, R, rot, seed) => { const pts = [0, 1, 2, 3].map((q) => { const [x, y] = P(cx, cy, R + jit(seed + q, 1.5), rot + q * 90); return `${F(x)} ${F(y)}`; }); return `M${pts[0]} L${pts[1]} L${pts[2]} L${pts[3]}Z`; };
+const roughPoly = (pts, seed) => { const j = (k, a) => jit(seed + k, a); let d = `M${F(pts[0][0])} ${F(pts[0][1])}`; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; d += ` Q${F((a[0] + b[0]) / 2 + j('m' + i, 3))} ${F((a[1] + b[1]) / 2 + j('n' + i, 3))} ${F(b[0])} ${F(b[1])}`; } return d; };
+const shapePath = (it, seed) => { const { kind, x, y, w, h } = it; const j = (k, a) => jit(seed + k, a); if (kind === 'ellipse') { const cx = x + w / 2, cy = y + h / 2, n = 36, pts = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2, f = 1 + jit(seed + i, 0.025); pts.push([cx + Math.cos(t) * w / 2 * f, cy + Math.sin(t) * h / 2 * f]); } let d = `M${F((pts[0][0] + pts[1][0]) / 2)} ${F((pts[0][1] + pts[1][1]) / 2)}`; for (let i = 1; i <= n; i++) { const p = pts[i % n], q = pts[(i + 1) % n]; d += ` Q${F(p[0])} ${F(p[1])} ${F((p[0] + q[0]) / 2)} ${F((p[1] + q[1]) / 2)}`; } return d; } if (kind === 'diamond') return roughPoly([[x + w / 2 + j('a', 2), y + j('b', 2)], [x + w + j('c', 2), y + h / 2 + j('d', 2)], [x + w / 2 + j('e', 2), y + h + j('f', 2)], [x + j('g', 2), y + h / 2 + j('h', 2)]], seed); return roughPoly([[x + j('a', 2), y + j('b', 2)], [x + w + j('c', 2), y + j('d', 2)], [x + w + j('e', 2), y + h + j('f', 2)], [x + j('g', 2), y + h + j('h', 2)]], seed); };
+const normRect = (a, b) => ({ x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]) });
+const shiftItem = (it, dx, dy) => it.pts ? { ...it, pts: it.pts.map(([x, y]) => [+(x + dx).toFixed(1), +(y + dy).toFixed(1)]) } : it.from ? { ...it, from: [it.from[0] + dx, it.from[1] + dy], to: [it.to[0] + dx, it.to[1] + dy] } : { ...it, x: +(it.x + dx).toFixed(1), y: +(it.y + dy).toFixed(1) };
+const textDims = (it, ed) => { const lines = (it.text || '').split('\n'); const fsz = SIZES[it.size] || 22; const longest = lines.reduce((a, l) => Math.max(a, l.length), 0); return { w: Math.max(ed ? 90 : 12, longest * fsz * 0.44 + 16) + 8, h: Math.max(1, lines.length) * fsz * 1.15 + 8 }; };
+const bbox = (it) => { if (it.pts) { const xs = it.pts.map((p) => p[0]), ys = it.pts.map((p) => p[1]); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; } if (it.from) return normRect(it.from, it.to); if (it.type === 'text') { const d = textDims(it, false); return { x: it.x, y: it.y, w: d.w, h: d.h }; } if (it.type === 'sticky') return { x: it.x, y: it.y, w: STICKY.w, h: STICKY.h }; return { x: it.x, y: it.y, w: it.w, h: it.h }; };
+const anchorFor = (deg) => { const c = Math.cos(deg * Math.PI / 180); return c < -0.25 ? 'translate(-100%, -50%)' : c > 0.25 ? 'translate(0, -50%)' : 'translate(-50%, -50%)'; };
+const strokePath = (pts) => { if (pts.length < 2) return `M${pts[0][0]} ${pts[0][1]} l0.1 0`; let d = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i < pts.length - 1; i++) d += ` Q${pts[i][0]} ${pts[i][1]} ${F((pts[i][0] + pts[i + 1][0]) / 2)} ${F((pts[i][1] + pts[i + 1][1]) / 2)}`; const l = pts[pts.length - 1]; return d + ` L${l[0]} ${l[1]}`; };
+const SUB = { '1': '₁', '2': '₂', '3': '₃' };
+const swaraChip = (tok, i) => { const role = tok[0]; const bg = role === 'S' ? 'var(--color-neutral-800)' : role === 'R' ? 'var(--color-accent-500)' : role === 'G' ? 'var(--color-accent-2-600)' : role === 'M' ? 'var(--color-neutral-500)' : role === 'P' ? 'var(--color-accent-800)' : role === 'D' ? 'var(--color-accent-2-800)' : 'var(--color-accent-300)'; return { t: tok.replace(/[123]/, (d) => SUB[d]), bg, fg: role === 'N' ? 'var(--color-accent-900)' : 'var(--color-neutral-100)', rot: jit(tok + i, 4).toFixed(1) }; };
+const progColor = (p) => p === 'g' ? SAGE : p === 'a' ? AMBER : GREY;
+const LS = 'rsr4.'; const load = (k, d) => { try { const v = localStorage.getItem(LS + k) || localStorage.getItem('rsr3.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }; const save = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) {} };
+const ago = (ts) => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; };
+
+class Component extends DCLogic {
+  state = { focus: null, history: [], recent: [], query: '', progress: load('progress', {}), pos: load('pos', {}), notes: load('notes', {}), songs: load('songs', {}), scribbles: load('scribbles', {}), heard: load('heard', []), views: load('views', {}), panelOpen: true, w: 1200, h: 800, bloom: null, mode: 'select', ink: 'ink', size: 'm', width: 'm', kind: 'rect', fill: 'none', paper: 'clay', live: null, editing: null, selected: null, spacing: false, undoN: 0, redoN: 0, listen: null, newSong: '' };
+  stageRef = React.createRef(); fileRef = React.createRef(); drag = null; idrag = null; stroke = null; pan = null; past = []; future = []; listenCount = 0;
+
+  componentDidMount() {
+    this.onMove = (e) => { this.moveDrag(e); this.moveItem(e); this.moveStroke(e); this.movePan(e); }; this.onUp = (e) => { this.endDrag(e); this.endItem(e); this.endStroke(e); this.pan = null; };
+    window.addEventListener('pointermove', this.onMove); window.addEventListener('pointerup', this.onUp);
+    this.onKey = (e) => this.key(e); this.onKeyUp = (e) => { if (e.key === ' ') this.setState({ spacing: false }); }; window.addEventListener('keydown', this.onKey); window.addEventListener('keyup', this.onKeyUp);
+    this.onPaste = (e) => { const f = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/')); if (f && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) { e.preventDefault(); this.addImage(f.getAsFile()); } }; window.addEventListener('paste', this.onPaste);
+    this.onWheel = (e) => { e.preventDefault(); const r = this.stageRef.current.getBoundingClientRect(); if (e.ctrlKey || e.metaKey) this.zoomAt(Math.exp(-e.deltaY * 0.0022), e.clientX - r.left, e.clientY - r.top); else this.setView((v) => ({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY })); };
+    this.onResize = () => this.measure(); window.addEventListener('resize', this.onResize);
+    this.measure(); this.poll = setInterval(() => { this.observe(); this.measure(); }, 250);
+  }
+  observe() { const el = this.stageRef.current; if (el && el !== this.observed) { this.ro && this.ro.disconnect(); this.ro = new ResizeObserver(() => this.measure()); this.ro.observe(el); this.observed && this.observed.removeEventListener('wheel', this.onWheel); el.addEventListener('wheel', this.onWheel, { passive: false }); this.observed = el; } }
+  measure() { const el = this.stageRef.current || document.querySelector('x-dc > div, body > div'); const w = el ? el.clientWidth : document.documentElement.clientWidth, h = el ? el.clientHeight : document.documentElement.clientHeight; if (w && h && (w !== this.state.w || h !== this.state.h)) this.setState({ w, h }); }
+  componentWillUnmount() { this.poll && clearInterval(this.poll); this.ro && this.ro.disconnect(); window.removeEventListener('resize', this.onResize); window.removeEventListener('pointermove', this.onMove); window.removeEventListener('pointerup', this.onUp); window.removeEventListener('keydown', this.onKey); window.removeEventListener('keyup', this.onKeyUp); window.removeEventListener('paste', this.onPaste); this.observed && this.observed.removeEventListener('wheel', this.onWheel); this.timer && clearInterval(this.timer); }
+
+  view() { return this.state.views[this.pageKey()] || { x: 0, y: 0, k: 1 }; }
+  setView(fn) { const k = this.pageKey(); this.setState((s) => ({ views: { ...s.views, [k]: fn(s.views[k] || { x: 0, y: 0, k: 1 }) } })); }
+  zoomAt(f, px, py) { this.setView((v) => { const k2 = Math.min(4, Math.max(0.25, v.k * f)); return { k: k2, x: px - (px - v.x) * k2 / v.k, y: py - (py - v.y) * k2 / v.k }; }); }
+  zoomBy(f) { const L = this.layout(); this.zoomAt(f, L.stageW / 2, this.state.h / 2); }
+  center() { const v = this.view(), L = this.layout(); return [(L.stageW / 2 - v.x) / v.k, (this.state.h / 2 - v.y) / v.k]; }
+  movePan(e) { const p = this.pan; if (!p) return; this.setView((v) => ({ ...v, x: p.vx + e.clientX - p.x0, y: p.vy + e.clientY - p.y0 })); }
+  key(e) { const tag = (e.target && e.target.tagName) || ''; if (/INPUT|TEXTAREA/.test(tag)) return; const mod = e.metaKey || e.ctrlKey; const k = e.key.toLowerCase();
+    if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); return; } if (mod && k === 'y') { e.preventDefault(); this.redo(); return; }
+    if (mod && (k === '=' || k === '+')) { e.preventDefault(); this.zoomBy(1.2); return; } if (mod && k === '-') { e.preventDefault(); this.zoomBy(1 / 1.2); return; } if (mod && k === '0') { e.preventDefault(); this.setView(() => ({ x: 0, y: 0, k: 1 })); return; }
+    if (mod) return;
+    if (e.key === ' ') { e.preventDefault(); if (!this.state.spacing) this.setState({ spacing: true }); return; }
+    if (e.key === 'Escape') { this.setState({ selected: null, editing: null, live: null }); this.stroke = null; return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && this.state.selected !== null) { e.preventDefault(); this.removeItem(this.state.selected); return; }
+    if (e.key === 'Enter' && this.state.selected !== null) { const it = this.items()[this.state.selected]; if (it && (it.type === 'text' || it.type === 'sticky')) { e.preventDefault(); this.setState({ editing: this.state.selected }); this.focusNote(this.state.selected); } return; }
+    if (k === 'i') { this.pickImage(); return; }
+    if (KEYMAP[k]) this.setTool(KEYMAP[k]); }
+  setTool(m) { this.setState((s) => ({ mode: m, editing: null, selected: m === 'select' ? s.selected : null, kind: m === 'shape' && s.mode === 'shape' ? ['rect', 'ellipse', 'diamond'][(['rect', 'ellipse', 'diamond'].indexOf(s.kind) + 1) % 3] : s.kind })); }
+  undo() { if (!this.past.length) return; this.future.push(this.state.scribbles); const prev = this.past.pop(); this.setState({ scribbles: prev, selected: null, editing: null, undoN: this.past.length, redoN: this.future.length }); }
+  redo() { if (!this.future.length) return; this.past.push(this.state.scribbles); const next = this.future.pop(); this.setState({ scribbles: next, selected: null, editing: null, undoN: this.past.length, redoN: this.future.length }); }
+  pickImage() { const el = this.fileRef.current; if (el) { el.value = ''; el.click(); } }
+  addImage(file) { if (!file) return; const img = new Image(); const url = URL.createObjectURL(file); img.onload = () => { const max = 720, sc = Math.min(1, max / img.width, max / img.height); const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); const src = c.toDataURL('image/jpeg', 0.82); const w = Math.min(320, c.width), h = +(c.height * w / c.width).toFixed(1); const [cx, cy] = this.center(); const n = this.items().length; this.setItems((l) => [...l, { type: 'image', x: +(cx - w / 2).toFixed(1), y: +(cy - h / 2).toFixed(1), w, h, src, rot: +jit(src.length + n, 2.5).toFixed(1) }]); this.setState({ mode: 'select', selected: n }); URL.revokeObjectURL(url); }; img.src = url; }
+  componentDidUpdate() { const s = this.state; if (s.editing !== null && s.editing !== this.focusedFor) { this.focusedFor = s.editing; requestAnimationFrame(() => { const el = document.querySelector(`textarea[data-note="${s.editing}"]`); if (el) { el.focus(); const n = el.value.length; el.setSelectionRange(n, n); } }); } if (s.editing === null) this.focusedFor = null; this.saved = this.saved || {}; for (const k of ['progress', 'pos', 'notes', 'songs', 'scribbles', 'heard', 'views']) if (this.saved[k] !== s[k]) { this.saved[k] = s[k]; save(k, s[k]); } }
+
+  janya(name) { return J.find((j) => j[0] === name); }
+  isMela(id) { return /^m\d+$/.test(id); } isChakra(id) { return /^c\d+$/.test(id); }
+  nameOf(id) { if (this.isMela(id)) return MELA[+id.slice(1) - 1]; if (this.isChakra(id)) return CHAKRA[+id.slice(1) - 1]; return id; }
+  chakraOf(id) { return this.isChakra(id) ? +id.slice(1) - 1 : this.isMela(id) ? Math.floor((+id.slice(1) - 1) / 6) : Math.floor((this.janya(id)[1] - 1) / 6); }
+  progressOf(id) { if (this.state.progress[id]) return this.state.progress[id]; const j = this.janya(id); if (j) return j[3]; if (this.isMela(id)) { const g = J.filter((x) => x[1] === +id.slice(1) && this.progressOf(x[0]) === 'g').length; return g >= 3 ? 'g' : g >= 1 ? 'a' : 'n'; } return 'n'; }
+  colorOf(id) { return progColor(this.progressOf(id)); }
+  pageKey() { return this.state.focus || 'home'; }
+  items() { return this.state.scribbles[this.pageKey()] || []; }
+  setItems(fn, undoable = true) { const k = this.pageKey(); this.setState((s) => { if (undoable) { this.past.push(s.scribbles); if (this.past.length > 60) this.past.shift(); this.future = []; } return { scribbles: { ...s.scribbles, [k]: fn(s.scribbles[k] || []) }, undoN: this.past.length, redoN: this.future.length }; }); }
+  patchSel(patch) { const i = this.state.selected; if (i === null) return; this.setItems((l) => l.map((x, j) => j === i ? { ...x, ...patch } : x)); }
+
+  focus(id) { if (!id) return; this.setState((s) => { const history = s.focus === id ? s.history : [...s.history.filter((h) => h !== id), id]; const recent = s.focus && s.focus !== id ? [s.focus, ...s.recent.filter((r) => r !== s.focus && r !== id)].slice(0, 5) : s.recent; return { focus: id, history, recent, query: '', panelOpen: true, newSong: '', editing: null, selected: null }; }); }
+  crumbTo(i) { this.setState((s) => ({ focus: i < 0 ? null : s.history[i], history: i < 0 ? [] : s.history.slice(0, i + 1), query: '', editing: null, selected: null })); }
+  cycle(id) { const order = ['n', 'a', 'g']; const next = order[(order.indexOf(this.progressOf(id)) + 1) % 3]; this.setState((s) => ({ progress: { ...s.progress, [id]: next }, bloom: next === 'g' ? id + ':' + Date.now() : s.bloom })); }
+
+  startDrag(id, e) { if (this.state.mode !== 'select' || this.state.spacing) return; e.stopPropagation(); e.preventDefault(); this.drag = { id, x0: e.clientX, y0: e.clientY, moved: false, key: this.state.focus + '|' + id, start: this.state.pos[this.state.focus + '|' + id] || { dx: 0, dy: 0 } }; }
+  moveDrag(e) { const d = this.drag; if (!d) return; const k = this.view().k; const dx = (e.clientX - d.x0) / k, dy = (e.clientY - d.y0) / k; if (!d.moved && Math.hypot(dx, dy) < 4) return; d.moved = true; if (d.id === this.state.focus) return; this.setState((s) => ({ pos: { ...s.pos, [d.key]: { dx: d.start.dx + dx, dy: d.start.dy + dy } } })); }
+  endDrag() { const d = this.drag; this.drag = null; if (d && !d.moved) this.focus(d.id); }
+
+  local(e) { const r = this.stageRef.current.getBoundingClientRect(); const v = this.view(); return [+((e.clientX - r.left - v.x) / v.k).toFixed(1), +((e.clientY - r.top - v.y) / v.k).toFixed(1)]; }
+  stageDown(e) {
+    const { mode, query, editing, ink, size } = this.state;
+    if (query) this.setState({ query: '' });
+    if (editing !== null) { this.setState({ editing: null }); if (mode === 'text') return; }
+    if (this.state.selected !== null) this.setState({ selected: null });
+    const v = this.view();
+    if (e.button === 1 || this.state.spacing || mode === 'select' || mode === 'pan' || mode === 'image') { e.preventDefault(); this.pan = { x0: e.clientX, y0: e.clientY, vx: v.x, vy: v.y }; return; }
+    if (e.button !== 0) return;
+    const p = this.local(e); const { width, kind, fill, paper } = this.state;
+    if (mode === 'draw') { e.preventDefault(); this.stroke = { type: 'pen', c: INKS[ink], wk: width, pts: [p] }; this.setState({ live: this.stroke }); }
+    else if (mode === 'hl') { e.preventDefault(); this.stroke = { type: 'hl', c: INKS[ink], wk: width, pts: [p] }; this.setState({ live: this.stroke }); }
+    else if (mode === 'arrow') { e.preventDefault(); this.stroke = { type: 'arrow', c: INKS[ink], wk: width, from: p, to: p }; this.setState({ live: this.stroke }); }
+    else if (mode === 'shape') { e.preventDefault(); this.stroke = { type: 'shape', kind, c: INKS[ink], wk: width, fill, from: p, to: p }; this.setState({ live: this.stroke }); }
+    else if (mode === 'text' || mode === 'sticky') { e.preventDefault(); const item = mode === 'text' ? { type: 'text', c: INKS[ink], x: p[0], y: p[1] - SIZES[size] * 0.6, text: '', size, rot: +jit(p[0] + ':' + p[1], 2).toFixed(1) } : { type: 'sticky', paper, c: INKS.ink, x: +(p[0] - STICKY.w / 2).toFixed(1), y: +(p[1] - STICKY.h / 2).toFixed(1), text: '', size, rot: +jit(p[0] + ':' + p[1], 3).toFixed(1) }; const n = this.items().length; this.setItems((list) => [...list, item]); this.setState({ editing: n, selected: null }); }
+  }
+  moveStroke(e) { const s = this.stroke; if (!s) return; const p = this.local(e); if (s.type === 'arrow' || s.type === 'shape') { this.stroke = { ...s, to: p }; this.setState({ live: this.stroke }); return; } const l = s.pts[s.pts.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 2.5) return; this.stroke = { ...s, pts: [...s.pts, p] }; this.setState({ live: this.stroke }); }
+  endStroke() { let s = this.stroke; if (!s) return; this.stroke = null; if ((s.type === 'arrow' || s.type === 'shape') && Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]) < 10) { this.setState({ live: null }); return; } if (s.type === 'shape') { const { from, to, ...rest } = s; s = { ...rest, ...normRect(from, to) }; } this.setState({ live: null }); this.setItems((list) => [...list, s]); }
+  removeItem(i) { this.setItems((list) => list.filter((_, j) => j !== i)); this.setState({ editing: null, selected: null }); }
+
+  itemDown(i, e) { const { mode, spacing } = this.state; if (spacing) return; e.stopPropagation(); if (mode === 'erase') { this.removeItem(i); return; } if (mode !== 'select') return; if (this.state.editing === i) return; if (this.state.editing !== null) this.setState({ editing: null }); e.preventDefault(); this.idrag = { i, x0: e.clientX, y0: e.clientY, start: this.items()[i], moved: false, pushed: false }; }
+  moveItem(e) { const d = this.idrag; if (!d) return; const k = this.view().k; const dx = (e.clientX - d.x0) / k, dy = (e.clientY - d.y0) / k; if (!d.moved && Math.hypot(dx, dy) < 4) return; d.moved = true; if (this.state.selected !== d.i) this.setState({ selected: d.i }); this.setItems((list) => list.map((it, j) => j === d.i ? shiftItem(d.start, dx, dy) : it), !d.pushed); d.pushed = true; }
+  endItem() { const d = this.idrag; this.idrag = null; if (!d || d.moved) return; const it = this.items()[d.i]; if (this.state.selected === d.i && it && (it.type === 'text' || it.type === 'sticky')) { this.setState({ editing: d.i }); this.focusNote(d.i); } else this.setState({ selected: d.i }); }
+  focusNote(i, tries = 0) { setTimeout(() => { const el = document.querySelector(`textarea[data-note="${i}"]`); if (el && !el.readOnly) { el.focus(); const n = el.value.length; el.setSelectionRange(n, n); if (document.activeElement !== el && tries < 5) this.focusNote(i, tries + 1); } else if (tries < 8) this.focusNote(i, tries + 1); }, 30); }
+  finishText(i) { const it = this.items()[i]; if (it && it.type === 'text' && !it.text.trim()) this.removeItem(i); else this.setState({ editing: null }); }
+
+  startListen() { this.timer && clearInterval(this.timer); this.setState({ listen: { phase: 'rec', secs: 0 }, query: '' }); this.timer = setInterval(() => this.setState((s) => { if (!s.listen || s.listen.phase !== 'rec') return null; if (s.listen.secs >= 5) { this.finishListen(); return null; } return { listen: { ...s.listen, secs: s.listen.secs + 1 } }; }), 1000); }
+  finishListen() { this.timer && clearInterval(this.timer); this.timer = null; this.setState({ listen: { phase: 'think' } }); setTimeout(() => { const name = HEARD_CYCLE[this.listenCount++ % HEARD_CYCLE.length]; this.setState({ listen: { phase: 'done', name, conf: 74 + Math.round(hash(name + this.listenCount) * 20) } }); }, 1400); }
+  closeListen() { this.timer && clearInterval(this.timer); this.timer = null; this.setState({ listen: null }); }
+  addHeard(name) { this.setState((s) => ({ heard: [{ name, ts: Date.now() }, ...s.heard.filter((h) => h.name !== name)].slice(0, 6) })); }
+
+  layout() {
+    const { focus, w, h, panelOpen, pos, bloom } = this.state;
+    const open = !!focus && panelOpen; const stageW = open ? w - 360 : w; const cx = stageW / 2, cy = h / 2 + (focus ? 24 : -14);
+    const nodes = [], edges = [], rings = [], captions = [], petals = [], loops = [], pulli = [], melaDots = [], sectorLabels = [];
+    const colH = focus ? 120 + (this.state.recent.length ? 90 : 0) : 0;
+    const rail = (this.props.layout ?? 'island') === 'rail'; const toolMax = Math.max(230, stageW - 40 - 124 - 12 - 262 - 12); const rows = rail ? 1 : Math.ceil(412 / toolMax);
+    const toolH = 20 + rows * 42 + 8 + (this.state.heard.length ? 34 : 0);
+    const fit = Math.min(cx - 110, h - cy - toolH - 30, cy - 60, Math.hypot(cx - 20, Math.max(0, cy - colH)) - 30);
+    const scale = Math.max(0.6, Math.min(1, fit / 300));
+    const r1 = Math.max(110, 140 * scale), r2 = Math.min(fit, Math.max(r1 + 95, 240 * scale)), r3 = r2 + Math.max(50, 60 * scale);
+    const small = scale < 0.8;
+    const mk = (id, x, y, s, opts = {}) => { const k = focus + '|' + id; const off = pos[k] || { dx: 0, dy: 0 }; x += off.dx; y += off.dy; const isF = id === focus; const b = bloom && bloom.startsWith(id + ':'); const label = opts.label ?? this.nameOf(id); const deg = opts.deg ?? -90; const lr = s / 2 + 10; let lx = x, ly = y + lr + 6, lt = 'translate(-50%, 0)'; if (!isF && opts.radial) { [lx, ly] = P(x, y, lr, deg); lt = anchorFor(deg); if (Math.cos(deg * Math.PI / 180) < -0.25 && lx - label.length * (opts.fs || 12) * 0.58 < 12) { lx = x; ly = y + lr + 4; lt = 'translate(-50%, 0)'; } } if (isF) { ly = y - s / 2 - 34; } nodes.push({ id, x: +F(x), y: +F(y), s, bg: opts.bg || this.colorOf(id), br: blobRadius(id), rot: jit(id, 6).toFixed(1), sh: isF ? `0 0 0 ${8 * scale}px ${this.progressOf(id) === 'g' ? 'var(--color-accent-2-200)' : this.progressOf(id) === 'a' ? 'var(--color-accent-200)' : 'var(--color-neutral-200)'}` : opts.sh || 'none', cursor: isF ? 'default' : 'grab', anim: b ? 'bloom 0.7s cubic-bezier(.2,1.2,.4,1)' : 'none', label, lx: +F(lx), ly: +F(ly), lt, fs: opts.fs || 12, ff: opts.ff || BODY, lc: opts.lc || INK, down: (e) => this.startDrag(id, e), ctx: (e) => { e.preventDefault(); this.cycle(id); } }); return [x, y]; };
+    const edge = (x1, y1, x2, y2, seed, c, da, wdt) => edges.push({ d: sketchEdge(x1, y1, x2, y2, seed), c, da: da || '', w: wdt || 1.6 });
+    const cap = (x, y, t, o = {}) => captions.push({ x, y, t, bg: o.bg || 'transparent', fg: o.fg || MUTED, sh: o.sh || 'none', rot: (o.rot ?? 0), cursor: o.click ? 'pointer' : 'default', click: o.click || null });
+
+    if (!focus) {
+      const Ro = Math.max(200, Math.min(cx - 40, cy - 46, h - cy - toolH - 12));
+      const Ri = Math.max(78, Math.min(112, Math.round(Ro * 0.34))); const showStar = Ro >= 330;
+      const sp = this.props.drawSpeed ?? 1; const anim = sp > 0;
+      const draw = (delay, dur) => anim ? `kdraw ${(dur / sp).toFixed(2)}s ease-out ${(delay / sp).toFixed(2)}s forwards` : 'none';
+      const pop = (delay) => anim ? `kpop 0.4s ease-out ${(delay / sp).toFixed(2)}s both` : 'none';
+      const fade = (delay) => anim ? `settle 0.6s ease ${(delay / sp).toFixed(2)}s both` : 'none';
+      let nd = 0; const dot = (r, a, rad, delay) => { const [x, y] = P(cx, cy, r, a); pulli.push({ x: F(x), y: F(y), r: rad, anim: pop(delay ?? Math.min(1.2, (nd++) * 0.03)) }); };
+      const line = (d, w, delay, dur) => loops.push({ d, w, off: anim ? 1 : 0, anim: draw(delay, dur) });
+      // radii: pad → centre star → lobes → scallop chain → outer pulli
+      const Rs = Ri + 30; const r0 = showStar ? Rs + 14 : Ri + 20, r1 = Ro - 42; const L = r1 - r0; const rmid = (r0 + r1) / 2;
+      const hw = Math.min(0.21 * rmid, 48); const rSc = Ro - 16;
+      // 1 · pulli grid (dots go down first, like the kolam is being laid out)
+      for (let i = 0; i < 12; i++) { const m = -90 + i * 30; dot(r0 + L * 0.1, m, 2.6); dot(r0 + L * 0.5, m, 2.6); dot(r1 + 8, m, 2.4); dot(r0 + L * 0.3, m + 15, 2.4); dot(r1 + 12, m + 15, 2.4); if (showStar) dot(Rs * 0.64, m + 15, 2.6); }
+      for (let i = 0; i < 24; i++) dot(rSc + 7, -82.5 + i * 15, 2.2);
+      for (let i = 0; i < 36; i++) dot(Ro + 5, -85 + i * 10, 2);
+      // 2 · rings around the pad
+      line(wobbleRing(cx, cy, Ri + 6, 'k0'), 2.2, 1.2, 1); line(wobbleRing(cx, cy, Ri + 13, 'k1'), 1.5, 1.4, 1);
+      // 3 · centre padi star: three double-lined squares turned 30° apart = 12 points, one per chakra
+      if (showStar) for (let k = 0; k < 3; k++) { line(squarePath(cx, cy, Rs, -90 + k * 30, 'sq' + k), 2.2, 1.9 + k * 0.45, 1); line(squarePath(cx, cy, Rs - 9, -90 + k * 30, 'si' + k), 1.4, 2.15 + k * 0.45, 1); }
+      // 4 · one lobe per chakra, clockwise from the top
+      CHAKRA.forEach((c, i) => {
+        const m = -90 + i * 30; const t0 = 3.4 + i * 0.3;
+        const kids = J.filter((j) => Math.floor((j[1] - 1) / 6) === i); const g = kids.filter((j) => this.progressOf(j[0]) === 'g').length;
+        const cnt = COUNTS.slice(i * 6, i * 6 + 6).reduce((a, b) => a + b, 0);
+        petals.push({ d: lobePath(cx, cy, r0, r1, m, hw, 'lb' + i), fill: g >= 3 ? 'var(--color-accent-2-100)' : 'var(--color-neutral-100)', off: anim ? 1 : 0, fo: anim ? 0 : 1, anim: anim ? `${draw(t0, 0.8)}, kfill 0.5s ease ${((t0 + 0.6) / sp).toFixed(2)}s forwards` : 'none', click: () => this.focus('c' + (i + 1)) });
+        line(lobePath(cx, cy, r0, r1, m, hw, 'li' + i, 8), 1.4, t0 + 0.2, 0.8);
+        // 6 melakartas as two rows of pulli toward the tip
+        for (let k = 0; k < 6; k++) { const row = k < 3 ? 0 : 1; const col = k % 3; const u = r0 + L * (row ? 0.74 : 0.56); const v = (col - 1) * hw * (row ? 0.3 : 0.42); const ra = m * Math.PI / 180; const x = cx + u * Math.cos(ra) - v * Math.sin(ra), y = cy + u * Math.sin(ra) + v * Math.cos(ra); const mi = i * 6 + k; const pr = this.progressOf('m' + (mi + 1)); melaDots.push({ x: F(x), y: F(y), r: 4.2, fill: pr === 'g' ? SAGE : pr === 'a' ? 'var(--color-accent-500)' : 'var(--color-bg)', anim: pop(t0 + 0.55 + k * 0.05), title: `#${mi + 1} ${MELA[mi]} · ${COUNTS[mi]} janyas`, click: () => this.focus('m' + (mi + 1)) }); }
+        // leaf between lobes
+        line(lobePath(cx, cy, r0 + L * 0.42, r1 + 4, m + 15, 7, 'lf' + i), 1.6, t0 + 0.45, 0.6);
+        const [lx, ly] = P(cx, cy, r0 + L * 0.3, m); const bottom = m > 0 && m < 180;
+        sectorLabels.push({ x: F(lx), y: F(ly), rot: (bottom ? m - 90 : m + 90).toFixed(1), name: c, fs: hw > 36 ? 16 : 13, meta: showStar ? `${i + 1} · ${CH_SW[i]} · ${cnt}` : '', anim: fade(t0 + 0.7) });
+      });
+      // 5 · scallop chain and closing ring
+      for (let i = 0; i < 24; i++) { const a = -82.5 + i * 15; line(scallop(cx, cy, rSc, a, 7.2, 15, 'sc' + i), 1.6, 7.2 + i * 0.07, 0.45); }
+      line(wobbleRing(cx, cy, rSc, 'k2'), 1.2, 7.4, 1.6);
+      return { nodes, edges, rings, captions, petals, loops, pulli, melaDots, sectorLabels, cx, cy, padD: Ri * 2, padSmall: Ri < 100, padBottom: cy + Ri + 10, stageW, toolMax };
+    }
+
+    const fs = 20;
+    if (this.isChakra(focus)) {
+      const ci = +focus.slice(1) - 1;
+      rings.push({ d: wobbleRing(cx, cy, r1 + 30, focus), c: 'var(--color-neutral-200)', da: '' });
+      mk(focus, cx, cy, 80 * scale, { bg: 'var(--color-surface)', fs, ff: HEAD, lc: INK });
+      for (let k = 0; k < 6; k++) { const mi = ci * 6 + k; const deg = -90 + k * 60; const [x, y] = P(cx, cy, r1 + 30, deg); const [nx, ny] = mk('m' + (mi + 1), x, y, (16 + Math.sqrt(COUNTS[mi]) * 2.6) * scale, { deg, radial: true, label: `#${mi + 1} ${MELA[mi]} · ${COUNTS[mi]}`, fs: 12.5 }); edge(cx, cy, nx, ny, 'e' + mi, 'var(--color-neutral-300)'); }
+      return { nodes, edges, rings, captions, petals, loops, pulli, melaDots, sectorLabels, cx, cy, stageW, toolMax };
+    }
+
+    rings.push({ d: wobbleRing(cx, cy, r1, focus + 'r1'), c: 'var(--color-neutral-200)', da: '' }, { d: wobbleRing(cx, cy, r2, focus + 'r2'), c: 'var(--color-neutral-200)', da: '2 7' });
+    mk(focus, cx, cy, 76 * scale, { fs, ff: HEAD, lc: this.progressOf(focus) === 'g' ? SAGE_D : 'var(--color-accent-800)' });
+    let ring1 = [], ring2 = [], haloCount = 0, chakraIdx;
+    const byProg = (a, b) => ['g', 'a', 'n'].indexOf(this.progressOf(a[0])) - ['g', 'a', 'n'].indexOf(this.progressOf(b[0]));
+    if (this.isMela(focus)) { const n = +focus.slice(1); chakraIdx = Math.floor((n - 1) / 6); ring1 = J.filter((j) => j[1] === n).sort(byProg).slice(0, 12).map((j) => j[0]); haloCount = Math.max(0, COUNTS[n - 1] - ring1.length); ring2 = melaSim(n).slice(0, 6).map((m) => 'm' + m); }
+    else { const j = this.janya(focus); const n = j[1]; chakraIdx = Math.floor((n - 1) / 6); ring2 = j[6].filter((nm) => nm !== MELA[n - 1] && this.janya(nm)); ring1 = ['m' + n, ...J.filter((x) => x[1] === n && x[0] !== focus && !ring2.includes(x[0])).sort(byProg).slice(0, 8).map((x) => x[0])]; }
+    ring1.forEach((id, i) => { const deg = -90 + i * (360 / ring1.length); const [x, y] = P(cx, cy, r1, deg); const isParent = this.isMela(id) && !this.isMela(focus); const quiet = small && !isParent && this.progressOf(id) === 'n'; const [nx, ny] = mk(id, x, y, (isParent ? 34 : 18) * scale, { deg, radial: true, label: quiet ? '' : undefined, fs: isParent ? 14 : 12, ff: isParent ? HEAD : BODY, sh: isParent ? '0 0 0 5px var(--color-neutral-200)' : 'none' }); edge(cx, cy, nx, ny, focus + id, 'var(--color-neutral-300)'); });
+    ring2.forEach((id, i) => { const n2 = ring2.length; const span = Math.min(95, 22 * (n2 - 1)); const deg = open ? (n2 === 1 ? 150 : 95 + i * (span / (n2 - 1)) + (95 - span) / 2 + 5) : -60 + i * (360 / Math.max(n2, 3)); const [x, y] = P(cx, cy, r2, deg); const [nx, ny] = mk(id, x, y, (this.isMela(id) ? 26 : 18) * scale, { deg, radial: true, fs: this.isMela(id) ? 13 : 12, ff: this.isMela(id) ? HEAD : BODY }); edge(cx, cy, nx, ny, focus + id + 's', 'var(--color-accent-400)', '5 6'); });
+    if (ring2.length) { const [qx, qy] = P(cx, cy, r2 + 30, open ? 205 : 135); cap(qx, qy, this.isMela(focus) ? 'one swara apart' : 'close relatives', { bg: 'var(--color-accent-100)', fg: 'var(--color-accent-800)', rot: jit(focus, 3).toFixed(1) }); }
+    if (haloCount) { for (let i = 0; i < Math.min(haloCount, 96); i++) { const deg = -90 + i * (360 / Math.min(haloCount, 96)) + 1.9; const [x, y] = P(cx, cy, r3, deg); nodes.push({ id: 'h' + i, x: +F(x), y: +F(y), s: 5, bg: FAINT, br: '50%', rot: 0, sh: 'none', cursor: 'default', anim: 'none', label: '', lx: x, ly: y, lt: '', fs: 10, ff: BODY, lc: INK, down: (e) => e.stopPropagation(), ctx: (e) => e.preventDefault() }); } const [hx, hy] = P(cx, cy, r3 + 10, open ? -50 : 120); cap(open ? Math.min(hx, stageW - 130) : Math.max(hx, 130), open ? Math.max(hy, 30) : Math.min(hy, h - 96), `${haloCount} more · see the shelves in the panel`, { bg: 'var(--color-neutral-100)', fg: INK, sh: 'var(--shadow-sm)', rot: jit(focus + 'h', 2).toFixed(1), click: () => this.setState({ panelOpen: true }) }); }
+    if (!open) { const [kx, ky] = P(cx, cy, r2 + 30, -135); cap(kx, ky, `Chakra ${chakraIdx + 1} · ${CHAKRA[chakraIdx]}`, { bg: 'var(--color-surface)', rot: jit(focus + 'c', 3).toFixed(1), click: () => this.focus('c' + (chakraIdx + 1)) }); }
+    return { nodes, edges, rings, captions, petals, loops, pulli, melaDots, sectorLabels, cx, cy, stageW, toolMax };
+  }
+
+  panel() {
+    const f = this.state.focus; if (!f) return { title: '', tags: [] };
+    const click = (id) => () => this.focus(id);
+    const pr = this.progressOf(f); const markLabel = { n: 'Mark familiar', a: 'Mark learnt', g: 'Reset to not yet' }[pr]; const prText = { g: 'Learnt', a: 'Familiar', n: 'Not yet' }[pr];
+    const mine = (this.state.songs[f] || []).map((t, i) => ({ t, mine: true, bg: 'var(--color-accent-100)', remove: () => this.setState((s) => ({ songs: { ...s.songs, [f]: s.songs[f].filter((_, j) => j !== i) } })) }));
+    if (this.isChakra(f)) { const ci = +f.slice(1) - 1; return { title: CHAKRA[ci], sub: `Chakra ${ci + 1} of 12 · ${CH_SW[ci]} · ${ci < 6 ? 'M₁' : 'M₂'}`, status: '', tags: ['Grouping, not a raga'], hasScale: false, hasShelves: false, isRaga: false, hasList: true, listTitle: 'Six melakartas', list: Array.from({ length: 6 }, (_, k) => { const mi = ci * 6 + k; return { n: `#${mi + 1} ${MELA[mi]}`, c: this.colorOf('m' + (mi + 1)), meta: `${COUNTS[mi]} janyas`, click: click('m' + (mi + 1)) }; }), markLabel }; }
+    if (this.isMela(f)) {
+      const n = +f.slice(1); const ci = Math.floor((n - 1) / 6); const sw = melaSwaras(n);
+      const kids = J.filter((j) => j[1] === n); const totals = SHELF_TOTALS[n] || SHELVES.map((_, i) => Math.max(kids.filter((j) => j[2] === SHELVES[i][0]).length, Math.round(COUNTS[n - 1] / 5)));
+      const shelves = SHELVES.map(([name, desc], i) => { const named = kids.filter((j) => j[2] === name).map((j) => ({ n: j[0], c: this.colorOf(j[0]), rot: jit(j[0], 2).toFixed(1), click: click(j[0]) })); const total = Math.max(totals[i], named.length); const more = total - named.length; return { name, desc, count: `${total}`, bg: i % 2 ? 'var(--color-neutral-200)' : 'var(--color-surface)', named, seeds: Array.from({ length: Math.min(10, more) }), more, hasMore: more > 0 }; });
+      const g = kids.filter((j) => this.progressOf(j[0]) === 'g').length;
+      return { title: MELA[n - 1], sub: `Melakarta #${n} · Chakra ${ci + 1} (${CHAKRA[ci]}) ↗`, chakraClick: click('c' + (ci + 1)), status: `${COUNTS[n - 1]} janyas · ${g} learnt`, tags: ['Sampurna', 'Parent scale'], hasScale: true, aro: sw.map(swaraChip), ava: [...sw].reverse().map(swaraChip), hasShelves: true, janyaCount: `${COUNTS[n - 1]} janyas`, shelves, hasList: false, isRaga: true, songs: mine, markLabel };
+    }
+    const j = this.janya(f); const ci = Math.floor((j[1] - 1) / 6);
+    const rel = j[6].filter((nm) => this.janya(nm)).map((nm) => ({ n: nm, c: this.colorOf(nm), meta: `janya of ${MELA[this.janya(nm)[1] - 1]}`, click: click(nm) }));
+    const songs = [...j[7].map((t) => ({ t, mine: false, bg: 'var(--color-surface)', remove: null })), ...mine];
+    return { title: j[0], sub: `Janya of #${j[1]} ${MELA[j[1] - 1]} · Chakra ${ci + 1} ${CHAKRA[ci]} ↗`, chakraClick: click('c' + (ci + 1)), status: `${prText}${songs.length ? ` · ${songs.length} song${songs.length > 1 ? 's' : ''}` : ''}`, tags: [j[2], j[2] === 'Bhashanga' ? '' : 'Upanga'].filter(Boolean), hasScale: true, aro: j[4].split(' ').map(swaraChip), ava: j[5].split(' ').map(swaraChip), hasShelves: false, hasList: rel.length > 0, listTitle: 'Close relatives', list: rel, isRaga: true, songs, markLabel };
+  }
+
+  renderVals() {
+    WOB = this.props.wobble ?? 1;
+    const { focus, history, recent, query, panelOpen, w, h, mode, ink, size, width, kind, fill, paper, live, editing, selected, spacing, listen, heard, notes, newSong, undoN, redoN } = this.state;
+    const rail = (this.props.layout ?? 'island') === 'rail'; const sketchy = this.props.sketchy ?? true; const v = this.view();
+    const L = this.layout();
+    const q = query.trim().toLowerCase();
+    const results = q.length < 2 ? [] : [
+      ...J.filter((j) => j[0].toLowerCase().includes(q)).map((j) => ({ id: j[0], name: j[0], meta: `janya of ${MELA[j[1] - 1]}`, dot: this.colorOf(j[0]) })),
+      ...MELA.map((m, i) => [m, i]).filter(([m]) => m.toLowerCase().includes(q)).map(([m, i]) => ({ id: 'm' + (i + 1), name: m, meta: `melakarta #${i + 1}`, dot: this.colorOf('m' + (i + 1)) })),
+      ...CHAKRA.map((c, i) => [c, i]).filter(([c]) => c.toLowerCase().includes(q)).map(([c, i]) => ({ id: 'c' + (i + 1), name: c, meta: `chakra ${i + 1}`, dot: 'var(--color-surface)' }))
+    ].slice(0, 7).map((r) => ({ ...r, click: () => this.focus(r.id) }));
+    const cur = focus ? this.chakraOf(focus) : -1;
+    const crumbs = [{ t: 'Home', i: -1 }, ...history.map((id, i) => ({ t: this.nameOf(id), i }))].map((c, k, arr) => ({ t: c.t, bg: k === arr.length - 1 ? (focus && this.progressOf(focus) === 'g' ? 'var(--color-accent-2-600)' : 'var(--color-accent)') : 'var(--color-neutral-200)', fg: k === arr.length - 1 ? 'var(--color-bg)' : MUTED, rot: jit(c.t, 2).toFixed(1), click: () => this.crumbTo(c.i) }));
+    const open = !!focus && panelOpen;
+    const items = this.items();
+    const canHit = mode === 'select' || mode === 'erase';
+    const strokes = [], texts = [], images = [];
+    items.forEach((it, i) => {
+      const down = (e) => this.itemDown(i, e); const wk = it.wk || 'm'; const hp = canHit ? 'stroke' : 'none';
+      if (it.type === 'arrow') strokes.push({ d: arrowPath(it.from, it.to, 'ar' + i), c: it.c, w: ARW[wk], op: 0.92, blend: 'normal', fill: 'none', hp, hw: 18, down });
+      else if (it.type === 'hl') strokes.push({ d: strokePath(it.pts), c: HLC[it.c] || it.c, w: HLW[wk], op: 0.6, blend: 'multiply', fill: 'none', hp, hw: HLW[wk] + 6, down });
+      else if (it.type === 'shape') { const tint = it.fill === 'tint'; strokes.push({ d: shapePath(it, 'sh' + i), c: it.c, w: SHW[wk], op: 0.92, blend: 'normal', fill: tint ? TINT[it.c] || 'none' : 'none', hp: canHit ? (tint ? 'all' : 'stroke') : 'none', hw: 14, down }); if (sketchy) strokes.push({ d: shapePath(it, 'sk' + i), c: it.c, w: SHW[wk] * 0.8, op: 0.45, blend: 'normal', fill: 'none', hp: 'none', hw: 0, down: null }); }
+      else if (it.type === 'image') images.push({ x: it.x, y: it.y, w: it.w, h: it.h, rot: it.rot || 0, bgi: `url("${it.src}")`, down });
+      else if (it.type === 'text' || it.type === 'sticky') {
+        const sticky = it.type === 'sticky'; const ed = editing === i; const fsz = SIZES[it.size] || 22; const d = sticky ? STICKY : textDims(it, ed);
+        texts.push({ i, ref: (el) => { if (el && ed && document.activeElement !== el && !this.idrag) { el.focus(); const n = el.value.length; el.setSelectionRange(n, n); } }, x: it.x, y: it.y, w: d.w, h: d.h, rot: it.rot || 0, text: it.text, fs: fsz, c: it.c, pad: sticky ? 14 : 4, br: sticky ? '14px 18px 16px 20px' : '10px 14px 12px 16px', ws: sticky ? 'pre-wrap' : 'pre', ph: sticky ? 'a thought…' : 'write…', bg: sticky ? PAPERS[it.paper] || PAPERS.clay : ed ? 'var(--color-neutral-100)' : 'transparent', sh: sticky ? 'var(--shadow-sm)' : 'none', border: ed ? 'var(--color-accent-400)' : mode === 'erase' ? 'var(--color-accent-300)' : 'transparent', editing: ed, ro: !ed, cursor: mode === 'erase' ? 'cell' : ed ? 'text' : 'grab', pe: ed ? 'auto' : 'none', wpe: ed || canHit ? 'auto' : 'none', down, change: (e) => { const val = e.target.value; this.setItems((list) => list.map((x, j) => j === i ? { ...x, text: val } : x), false); }, key: (e) => { if (e.key === 'Escape') { e.target.blur(); this.finishText(i); } e.stopPropagation(); }, blur: () => { if (this.state.editing === i) this.finishText(i); } });
+      }
+      else strokes.push({ d: strokePath(it.pts), c: it.c, w: PENW[wk], op: 0.92, blend: 'normal', fill: 'none', hp, hw: 18, down });
+    });
+    const selIt = selected !== null ? items[selected] : null; const sb = selIt ? bbox(selIt) : null;
+    const ctx = selIt ? selIt.type : { draw: 'pen', hl: 'hl', shape: 'shape', arrow: 'arrow', text: 'text', sticky: 'sticky' }[mode] || null;
+    const st = { c: selIt ? selIt.c : INKS[ink], wk: selIt ? selIt.wk || 'm' : width, kind: selIt ? selIt.kind : kind, fill: selIt ? selIt.fill : fill, paper: selIt ? selIt.paper : paper, size: selIt ? selIt.size : size };
+    const pick = (stateKey, patchKey) => (val) => () => { this.setState({ [stateKey]: val }); if (selIt) this.patchSel({ [patchKey]: val }); else if (editing !== null) this.setItems((l) => l.map((x, j) => j === editing ? { ...x, [patchKey]: val } : x), false); };
+    const showStroke = ['pen', 'hl', 'arrow', 'shape', 'text'].includes(ctx), showWidth = ['pen', 'hl', 'arrow', 'shape'].includes(ctx), showShape = ctx === 'shape', showPaper = ctx === 'sticky', showSize = ctx === 'text' || ctx === 'sticky';
+    const inks = Object.keys(INKS).map((k) => ({ c: INKS[k], title: INK_NAMES[k], sh: st.c === INKS[k] ? '0 0 0 3px var(--color-neutral-100), 0 0 0 5px var(--color-accent)' : 'none', click: () => { this.setState({ ink: k }); if (selIt) this.patchSel({ c: INKS[k] }); else if (editing !== null) this.setItems((l) => l.map((x, j) => j === editing ? { ...x, c: INKS[k] } : x), false); } }));
+    const on = (yes) => yes ? { bg: 'var(--color-accent-2-500)', fg: 'var(--color-bg)' } : { bg: 'transparent', fg: 'var(--color-neutral-700)' };
+    const widths = [['s', 'Thin', 1.2], ['m', 'Medium', 2.4], ['l', 'Bold', 4]].map(([k, title, sw]) => ({ title, sw, ...on(st.wk === k), click: pick('width', 'wk')(k) }));
+    const kinds = ['rect', 'ellipse', 'diamond'].map((k) => ({ title: k[0].toUpperCase() + k.slice(1), icon: KINDS[k], ...on(st.kind === k), click: pick('kind', 'kind')(k) }));
+    const fills = [['none', 'No fill', 'transparent'], ['tint', 'Tinted', TINT[st.c] || 'var(--color-neutral-200)']].map(([k, title, swatch]) => ({ title, swatch, ...on(st.fill === k), click: pick('fill', 'fill')(k) }));
+    const papers = Object.keys(PAPERS).map((k) => ({ c: PAPERS[k], title: k[0].toUpperCase() + k.slice(1), sh: st.paper === k ? '0 0 0 3px var(--color-neutral-100), 0 0 0 5px var(--color-accent)' : '0 0 0 1px var(--color-neutral-300)', click: pick('paper', 'paper')(k) }));
+    const sizes = [['s', 13, 'Small'], ['m', 17, 'Medium'], ['l', 22, 'Large']].map(([k, fs, title]) => ({ title, fs, ...on(st.size === k), click: pick('size', 'size')(k) }));
+    const popTitle = selIt ? { pen: 'Pen stroke', hl: 'Highlight', arrow: 'Arrow', shape: 'Shape', text: 'Text', sticky: 'Sticky note', image: 'Image' }[selIt.type] : { pen: 'Pen', hl: 'Highlighter', arrow: 'Arrow', shape: 'Shape', text: 'Text', sticky: 'Sticky note' }[ctx] || '';
+    const tools = TOOLS.map(([m, title, key]) => { const active = mode === m; return { title, key, icon: m === 'shape' ? KINDS[kind] : ICONS[m], br: blobRadius('tool' + m), bg: active ? 'var(--color-accent)' : 'transparent', fg: active ? 'var(--color-bg)' : 'var(--color-neutral-700)', click: () => m === 'image' ? this.pickImage() : this.setTool(m) }; });
+    const liveIt = live && live.type === 'shape' ? { ...live, ...normRect(live.from, live.to) } : live;
+    const lj = listen && listen.phase === 'done' ? this.janya(listen.name) : null;
+    const inList = lj && heard.some((x) => x.name === lj[0]);
+    const Lv = listen ? { recording: listen.phase === 'rec', thinking: listen.phase === 'think', done: listen.phase === 'done', time: `0:0${listen.secs || 0}`, bars: Array.from({ length: 14 }, (_, i) => ({ dur: (0.7 + hash('b' + i) * 0.6).toFixed(2), delay: (hash('d' + i) * 0.6).toFixed(2) })), name: lj ? lj[0] : '', meta: lj ? `${listen.conf}% match · janya of ${MELA[lj[1] - 1]}` : '', aro: lj ? lj[4].split(' ').map(swaraChip) : [], alts: lj ? lj[6].filter((nm) => this.janya(nm)).slice(0, 3).map((nm) => ({ n: nm, click: () => this.setState({ listen: { ...listen, name: nm, conf: Math.max(40, listen.conf - 18) } }) })) : [], open: () => { if (lj) { this.addHeard(lj[0]); this.focus(lj[0]); this.closeListen(); } }, add: () => lj && this.addHeard(lj[0]), addLabel: inList ? 'In your list ✓' : 'Add to my list' } : { recording: false, thinking: false, done: false, bars: [], aro: [], alts: [] };
+    return {
+      stageRef: this.stageRef, w, h, cx: L.cx, cy: L.cy, nodes: L.nodes, edges: L.edges, rings: L.rings, captions: L.captions, petals: L.petals, loops: L.loops, pulli: L.pulli, melaDots: L.melaDots, sectorLabels: L.sectorLabels,
+      isHome: !focus, notHome: !!focus, showPad: !focus && !listen, padD: L.padD || 224, padBig: !L.padSmall, padTitle: L.padSmall ? 18 : 22, padBottom: L.padBottom || 0,
+      query, onQuery: (e) => this.setState({ query: e.target.value }), onKey: (e) => { if (e.key === 'Enter' && results[0]) this.focus(results[0].id); if (e.key === 'Escape') this.setState({ query: '' }); },
+      hasResults: results.length > 0, results, crumbs,
+      hasRecent: recent.length > 0, recent: recent.map((id) => ({ name: this.nameOf(id), rot: jit(id, 2).toFixed(1), click: () => this.focus(id) })),
+      hasHeard: heard.length > 0, heard: heard.map((x) => ({ name: x.name, when: ago(x.ts), rot: jit(x.name, 2).toFixed(1), click: () => this.focus(x.name) })),
+      spokes: CHAKRA.map((c, i) => { const g = J.filter((j) => Math.floor((j[1] - 1) / 6) === i && this.progressOf(j[0]) === 'g').length; return { d: wedge(20, 56, -90 + i * 30 + 1.5, -60 + i * 30 - 1.5), f: i === cur ? 'var(--color-accent)' : g >= 3 ? SAGE : g >= 1 ? 'var(--color-accent-2-300)' : FAINT, click: () => this.focus('c' + (i + 1)) }; }),
+      isIsland: !rail, isRail: rail, toolMax: L.toolMax, railMax: Math.max(300, h - 200), clusterRight: (open ? 380 : 20) + 104 + 12, navRight: open ? 380 : 20, panelOpen: open, showHint: (!open || w > 1250) && !rail, hint: spacing ? 'drag to pan' : HINTS[mode], p: this.panel(),
+      layerT: `translate(${v.x}px, ${v.y}px) scale(${v.k})`, zoomPct: Math.round(v.k * 100) + '%', zoomIn: () => this.zoomBy(1.2), zoomOut: () => this.zoomBy(1 / 1.2), zoomReset: () => this.setView(() => ({ x: 0, y: 0, k: 1 })),
+      undo: () => this.undo(), redo: () => this.redo(), undoOp: undoN ? 1 : 0.35, redoOp: redoN ? 1 : 0.35,
+      fileRef: this.fileRef, onFile: (e) => { const f = e.target.files && e.target.files[0]; if (f) this.addImage(f); },
+      hasSel: !!sb, selX: sb ? sb.x - 6 : 0, selY: sb ? sb.y - 6 : 0, selW: sb ? sb.w + 12 : 0, selH: sb ? sb.h + 12 : 0, deleteSel: () => this.removeItem(selected),
+      popOpen: !!ctx, popTitle, popRot: rail ? -0.6 : 0.6, showStroke, strokeLabel: ctx === 'text' ? 'Ink' : ctx === 'shape' ? 'Outline' : 'Stroke', showWidth, showShape, showPaper, showSize, widths, kinds, fills, papers, images, hasImages: images.length > 0,
+      closePanel: () => this.setState({ panelOpen: false }), cycleFocus: () => this.cycle(focus),
+      stop: (e) => e.stopPropagation(), stageDown: (e) => this.stageDown(e),
+      stageCursor: spacing || mode === 'pan' ? 'grab' : ['draw', 'hl', 'arrow', 'shape'].includes(mode) ? 'crosshair' : mode === 'text' ? 'text' : mode === 'sticky' ? 'copy' : mode === 'erase' ? 'cell' : 'default', nodePE: mode === 'select' && !spacing ? 'auto' : 'none', itemPE: canHit && !spacing ? 'auto' : 'none', itemCursor: mode === 'erase' ? 'cell' : 'grab',
+      strokes, texts, hasLive: !!liveIt, liveD: liveIt ? (liveIt.type === 'arrow' ? arrowPath(liveIt.from, liveIt.to, 'live') : liveIt.type === 'shape' ? shapePath(liveIt, 'live') : strokePath(liveIt.pts)) : '', liveC: liveIt ? (liveIt.type === 'hl' ? HLC[liveIt.c] : liveIt.c) : INK, liveW: liveIt ? ({ arrow: ARW, hl: HLW, shape: SHW, pen: PENW }[liveIt.type] || PENW)[liveIt.wk || 'm'] : 3, liveOp: liveIt && liveIt.type === 'hl' ? 0.6 : 0.92, liveBlend: liveIt && liveIt.type === 'hl' ? 'multiply' : 'normal', liveFill: liveIt && liveIt.type === 'shape' && liveIt.fill === 'tint' ? TINT[liveIt.c] : 'none',
+      tools, sizes, inks, clearPage: () => { this.setItems(() => []); this.setState({ editing: null, selected: null }); },
+      listening: !!listen, L: Lv, startListen: (e) => { e.stopPropagation(); this.startListen(); }, stopListen: () => this.finishListen(), uploadClip: () => this.finishListen(), closeListen: () => this.closeListen(),
+      newSong, onNewSong: (e) => this.setState({ newSong: e.target.value }), onSongKey: (e) => { if (e.key === 'Enter' && newSong.trim()) this.setState((s) => ({ songs: { ...s.songs, [focus]: [...(s.songs[focus] || []), newSong.trim()] }, newSong: '' })); },
+      noteText: notes[focus] || '', onNote: (e) => { const v = e.target.value; this.setState((s) => ({ notes: { ...s.notes, [focus]: v } })); }
+    };
+  }
+}
+</script>
+</body>
+</html>

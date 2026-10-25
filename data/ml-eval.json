@@ -1,0 +1,25 @@
+{
+ "stub": true,
+ "version": 1,
+ "protocol": "STUB \u2014 no evaluation has been run",
+ "k": 1,
+ "metric": "cosine",
+ "nRagas": 0,
+ "nRecordings": 0,
+ "top1": 0,
+ "top3": 0,
+ "top1CI": [
+  0,
+  0
+ ],
+ "top3CI": [
+  0,
+  0
+ ],
+ "baselines": {
+  "majority": 0,
+  "random": 0
+ },
+ "perRaga": [],
+ "notes": "STUB, not real results"
+}

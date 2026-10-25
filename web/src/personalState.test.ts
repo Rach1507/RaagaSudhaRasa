@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cycleProgress, deleteNote, getExplicitProgress, getNotes, getOffset, getProgress, saveNote, saveOffset } from './personalState'
+import { addMySong, cycleProgress, deleteNote, getMySongs, removeMySong, getExplicitProgress, getNotes, getOffset, getProgress, saveNote, saveOffset } from './personalState'
 
 describe('focus offsets', () => {
   beforeEach(() => {
@@ -94,5 +94,24 @@ describe('notes', () => {
     saveNote('home', { id: 'n1', x: 5, y: 6, text: 'remember', rot: 1 })
     const raw = globalThis.localStorage.getItem('raga-notes')!
     expect(JSON.parse(raw)).toEqual({ home: [{ id: 'n1', x: 5, y: 6, text: 'remember', rot: 1 }] })
+  })
+})
+
+describe('songs I know', () => {
+  beforeEach(() => {
+    freshLocalStorage()
+  })
+
+  it('adds, de-duplicates and removes per raga', () => {
+    expect(getMySongs('mohanam')).toEqual([])
+    addMySong('mohanam', '  Nannu Palimpa ')
+    addMySong('mohanam', 'nannu palimpa')
+    addMySong('mohanam', 'Mohana Rama')
+    expect(getMySongs('mohanam')).toEqual(['Nannu Palimpa', 'Mohana Rama'])
+    expect(getMySongs('kambhoji')).toEqual([])
+    removeMySong('mohanam', 'Nannu Palimpa')
+    expect(getMySongs('mohanam')).toEqual(['Mohana Rama'])
+    addMySong('kambhoji', '   ')
+    expect(getMySongs('kambhoji')).toEqual([])
   })
 })

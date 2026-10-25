@@ -141,3 +141,38 @@ export function saveNote(pageId: string, note: Note): Note[] {
 export function deleteNote(pageId: string, id: string): Note[] {
   return saveNote(pageId, { id, x: 0, y: 0, text: '', rot: 0 })
 }
+
+// Songs you know in a raga, typed in by hand. Canonical songs live in
+// data/songs.yaml; this list is personal and never mixed with it.
+const MY_SONGS_KEY = 'raga-my-songs'
+
+function readMySongs(): Record<string, string[]> {
+  const raw = getStorage().getItem(MY_SONGS_KEY)
+  if (!raw) return {}
+  try {
+    return JSON.parse(raw) as Record<string, string[]>
+  } catch {
+    return {}
+  }
+}
+
+export function getMySongs(ragaId: string): string[] {
+  return readMySongs()[ragaId] ?? []
+}
+
+export function addMySong(ragaId: string, title: string): string[] {
+  const clean = title.trim()
+  const all = readMySongs()
+  const current = all[ragaId] ?? []
+  if (clean && !current.some((t) => t.toLowerCase() === clean.toLowerCase())) all[ragaId] = [...current, clean]
+  getStorage().setItem(MY_SONGS_KEY, JSON.stringify(all))
+  return all[ragaId] ?? []
+}
+
+export function removeMySong(ragaId: string, title: string): string[] {
+  const all = readMySongs()
+  all[ragaId] = (all[ragaId] ?? []).filter((t) => t !== title)
+  if (all[ragaId].length === 0) delete all[ragaId]
+  getStorage().setItem(MY_SONGS_KEY, JSON.stringify(all))
+  return all[ragaId] ?? []
+}

@@ -27,9 +27,9 @@ import { jitter, rotateSvg, svgDataUri } from './handmade'
 import { createNavigator } from './navigator'
 import { createNotes } from './notes'
 import { createOverlay } from './overlay'
-import { renderPanel } from './panel'
+import { renderPanel, toggleShelf } from './panel'
 import { createWorld } from './world'
-import { cycleProgress, getExplicitProgress, getProgress, HOME_PAGE } from './personalState'
+import { addMySong, cycleProgress, getExplicitProgress, getMySongs, getProgress, HOME_PAGE, removeMySong } from './personalState'
 import { COLOR, FONT, fontsLoaded, installTokens, PROGRESS_FILL, RADIUS, SHADOW } from './tokens'
 
 // ---- data
@@ -136,7 +136,7 @@ fontsLoaded().then(() => {
   const todayId = todayIds.length ? todayIds[dayOfYear % todayIds.length] : null
   const home = createHome(
     { under: $('kolam-host'), over: $('home-over'), column: $('home-column'), replay: $('draw-again') },
-    { todayRagaId: todayId, todayRagaName: todayId ? ragaById.get(todayId)!.name : null, onListen: () => listen.open() },
+    { todayRagaId: todayId, todayRagaName: todayId ? ragaById.get(todayId)!.name : null, onListen: () => listen.open(), onFocus: setFocus },
   )
   const noteTool = $('note-tool')
   const notes = createNotes($('notes'), world, {
@@ -190,7 +190,7 @@ fontsLoaded().then(() => {
     $('chrome').style.display = onHome ? 'none' : ''
     $('shruti-bar').style.display = onHome ? 'none' : ''
     $('navigator').style.display = onHome ? 'none' : ''
-    renderPanel(panelEl, state.focus ? buildPanelContent(state.focus, { ragas, songs, progressOf, isWellKnown }) : null)
+    renderPanel(panelEl, state.focus ? buildPanelContent(state.focus, { ragas, songs, progressOf, isWellKnown }) : null, state.focus ? getMySongs(state.focus) : [])
   }
 
   function renderChrome(): void {
@@ -303,6 +303,17 @@ fontsLoaded().then(() => {
       if (raga) playArohanam(audioSources, raga.arohanam, shrutiHz, state.focus)
       return
     }
+    const shelf = target.closest<HTMLElement>('[data-role="shelf-toggle"]')?.closest<HTMLElement>('[data-role="shelf"]')
+    if (shelf) {
+      toggleShelf(shelf)
+      return
+    }
+    const remove = target.closest<HTMLElement>('[data-role="remove-song"]')
+    if (remove?.dataset.title && state.focus) {
+      removeMySong(state.focus, remove.dataset.title)
+      renderSide()
+      return
+    }
     if (target.closest('[data-role="mark-progress"]') && state.focus) {
       const next = cycleProgress(state.focus)
       afterProgressChange()
@@ -316,6 +327,14 @@ fontsLoaded().then(() => {
     if (target.closest('input, textarea, [contenteditable]')) return
     if (event.key === 'n' || event.key === 'N') notes.togglePlacing()
     if (event.key === 'Escape' && notes.placing) notes.togglePlacing()
+  })
+
+  panelEl.addEventListener('keydown', (event) => {
+    const input = (event.target as HTMLElement).closest<HTMLInputElement>('[data-role="add-song"]')
+    if (!input || event.key !== 'Enter' || !state.focus) return
+    addMySong(state.focus, input.value)
+    renderSide()
+    panelEl.querySelector<HTMLInputElement>('[data-role="add-song"]')?.focus()
   })
 
   window.addEventListener('hashchange', () => {

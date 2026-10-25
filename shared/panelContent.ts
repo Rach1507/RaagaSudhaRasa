@@ -33,6 +33,8 @@ export interface PanelShelf {
   count: number
   named: PanelChip[]
   more: number
+  // every janya on the shelf, named ones first, for the expanded view
+  all: PanelChip[]
 }
 
 export interface PanelContent {
@@ -113,8 +115,10 @@ export function buildPanelContent(focusId: string, { ragas, songs = [], progress
     const groups = groupByShelf(kids, raga)
     const shelves = SHELVES.map((shelf) => {
       const all = groups[shelf.id]
-      const named = all.filter((j) => progressOf(j.id) !== 'gray' || isWellKnown(j.id)).map((j) => chip(j, progressOf))
-      return { id: shelf.id, name: shelf.name, desc: shelf.desc, count: all.length, named, more: all.length - named.length }
+      const isNamed = (j: Raga) => progressOf(j.id) !== 'gray' || isWellKnown(j.id)
+      const named = all.filter(isNamed).map((j) => chip(j, progressOf))
+      const rest = all.filter((j) => !isNamed(j)).sort((a, b) => a.name.localeCompare(b.name)).map((j) => chip(j, progressOf))
+      return { id: shelf.id, name: shelf.name, desc: shelf.desc, count: all.length, named, more: rest.length, all: [...named, ...rest] }
     })
     return {
       kind: 'melakarta',

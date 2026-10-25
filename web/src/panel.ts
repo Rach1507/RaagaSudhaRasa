@@ -27,6 +27,20 @@ const SWARA_COLORS: Record<string, { bg: string; fg: string }> = {
 
 const MUTED = COLOR.neutral600
 
+// Which "Janyas by type" shelves are opened out; remembered for the session.
+const expandedShelves = new Set<string>()
+
+export function toggleShelf(shelfEl: HTMLElement): void {
+  const id = shelfEl.dataset.shelfId!
+  const expanded = !expandedShelves.has(id)
+  if (expanded) expandedShelves.add(id)
+  else expandedShelves.delete(id)
+  shelfEl.querySelector<HTMLElement>('[data-role="shelf-collapsed"]')!.style.display = expanded ? 'none' : 'flex'
+  shelfEl.querySelector<HTMLElement>('[data-role="shelf-expanded"]')!.style.display = expanded ? 'flex' : 'none'
+  const hint = shelfEl.querySelector<HTMLElement>('[data-role="shelf-hint"]')
+  if (hint) hint.textContent = expanded ? 'show fewer' : 'show all'
+}
+
 // Chips keep a small tilt and uneven corners: the Organic frame is clean, the
 // contents still look placed by hand.
 function wobble(seed: string, tiltRange = 2.5): string {
@@ -83,17 +97,22 @@ function shelvesHtml(content: PanelContent): string {
       const more = shelf.more > 0 ? `<span style="font-size: 11px; color: ${MUTED}; margin-left: 4px;">+${shelf.more}</span>` : ''
       const bg = i % 2 ? COLOR.surface : COLOR.ground
       const corner = (salt: string, base: number) => `${base + Math.round(jitter(shelf.id, salt, 4))}px`
-      return `<div style="padding: 10px 14px; margin: 6px 0; background: ${bg}; transform: rotate(${jitter(`shelf-${shelf.id}`, 'tilt', 0.8).toFixed(2)}deg); border-radius: ${corner('a', 18)} ${corner('b', 22)} ${corner('c', 20)} ${corner('d', 24)};">
-        <div style="display: flex; justify-content: space-between; align-items: baseline;"><span style="${HEADING} font-size: 16px;">${shelf.name}</span><span style="font-size: 11px; color: ${MUTED}; white-space: nowrap;">${shelf.desc} · ${shelf.count}</span></div>
-        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin-top: 4px;">${shelf.named.map((c) => focusChip(c.id, c.name, c.progress)).join('')}<span style="display: inline-flex; gap: 3px; align-items: center; margin-left: 4px;">${seeds}</span>${more}</div>
+      const expanded = expandedShelves.has(shelf.id)
+      const canExpand = shelf.more > 0
+      // Collapsed: the named chips plus seed dots for the rest. Expanded: every janya, clickable.
+      const collapsedRow = `<div data-role="shelf-collapsed" style="display: ${expanded ? 'none' : 'flex'}; align-items: center; flex-wrap: wrap; gap: 2px; margin-top: 4px;">${shelf.named.map((c) => focusChip(c.id, c.name, c.progress)).join('')}<span style="display: inline-flex; gap: 3px; align-items: center; margin-left: 4px;">${seeds}</span>${more}</div>`
+      const expandedRow = `<div data-role="shelf-expanded" style="display: ${expanded ? 'flex' : 'none'}; align-items: center; flex-wrap: wrap; gap: 2px; margin-top: 4px;">${shelf.all.map((c) => focusChip(c.id, c.name, c.progress)).join('')}</div>`
+      return `<div data-role="shelf" data-shelf-id="${shelf.id}" style="padding: 10px 14px; margin: 6px 0; background: ${bg}; transform: rotate(${jitter(`shelf-${shelf.id}`, 'tilt', 0.8).toFixed(2)}deg); border-radius: ${corner('a', 18)} ${corner('b', 22)} ${corner('c', 20)} ${corner('d', 24)};">
+        <div data-role="shelf-toggle" style="display: flex; justify-content: space-between; align-items: baseline; cursor: ${canExpand ? 'pointer' : 'default'};" title="${canExpand ? 'Show every janya on this shelf' : ''}"><span style="${HEADING} font-size: 16px;">${shelf.name}</span><span style="font-size: 11px; color: ${MUTED}; white-space: nowrap;">${shelf.desc} · ${shelf.count}${canExpand ? ` · <span data-role="shelf-hint">${expanded ? 'show fewer' : 'show all'}</span>` : ''}</span></div>
+        ${collapsedRow}${expandedRow}
       </div>`
     })
     .join('')
   return `<div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 16px;"><span style="${HEADING} font-size: 20px;">Janyas by type</span><span style="font-size: 12px; color: ${MUTED};">${content.janyaCount} janyas</span></div>${rows}`
 }
 
-function songChips(songs: PanelContent['songs']): string {
-  if (songs.length === 0) return ''
+// Songs: what the dataset knows in this raga, then the ones you know yourself.
+function songsHtml(songs: PanelContent['songs'], mySongs: string[]): string {
   const chips = songs
     .map((song) => {
       const url = song.links.youtube ?? song.links.spotify
@@ -103,12 +122,22 @@ function songChips(songs: PanelContent['songs']): string {
         : `<span class="song-chip" style="${style}">${esc(song.title)}</span>`
     })
     .join('')
-  return `<p style="margin: 14px 0 2px; color: ${MUTED}; font-size: 12px;">Songs</p><div class="song-row">${chips}</div>`
+  const mine = mySongs
+    .map(
+      (title) =>
+        `<span class="my-song" style="${CHIP_BASE} cursor: default; display: inline-flex; align-items: center; gap: 6px; background: ${COLOR.ground}; color: ${COLOR.chalk}; ${wobble(`mine-${title}`, 2)}">${esc(title)}<button type="button" data-role="remove-song" data-title="${esc(title)}" aria-label="Remove" style="border: none; background: transparent; color: ${MUTED}; font-size: 14px; line-height: 1; padding: 0; cursor: pointer;">&times;</button></span>`,
+    )
+    .join('')
+  return `<div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 16px;"><span style="${HEADING} font-size: 20px;">Songs</span><span style="font-size: 12px; color: ${MUTED};">${songs.length} in the dataset · ${mySongs.length} you know</span></div>
+    <div class="song-row" style="margin-top: 4px;">${chips || `<span style="font-size: 12px; color: ${MUTED};">none in the dataset yet · add yours to data/songs.yaml</span>`}</div>
+    <p class="hand" style="margin: 10px 0 2px; font-size: 17px; color: ${COLOR.chalk};">Songs I know</p>
+    <div class="my-song-row">${mine}</div>
+    <input data-role="add-song" placeholder="type a song you know, Enter to add" autocomplete="off" style="width: 100%; box-sizing: border-box; margin-top: 6px; padding: 7px 12px; border: none; border-radius: ${RADIUS.pill}px; background: ${COLOR.ground}; box-shadow: inset 0 0 0 1.5px ${COLOR.neutral300}; font-family: ${FONT.hand}; font-weight: 500; font-size: 17px; color: ${COLOR.text}; outline: none;">`
 }
 
 const BUTTON = `font-family: ${FONT.heading}; font-size: 14px; border: none; padding: 8px 16px; cursor: pointer; border-radius: ${RADIUS.md}px;`
 
-export function renderPanel(container: HTMLElement, content: PanelContent | null): void {
+export function renderPanel(container: HTMLElement, content: PanelContent | null, mySongs: string[] = []): void {
   if (!content) {
     container.innerHTML = ''
     return
@@ -138,9 +167,9 @@ export function renderPanel(container: HTMLElement, content: PanelContent | null
     </div>`
         : ''
     }
+    ${content.kind === 'chakra' ? '' : songsHtml(content.songs, mySongs)}
     ${shelvesHtml(content)}
     ${content.list ? `<p style="margin: 16px 0 4px; ${HEADING} font-size: 20px;">${esc(content.list.title)}</p><div>${listRows(content.list.items)}</div>` : ''}
-    ${songChips(content.songs)}
     ${content.ragaSurabhiUrl ? `<p style="margin-top: 14px;"><a href="${esc(content.ragaSurabhiUrl)}" target="_blank" rel="noopener" style="color: ${COLOR.dust};">Open on Raga Surabhi &rarr;</a></p>` : ''}
   `
 }

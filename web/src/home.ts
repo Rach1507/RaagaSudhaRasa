@@ -21,6 +21,7 @@ export interface HomeOptions {
   todayRagaId: string | null
   todayRagaName: string | null
   onListen: () => void
+  onFocus: (id: string) => void
 }
 
 export interface HomeLayout {
@@ -102,8 +103,10 @@ export function createHome(hosts: HomeHosts, options: HomeOptions) {
       label.className = 'chakra-label'
       label.dataset.sector = String(i)
       label.style.cssText = `position: absolute; left: ${x.toFixed(1)}px; top: ${y.toFixed(1)}px; transform: translate(-50%, -50%); cursor: pointer; text-align: center; white-space: nowrap; line-height: 1.05; pointer-events: auto; animation: settle 0.5s ease ${(drawEnd + 0.2 + i * 0.04).toFixed(2)}s both;`
-      label.innerHTML = `<div data-role="chakra-name" style="font-family: ${FONT.heading}; font-size: 15px; color: ${selected === i ? COLOR.dust : COLOR.ink};">${CHAKRA_NAMES[i]}</div><div style="font-family: ${FONT.body}; font-size: 10px; letter-spacing: 0.08em; color: ${COLOR.neutral600}; text-transform: uppercase; margin-top: 2px;">${i + 1} · ${chakraSwaras(i)}</div>`
-      label.addEventListener('click', () => toggle(i))
+      label.title = `Open the ${CHAKRA_NAMES[i]} chakra`
+      label.innerHTML = `<div data-role="chakra-name" style="font-family: ${FONT.heading}; font-size: 18px; color: ${selected === i ? COLOR.dust : COLOR.ink};">${CHAKRA_NAMES[i]}</div><div style="font-family: ${FONT.body}; font-size: 11px; letter-spacing: 0.08em; color: ${COLOR.neutral600}; text-transform: uppercase; margin-top: 2px;">${i + 1} · ${chakraSwaras(i)}</div>`
+      // The petal previews (tap → six chips); the name opens the chakra page.
+      label.addEventListener('click', () => options.onFocus(chakraId(i + 1)))
       labelsHost.appendChild(label)
     }
   }
@@ -116,9 +119,9 @@ export function createHome(hosts: HomeHosts, options: HomeOptions) {
       selected === null
         ? ''
         : `<div data-role="chakra-list" style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin-top: 6px; animation: settle-up 0.4s ease both;">
-            <span class="focus-link" data-focus-id="${chakraId(selected + 1)}" style="font-family: ${FONT.heading}; font-size: 15px; color: ${COLOR.ink}; margin-bottom: 2px; cursor: pointer; padding: 0 6px; border-radius: ${RADIUS.pill}px;">${CHAKRA_NAMES[selected]} chakra</span>
+            <span class="focus-link" data-focus-id="${chakraId(selected + 1)}" style="font-family: ${FONT.heading}; font-size: 18px; color: ${COLOR.ink}; margin-bottom: 2px; cursor: pointer; padding: 0 6px; border-radius: ${RADIUS.pill}px;" title="Open the chakra page">${CHAKRA_NAMES[selected]} chakra &rarr;</span>
             ${Array.from({ length: 6 }, (_, j) => selected! * 6 + j + 1)
-              .map((n) => `<span class="focus-link" data-focus-id="${melakartaId(n)}" style="font-family: ${FONT.body}; font-weight: 600; font-size: 12px; padding: 3px 10px; border-radius: ${RADIUS.pill}px; background: ${COLOR.tint}; color: ${COLOR.dust}; cursor: pointer;">${n} · ${generateMelakartas()[n - 1].name}</span>`)
+              .map((n) => `<span class="focus-link" data-focus-id="${melakartaId(n)}" style="font-family: ${FONT.body}; font-weight: 600; font-size: 15px; padding: 5px 14px; border-radius: ${RADIUS.pill}px; background: ${COLOR.tint}; color: ${COLOR.dust}; cursor: pointer; box-shadow: ${SHADOW.sm};">${n} · ${generateMelakartas()[n - 1].name}</span>`)
               .join('')}
           </div>`
     hosts.column.innerHTML = `<div style="font-family: ${FONT.heading}; font-size: 22px; color: ${COLOR.ink}; transform: rotate(-1.5deg);">Raga Chakra</div>${today}${list}`

@@ -96,3 +96,48 @@ export function cycleProgress(ragaId: string): Progress {
   getStorage().setItem(PROGRESS_KEY, JSON.stringify(progressMap))
   return next
 }
+
+// Handwritten notes on the board, kept per page (Home or the focus id) in
+// world coordinates so they stay put under pan and zoom.
+const NOTES_KEY = 'raga-notes'
+export const HOME_PAGE = 'home'
+
+export interface Note {
+  id: string
+  x: number
+  y: number
+  text: string
+  rot: number
+}
+
+function readNotes(): Record<string, Note[]> {
+  const raw = getStorage().getItem(NOTES_KEY)
+  if (!raw) return {}
+  try {
+    return JSON.parse(raw) as Record<string, Note[]>
+  } catch {
+    return {}
+  }
+}
+
+function writeNotes(all: Record<string, Note[]>): void {
+  getStorage().setItem(NOTES_KEY, JSON.stringify(all))
+}
+
+export function getNotes(pageId: string): Note[] {
+  return readNotes()[pageId] ?? []
+}
+
+// Insert or update; an empty note deletes itself.
+export function saveNote(pageId: string, note: Note): Note[] {
+  const all = readNotes()
+  const others = (all[pageId] ?? []).filter((n) => n.id !== note.id)
+  all[pageId] = note.text.trim() ? [...others, note] : others
+  if (all[pageId].length === 0) delete all[pageId]
+  writeNotes(all)
+  return all[pageId] ?? []
+}
+
+export function deleteNote(pageId: string, id: string): Note[] {
+  return saveNote(pageId, { id, x: 0, y: 0, text: '', rot: 0 })
+}

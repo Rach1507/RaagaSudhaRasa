@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cycleProgress, getExplicitProgress, getOffset, getProgress, saveOffset } from './personalState'
+import { cycleProgress, deleteNote, getExplicitProgress, getNotes, getOffset, getProgress, saveNote, saveOffset } from './personalState'
 
 describe('focus offsets', () => {
   beforeEach(() => {
@@ -57,5 +57,42 @@ describe('progress', () => {
   it('tracks progress independently per raga', () => {
     cycleProgress('melakarta-29')
     expect(getProgress('melakarta-65')).toBe('gray')
+  })
+})
+
+describe('notes', () => {
+  beforeEach(() => {
+    freshLocalStorage()
+  })
+
+  it('saves and loads a note per page, in world coordinates', () => {
+    saveNote('home', { id: 'n1', x: 120, y: 80, text: 'gamaka here', rot: -2 })
+    expect(getNotes('home')).toEqual([{ id: 'n1', x: 120, y: 80, text: 'gamaka here', rot: -2 }])
+    saveNote('home', { id: 'n1', x: 150, y: 90, text: 'gamaka here', rot: -2 })
+    expect(getNotes('home')).toHaveLength(1)
+    expect(getNotes('home')[0].x).toBe(150)
+  })
+
+  it('keeps pages apart', () => {
+    saveNote('home', { id: 'n1', x: 1, y: 1, text: 'a', rot: 0 })
+    saveNote('kambhoji', { id: 'n2', x: 2, y: 2, text: 'b', rot: 0 })
+    expect(getNotes('home').map((n) => n.id)).toEqual(['n1'])
+    expect(getNotes('kambhoji').map((n) => n.id)).toEqual(['n2'])
+    expect(getNotes('melakarta-28')).toEqual([])
+  })
+
+  it('an empty note deletes itself', () => {
+    saveNote('home', { id: 'n1', x: 1, y: 1, text: 'draft', rot: 0 })
+    saveNote('home', { id: 'n1', x: 1, y: 1, text: '   ', rot: 0 })
+    expect(getNotes('home')).toEqual([])
+    saveNote('home', { id: 'n2', x: 1, y: 1, text: 'keep', rot: 0 })
+    deleteNote('home', 'n2')
+    expect(getNotes('home')).toEqual([])
+  })
+
+  it('survives a reload (fresh read from storage)', () => {
+    saveNote('home', { id: 'n1', x: 5, y: 6, text: 'remember', rot: 1 })
+    const raw = globalThis.localStorage.getItem('raga-notes')!
+    expect(JSON.parse(raw)).toEqual({ home: [{ id: 'n1', x: 5, y: 6, text: 'remember', rot: 1 }] })
   })
 })

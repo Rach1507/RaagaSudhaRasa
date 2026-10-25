@@ -70,6 +70,10 @@ export function createHome(hosts: HomeHosts, options: HomeOptions) {
       <div id="home-results" style="position: absolute; left: 50%; top: 34px; transform: translateX(-50%); width: 240px; padding: 8px; background: ${COLOR.neutral100}; border-radius: ${RADIUS.md}px; box-shadow: ${SHADOW.lg}; z-index: 5; display: none; text-align: left;"></div>
     </div>`
   hosts.over.append(labelsHost, pad)
+  // Hidden until show(): the app may load straight onto a raga page.
+  pad.style.display = 'none'
+  hosts.column.style.display = 'none'
+  hosts.replay.style.display = 'none'
   const micButton = pad.querySelector<HTMLButtonElement>('[data-role="listen"]')!
   micButton.addEventListener('mouseenter', () => (micButton.style.background = COLOR.pressed))
   micButton.addEventListener('mouseleave', () => (micButton.style.background = COLOR.accent))
@@ -178,7 +182,6 @@ export function createHome(hosts: HomeHosts, options: HomeOptions) {
   }
 
   function hide(): void {
-    if (!visible) return
     visible = false
     svg.style.display = 'none'
     labelsHost.replaceChildren()

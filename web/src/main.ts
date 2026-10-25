@@ -25,10 +25,11 @@ import { PANEL_WIDTH } from './focusLayout'
 import { backTo, focusOn, initialFocusState, type FocusState } from './focusState'
 import { jitter, rotateSvg, svgDataUri } from './handmade'
 import { createNavigator } from './navigator'
+import { createNotes } from './notes'
 import { createOverlay } from './overlay'
 import { renderPanel } from './panel'
 import { createWorld } from './world'
-import { cycleProgress, getExplicitProgress, getProgress } from './personalState'
+import { cycleProgress, getExplicitProgress, getProgress, HOME_PAGE } from './personalState'
 import { COLOR, FONT, fontsLoaded, installTokens, PROGRESS_FILL, RADIUS, SHADOW } from './tokens'
 
 // ---- data
@@ -63,11 +64,12 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div id="stage" style="position: absolute; inset: 0;">
     <div id="world-under" style="position: absolute; inset: 0; pointer-events: none;"><div id="kolam-host" style="position: absolute; inset: 0;"></div><div id="rings" style="position: absolute; inset: 0;"></div></div>
     <div id="graph" style="position: absolute; inset: 0;"></div>
-    <div id="world-over" style="position: absolute; inset: 0; pointer-events: none;"><div id="captions" style="position: absolute; inset: 0;"></div><div id="home-over" style="position: absolute; inset: 0;"></div></div>
+    <div id="world-over" style="position: absolute; inset: 0; pointer-events: none;"><div id="captions" style="position: absolute; inset: 0;"></div><div id="home-over" style="position: absolute; inset: 0;"></div><div id="notes"></div></div>
   </div>
   <div id="home-column" style="position: absolute; left: 24px; top: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px;"></div>
   <div id="draw-again" style="position: absolute; right: 24px; top: 24px;"></div>
   <div id="listen-card"></div>
+  <button type="button" id="note-tool" title="Place a handwritten note (N)" style="position: absolute; left: 20px; bottom: 20px; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: none; border-radius: ${RADIUS.pill}px; background: ${COLOR.neutral100}; color: ${COLOR.chalk}; font-family: ${FONT.hand}; font-weight: 600; font-size: 16px; cursor: pointer; box-shadow: ${SHADOW.sm}; transform: rotate(-1deg);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg><span>note · N</span></button>
   <div id="chrome" style="position: absolute; left: 20px; top: 18px; width: 340px; display: flex; flex-direction: column; gap: 10px;">
     <div style="position: relative;">
       <div id="search-box" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: ${COLOR.neutral100}; border-radius: ${RADIUS.pill}px; box-shadow: ${SHADOW.md}; transform: rotate(-0.6deg);">
@@ -115,6 +117,7 @@ fontsLoaded().then(() => {
   const graph = createFocusGraph($('graph'), ragas, { isWellKnown }, {
     onFocus: setFocus,
     onBackgroundTap: (position) => {
+      if (notes.placeAt(position)) return
       clearSearch()
       if (!state.focus) home.tapAt(position)
     },
@@ -135,6 +138,14 @@ fontsLoaded().then(() => {
     { under: $('kolam-host'), over: $('home-over'), column: $('home-column'), replay: $('draw-again') },
     { todayRagaId: todayId, todayRagaName: todayId ? ragaById.get(todayId)!.name : null, onListen: () => listen.open() },
   )
+  const noteTool = $('note-tool')
+  const notes = createNotes($('notes'), world, {
+    onPlacingChange: (placing) => {
+      noteTool.style.background = placing ? COLOR.accent : COLOR.neutral100
+      noteTool.style.color = placing ? COLOR.ground : COLOR.chalk
+    },
+  })
+  noteTool.addEventListener('click', () => notes.togglePlacing())
   const listen = createListenCard($('listen-card'), listenData, {
     nameOf: (ragaKey, ragaId) => (ragaId && ragaById.get(ragaId)?.name) || ragaKey,
     onOpenRaga: setFocus,
@@ -149,6 +160,8 @@ fontsLoaded().then(() => {
 
   function renderAll(): void {
     const s = stage()
+    const page = state.focus ?? HOME_PAGE
+    if (notes.page !== page || !notes.rendered) notes.setPage(page)
     if (state.focus) {
       if (onHome) home.hide()
       onHome = false
@@ -297,6 +310,14 @@ fontsLoaded().then(() => {
     }
   })
 
+  // N places a note, Escape cancels — unless you are typing somewhere.
+  window.addEventListener('keydown', (event) => {
+    const target = event.target as HTMLElement
+    if (target.closest('input, textarea, [contenteditable]')) return
+    if (event.key === 'n' || event.key === 'N') notes.togglePlacing()
+    if (event.key === 'Escape' && notes.placing) notes.togglePlacing()
+  })
+
   window.addEventListener('hashchange', () => {
     const id = decodeURIComponent(location.hash.slice(1))
     if (id && id !== state.focus && (ragaById.has(id) || /^chakra-\d+$/.test(id))) setFocus(id)
@@ -312,6 +333,6 @@ fontsLoaded().then(() => {
     }, 80)
   })
 
-  if (import.meta.env.DEV) Object.assign(window as unknown as Record<string, unknown>, { cy: graph.cy, setFocus, world, home, listen })
+  if (import.meta.env.DEV) Object.assign(window as unknown as Record<string, unknown>, { cy: graph.cy, setFocus, world, home, listen, notes })
   renderAll()
 })

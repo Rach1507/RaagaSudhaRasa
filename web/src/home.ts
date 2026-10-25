@@ -59,10 +59,10 @@ export function createHome(hosts: HomeHosts, options: HomeOptions) {
   labelsHost.style.cssText = 'position: absolute; inset: 0; pointer-events: none;'
   const pad = document.createElement('div')
   pad.id = 'centre-pad'
-  pad.style.cssText = `position: absolute; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(245, 234, 216, 0.88); box-shadow: 0 0 0 1.5px ${COLOR.tint}, 0 0 28px 18px rgba(245, 234, 216, 0.85); backdrop-filter: blur(1.5px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px; box-sizing: border-box; pointer-events: auto;`
+  pad.style.cssText = `position: absolute; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(245, 234, 216, 0.88); box-shadow: 0 0 0 1.5px ${COLOR.tint}, 0 0 28px 18px rgba(245, 234, 216, 0.85); backdrop-filter: blur(1.5px); box-sizing: border-box; pointer-events: auto;`
   pad.innerHTML = `
-    <button type="button" data-role="listen" title="Hum it · find the raga" style="width: 48px; height: 48px; border-radius: 50%; border: none; background: ${COLOR.accent}; color: ${COLOR.ground}; display: grid; place-items: center; cursor: pointer; padding: 0;">${MIC_ICON}</button>
-    <div style="position: relative;">
+    <button type="button" data-role="listen" title="Hum it · find the raga" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 48px; height: 48px; border-radius: 50%; border: none; background: ${COLOR.accent}; color: ${COLOR.ground}; display: grid; place-items: center; cursor: pointer; padding: 0;">${MIC_ICON}</button>
+    <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, 32px);">
       <div style="display: flex; align-items: center; gap: 6px; width: 112px; padding: 5px 10px; border-radius: ${RADIUS.pill}px; background: ${COLOR.ground}; box-shadow: inset 0 0 0 1.5px ${COLOR.neutral300}; box-sizing: border-box;">
         ${SEARCH_ICON}
         <input id="home-search" placeholder="raga or chakra" autocomplete="off" style="flex: 1; min-width: 0; border: 0; background: transparent; font-family: ${FONT.body}; font-size: 12px; color: ${COLOR.text}; outline: none;">
@@ -177,7 +177,7 @@ export function createHome(hosts: HomeHosts, options: HomeOptions) {
     hosts.column.style.display = 'flex'
     hosts.replay.style.display = 'flex'
     svg.style.display = ''
-    pad.style.display = 'flex'
+    pad.style.display = 'block'
     draw()
   }
 

@@ -21,6 +21,7 @@ import { jitter, rotateSvg, svgDataUri } from './handmade'
 import { createNavigator } from './navigator'
 import { createOverlay } from './overlay'
 import { renderPanel } from './panel'
+import { createWorld } from './world'
 import { cycleProgress, getExplicitProgress, getProgress } from './personalState'
 import { COLOR, FONT, fontsLoaded, installTokens, PROGRESS_FILL, RADIUS, SHADOW } from './tokens'
 
@@ -52,9 +53,9 @@ installTokens()
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div id="doodles" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none;">${doodles(9)}</div>
   <div id="stage" style="position: absolute; inset: 0;">
-    <div id="rings" style="position: absolute; inset: 0; pointer-events: none;"></div>
+    <div id="world-under" style="position: absolute; inset: 0; pointer-events: none;"><div id="rings" style="position: absolute; inset: 0;"></div></div>
     <div id="graph" style="position: absolute; inset: 0;"></div>
-    <div id="captions" style="position: absolute; inset: 0; pointer-events: none;"></div>
+    <div id="world-over" style="position: absolute; inset: 0; pointer-events: none;"><div id="captions" style="position: absolute; inset: 0;"></div></div>
   </div>
   <div id="chrome" style="position: absolute; left: 20px; top: 18px; width: 340px; display: flex; flex-direction: column; gap: 10px;">
     <div style="position: relative;">
@@ -110,6 +111,7 @@ fontsLoaded().then(() => {
   })
   const overlay = createOverlay($('rings'), $('captions'), { onFocus: setFocus, onOpenPanel: () => setPanelOpen(true) })
   const navigator = createNavigator($('navigator'), ragas, setFocus)
+  const world = createWorld(graph.cy, [$('world-under'), $('world-over')])
 
   function stage() {
     return { w: window.innerWidth, h: window.innerHeight, panelOpen: panelOpen && !!state.focus }
@@ -160,6 +162,7 @@ fontsLoaded().then(() => {
   }
 
   function setFocus(id: string): void {
+    if (state.focus !== id) world.reset()
     state = focusOn(state, id)
     panelOpen = true
     clearSearch()
@@ -173,6 +176,7 @@ fontsLoaded().then(() => {
   }
 
   function goBackTo(index: number): void {
+    world.reset()
     state = backTo(state, index)
     history.replaceState(null, '', state.focus ? `#${encodeURIComponent(state.focus)}` : ' ')
     renderAll()
@@ -255,6 +259,6 @@ fontsLoaded().then(() => {
     }, 80)
   })
 
-  if (import.meta.env.DEV) Object.assign(window as unknown as Record<string, unknown>, { cy: graph.cy, setFocus })
+  if (import.meta.env.DEV) Object.assign(window as unknown as Record<string, unknown>, { cy: graph.cy, setFocus, world })
   renderAll()
 })

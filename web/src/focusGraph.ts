@@ -11,8 +11,9 @@ import { COLOR, CY_FONT, PROGRESS_FILL, PROGRESS_HALO, PROGRESS_LABEL } from './
 
 // The focus graph: one raga in the middle, its family on ring 1, one-swara
 // relatives on ring 2, the rest as a quiet dotted halo. Cytoscape draws nodes
-// and edges; the viewport is locked so model coordinates are screen pixels and
-// the rough.js rings / caption pills in the overlay need no transform.
+// and edges; the user pans and zooms the Cytoscape viewport, and world.ts
+// keeps the overlay layers (rings, captions, kolam, notes) on the same
+// transform, so model coordinates are screen pixels at zoom 1 / pan 0.
 
 export const FILL = PROGRESS_FILL
 const HALO = PROGRESS_HALO
@@ -168,8 +169,10 @@ export function createFocusGraph(container: HTMLElement, ragas: Raga[], inputs: 
     elements: [],
     style: STYLESHEET,
     layout: { name: 'preset' },
-    userZoomingEnabled: false,
-    userPanningEnabled: false,
+    userZoomingEnabled: true,
+    userPanningEnabled: true,
+    minZoom: 0.5,
+    maxZoom: 2.5,
     boxSelectionEnabled: false,
     autoungrabify: false,
     zoom: 1,

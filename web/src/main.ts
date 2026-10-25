@@ -4,6 +4,10 @@ import generatedJanyasYaml from '../../data/janyas.generated.yaml?raw'
 import ragasYaml from '../../data/ragas.yaml?raw'
 import songsYaml from '../../data/songs.yaml?raw'
 import wellKnownYaml from '../../data/well-known.yaml?raw'
+import demoClipsJson from '../../data/demo-clips.json'
+import mlEvalJson from '../../data/ml-eval.json'
+import fingerprintsJson from '../../data/raga-fingerprints.json'
+import { DemoClipsFileSchema, EvalFileSchema, FingerprintsFileSchema } from '../../shared/contract'
 import { chakraOfId, type Progress } from '../../shared/focusModel'
 import { CHAKRA_NAMES } from '../../shared/melakarta'
 import { buildPanelContent, progressForPanel } from '../../shared/panelContent'
@@ -16,6 +20,7 @@ import { SynthAudioSource } from './audio/SynthAudioSource'
 import { playArohanam, playSwara } from './audio/playSwara'
 import { createFocusGraph } from './focusGraph'
 import { createHome } from './home'
+import { createListenCard } from './listenCard'
 import { PANEL_WIDTH } from './focusLayout'
 import { backTo, focusOn, initialFocusState, type FocusState } from './focusState'
 import { jitter, rotateSvg, svgDataUri } from './handmade'
@@ -32,6 +37,8 @@ const songs = loadSongs(songsYaml)
 const ragaById = new Map<string, Raga>(ragas.map((r) => [r.id, r]))
 const wellKnown = new Set((load(wellKnownYaml) as string[]) ?? [])
 const isWellKnown = (id: string) => wellKnown.has(id)
+// ML outputs, validated against the contract on load so a bad file fails loudly, not as NaN on screen.
+const listenData = { clips: DemoClipsFileSchema.parse(demoClipsJson), fingerprints: FingerprintsFileSchema.parse(fingerprintsJson), evaluation: EvalFileSchema.parse(mlEvalJson) }
 // Melakartas derive their colour from their janyas unless marked directly.
 const progressOf = (id: string): Progress => progressForPanel(ragas, id, getProgress, getExplicitProgress)
 
@@ -60,11 +67,13 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   </div>
   <div id="home-column" style="position: absolute; left: 24px; top: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px;"></div>
   <div id="draw-again" style="position: absolute; right: 24px; top: 24px;"></div>
+  <div id="listen-card"></div>
   <div id="chrome" style="position: absolute; left: 20px; top: 18px; width: 340px; display: flex; flex-direction: column; gap: 10px;">
     <div style="position: relative;">
       <div id="search-box" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: ${COLOR.neutral100}; border-radius: ${RADIUS.pill}px; box-shadow: ${SHADOW.md}; transform: rotate(-0.6deg);">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${COLOR.dust}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
         <input id="search" placeholder="A raga, a chakra, or swaras like “G2 N2”" autocomplete="off" style="flex: 1; border: 0; background: transparent; font: inherit; font-size: 14px; color: inherit; outline: none;">
+        <button type="button" data-role="listen" title="Listen and find the raga" style="width: 32px; height: 32px; margin-right: -6px; border-radius: 50%; border: none; background: ${COLOR.accent}; color: ${COLOR.ground}; display: grid; place-items: center; cursor: pointer; padding: 0; flex: none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"></path></svg></button>
       </div>
       <div id="results" style="position: absolute; left: 6px; right: 6px; top: 50px; padding: 8px; background: ${COLOR.neutral100}; border-radius: ${RADIUS.md}px; box-shadow: ${SHADOW.lg}; z-index: 5; display: none;"></div>
     </div>
@@ -124,8 +133,13 @@ fontsLoaded().then(() => {
   const todayId = todayIds.length ? todayIds[dayOfYear % todayIds.length] : null
   const home = createHome(
     { under: $('kolam-host'), over: $('home-over'), column: $('home-column'), replay: $('draw-again') },
-    { todayRagaId: todayId, todayRagaName: todayId ? ragaById.get(todayId)!.name : null, onListen: () => {} },
+    { todayRagaId: todayId, todayRagaName: todayId ? ragaById.get(todayId)!.name : null, onListen: () => listen.open() },
   )
+  const listen = createListenCard($('listen-card'), listenData, {
+    nameOf: (ragaKey, ragaId) => (ragaId && ragaById.get(ragaId)?.name) || ragaKey,
+    onOpenRaga: setFocus,
+  })
+  $('search-box').querySelector('[data-role="listen"]')!.addEventListener('click', () => listen.open())
 
   function stage() {
     return { w: window.innerWidth, h: window.innerHeight, panelOpen: panelOpen && !!state.focus }
@@ -298,6 +312,6 @@ fontsLoaded().then(() => {
     }, 80)
   })
 
-  if (import.meta.env.DEV) Object.assign(window as unknown as Record<string, unknown>, { cy: graph.cy, setFocus, world, home })
+  if (import.meta.env.DEV) Object.assign(window as unknown as Record<string, unknown>, { cy: graph.cy, setFocus, world, home, listen })
   renderAll()
 })

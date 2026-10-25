@@ -17,12 +17,12 @@ import { playArohanam, playSwara } from './audio/playSwara'
 import { createFocusGraph } from './focusGraph'
 import { PANEL_WIDTH } from './focusLayout'
 import { backTo, focusOn, initialFocusState, type FocusState } from './focusState'
-import { jitter, PAPER_GRAIN, rotateSvg, svgDataUri } from './handmade'
+import { jitter, rotateSvg, svgDataUri } from './handmade'
 import { createNavigator } from './navigator'
 import { createOverlay } from './overlay'
 import { renderPanel } from './panel'
 import { cycleProgress, getExplicitProgress, getProgress } from './personalState'
-import { sketchBorder } from './sketchBorder'
+import { COLOR, FONT, fontsLoaded, installTokens, PROGRESS_FILL, RADIUS, SHADOW } from './tokens'
 
 // ---- data
 const ragas = loadRagas(generatedJanyasYaml, ragasYaml)
@@ -45,16 +45,11 @@ function doodles(count: number): string {
   }).join('')
 }
 
-const PILL = "font-family: 'Patrick Hand', cursive; padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; white-space: nowrap;"
+const PILL = `font-family: ${FONT.body}; padding: 5px 12px; border-radius: ${RADIUS.pill}px; font-size: 13px; cursor: pointer; white-space: nowrap;`
+const MUTED = COLOR.neutral600
 
-document.body.style.cssText = `margin: 0; background: #FBEBD6 url("${PAPER_GRAIN}"); font-family: 'Patrick Hand', cursive; color: #5B4636; overflow: hidden;`
+installTokens()
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-  <svg width="0" height="0" style="position: absolute;">
-    <filter id="ink-wobble">
-      <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" seed="7" result="noise" />
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" />
-    </filter>
-  </svg>
   <div id="doodles" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none;">${doodles(9)}</div>
   <div id="stage" style="position: absolute; inset: 0;">
     <div id="rings" style="position: absolute; inset: 0; pointer-events: none;"></div>
@@ -63,23 +58,23 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   </div>
   <div id="chrome" style="position: absolute; left: 20px; top: 18px; width: 340px; display: flex; flex-direction: column; gap: 10px;">
     <div style="position: relative;">
-      <div id="search-box" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: #FFF8EE; border-radius: 999px; box-shadow: 1px 2px 0 rgba(91,70,54,0.15); transform: rotate(-0.6deg);">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A0522D" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <div id="search-box" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: ${COLOR.neutral100}; border-radius: ${RADIUS.pill}px; box-shadow: ${SHADOW.md}; transform: rotate(-0.6deg);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${COLOR.dust}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
         <input id="search" placeholder="A raga, a chakra, or swaras like “G2 N2”" autocomplete="off" style="flex: 1; border: 0; background: transparent; font: inherit; font-size: 14px; color: inherit; outline: none;">
       </div>
-      <div id="results" style="position: absolute; left: 6px; right: 6px; top: 50px; padding: 8px; background: #FFF8EE; border-radius: 18px; box-shadow: 2px 4px 0 rgba(91,70,54,0.15); z-index: 5; display: none;"></div>
+      <div id="results" style="position: absolute; left: 6px; right: 6px; top: 50px; padding: 8px; background: ${COLOR.neutral100}; border-radius: ${RADIUS.md}px; box-shadow: ${SHADOW.lg}; z-index: 5; display: none;"></div>
     </div>
     <div id="trail" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;"></div>
-    <div id="recent" style="display: none; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 12px; color: #8A6E58; margin-top: 4px;"></div>
+    <div id="recent" style="display: none; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 12px; color: ${MUTED}; margin-top: 4px;"></div>
   </div>
-  <div id="hint" style="position: absolute; right: 20px; top: 18px; font-size: 12px; color: #8A6E58; text-align: right; transition: right 260ms;">tap = focus · drag = move · right-click = mark progress</div>
-  <div id="shruti-bar" style="position: absolute; right: 20px; top: 44px; padding: 4px 12px; background: #FFF8EE; font-size: 13px; transform: rotate(-1.2deg); box-shadow: 1px 2px 0 rgba(91,70,54,0.15); border-radius: 14px 9px 16px 7px; transition: right 260ms;">
-    Shruti (Hz): <input id="shruti-input" type="number" value="220" style="width: 60px; font-family: inherit; border: none; border-bottom: 1.5px solid #C9AE8B; background: transparent; color: inherit; font-size: 13px;">
+  <div id="hint" style="position: absolute; right: 20px; top: 18px; font-size: 12px; color: ${MUTED}; text-align: right; transition: right 260ms;">tap = focus · drag = move · right-click = mark progress</div>
+  <div id="shruti-bar" style="position: absolute; right: 20px; top: 44px; padding: 4px 12px; background: ${COLOR.neutral100}; font-size: 13px; transform: rotate(-1.2deg); box-shadow: ${SHADOW.sm}; border-radius: 14px 9px 16px 7px; transition: right 260ms;">
+    Shruti (Hz): <input id="shruti-input" type="number" value="220" style="width: 60px; font-family: inherit; border: none; border-bottom: 1.5px solid ${COLOR.neutral300}; background: transparent; color: inherit; font-size: 13px;">
   </div>
   <div id="navigator" style="position: absolute; right: 20px; bottom: 20px; transition: right 260ms;"></div>
   <div id="side" style="position: absolute; top: 0; right: 0; bottom: 0; width: ${PANEL_WIDTH}px; transform: translateX(${PANEL_WIDTH + 20}px); transition: transform 260ms cubic-bezier(.2,.9,.3,1.1);">
-    <div id="panel-frame" style="position: absolute; top: -6px; right: -6px; bottom: -6px; width: ${PANEL_WIDTH + 8}px; background: #FFF8EE; box-shadow: -3px 0 12px rgba(91,70,54,0.10); filter: url(#ink-wobble); clip-path: polygon(2% 0, 100% 0, 100% 100%, 0.5% 100%, 1.4% 78%, 0.2% 55%, 1.8% 30%, 0.4% 12%);"></div>
-    <div id="panel" style="position: absolute; inset: 0; padding: 18px 18px 18px 22px; overflow-y: auto; box-sizing: border-box; font-size: 15px;"></div>
+    <div id="panel-frame" style="position: absolute; top: 12px; right: 0; bottom: 12px; width: ${PANEL_WIDTH + 6}px; background: ${COLOR.neutral100}; box-shadow: ${SHADOW.lg}; border-radius: ${RADIUS.panel}px 0 0 ${RADIUS.panel}px;"></div>
+    <div id="panel" style="position: absolute; inset: 12px 0; padding: 18px 18px 18px 24px; overflow-y: auto; box-sizing: border-box; font-size: 15px; border-radius: ${RADIUS.panel}px 0 0 ${RADIUS.panel}px;"></div>
   </div>
 `
 
@@ -92,8 +87,6 @@ const trailEl = $('trail')
 const recentEl = $('recent')
 const shrutiInput = $<HTMLInputElement>('shruti-input')
 
-sketchBorder($('panel-frame'), { color: '#C98B7D', roughness: 2.5, bowing: 3, strokeWidth: 1.2, inset: 8 })
-
 // ---- state
 const hashFocus = decodeURIComponent(location.hash.slice(1)) || null
 let state: FocusState = initialFocusState(hashFocus && (ragaById.has(hashFocus) || /^chakra-\d+$/.test(hashFocus)) ? hashFocus : null)
@@ -105,7 +98,7 @@ let audioContext: AudioContext | undefined
 const audioSources = [new RecordedAudioSource(parseManifest(audioManifestYaml)), new SynthAudioSource(() => (audioContext ??= new AudioContext()))]
 
 // ---- graph + overlays (built after fonts so Cytoscape rasterises the right face)
-document.fonts.ready.then(() => {
+fontsLoaded().then(() => {
   const graph = createFocusGraph($('graph'), ragas, { isWellKnown }, {
     onFocus: setFocus,
     onBackgroundTap: () => clearSearch(),
@@ -147,15 +140,15 @@ document.fonts.ready.then(() => {
     trailEl.innerHTML = crumbs
       .map((c, k) => {
         const current = k === crumbs.length - 1
-        const bg = current ? (state.focus && progressOf(state.focus) === 'green' ? '#8FBF8F' : '#EE9B66') : '#F3E3CC'
-        const fg = current ? '#FFF8EE' : '#8A6E58'
+        const bg = current ? (state.focus && progressOf(state.focus) === 'green' ? COLOR.sage500 : COLOR.accent) : COLOR.surface
+        const fg = current ? COLOR.ground : COLOR.chalk
         return `<span class="crumb" data-index="${c.index}" style="${PILL} background: ${bg}; color: ${fg}; transform: rotate(${jitter(c.label, 'tilt', 2).toFixed(1)}deg);">${c.label}</span>`
       })
-      .join('<span style="color: #C9AE8B;">›</span>')
+      .join(`<span style="color: ${COLOR.neutral400};">›</span>`)
     const recent = state.recent.filter((id) => id !== state.focus)
     recentEl.style.display = recent.length ? 'flex' : 'none'
-    recentEl.innerHTML = `<span style="font-family: 'Caveat', cursive; font-size: 16px;">Recent hops</span><div style="display: flex; flex-wrap: wrap; gap: 6px;">${recent
-      .map((id) => `<span class="focus-link" data-focus-id="${id}" style="${PILL} background: #FFF8EE; box-shadow: 1px 1.5px 0 rgba(91,70,54,0.15); font-size: 12px; transform: rotate(${jitter(id, 'tilt', 2).toFixed(1)}deg);">${nameOf(id)}</span>`)
+    recentEl.innerHTML = `<span class="hand" style="font-size: 17px; color: ${COLOR.chalk};">Recent hops</span><div style="display: flex; flex-wrap: wrap; gap: 6px;">${recent
+      .map((id) => `<span class="focus-link" data-focus-id="${id}" style="${PILL} background: ${COLOR.neutral100}; box-shadow: ${SHADOW.sm}; font-size: 12px; transform: rotate(${jitter(id, 'tilt', 2).toFixed(1)}deg);">${nameOf(id)}</span>`)
       .join('')}</div>`
   }
 
@@ -195,11 +188,10 @@ document.fonts.ready.then(() => {
   function renderResults(): void {
     const results = searchRagas(searchInput.value, ragas, progressOf)
     resultsEl.style.display = results.length ? 'block' : 'none'
-    const dotColor: Record<Progress, string> = { gray: '#D9C9B2', amber: '#E8B86D', green: '#8FBF8F' }
     resultsEl.innerHTML = results
       .map(
         (r, i) =>
-          `<div class="result focus-link" data-focus-id="${r.id}" data-first="${i === 0}" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 999px; font-size: 14px; cursor: pointer;"><span style="width: 10px; height: 10px; border-radius: 50%; background: ${dotColor[r.progress]}; flex: none;"></span><span style="flex: 1;">${r.name}</span><span style="font-size: 11px; color: #8A6E58;">${r.meta}</span></div>`,
+          `<div class="result focus-link" data-focus-id="${r.id}" data-first="${i === 0}" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 999px; font-size: 14px; cursor: pointer;"><span style="width: 10px; height: 10px; border-radius: 50%; background: ${PROGRESS_FILL[r.progress]}; flex: none;"></span><span style="flex: 1;">${r.name}</span><span style="font-size: 11px; color: ${MUTED};">${r.meta}</span></div>`,
       )
       .join('')
   }

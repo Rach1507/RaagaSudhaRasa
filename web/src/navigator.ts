@@ -2,6 +2,7 @@ import { chakraId, janyasOf, type Progress } from '../../shared/focusModel'
 import { CHAKRA_NAMES } from '../../shared/melakarta'
 import type { Raga } from '../../shared/raga'
 import { jitter } from './handmade'
+import { COLOR, SHADOW } from './tokens'
 
 // Corner navigator: a small wobbly wheel of 12 spokes. Tells you which chakra
 // you're in and how green each one is; tap a spoke to focus that chakra.
@@ -17,7 +18,7 @@ function wedgePath(r0: number, r1: number, a0: number, a1: number): string {
 }
 
 export function createNavigator(host: HTMLElement, ragas: Raga[], onFocus: (id: string) => void) {
-  host.style.cssText += `width: 104px; height: 104px; border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%; background: #FFF8EE; box-shadow: 1px 2px 0 rgba(91,70,54,0.15); display: grid; place-items: center; transform: rotate(${jitter('nav', 'tilt', 4).toFixed(1)}deg);`
+  host.style.cssText += `width: 104px; height: 104px; border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%; background: ${COLOR.neutral100}; box-shadow: ${SHADOW.md}; display: grid; place-items: center; transform: rotate(${jitter('nav', 'tilt', 4).toFixed(1)}deg);`
   const svg = document.createElementNS(SVG_NS, 'svg')
   svg.setAttribute('width', '104')
   svg.setAttribute('height', '104')
@@ -27,7 +28,7 @@ export function createNavigator(host: HTMLElement, ragas: Raga[], onFocus: (id: 
   const spokes = CHAKRA_NAMES.map((name, i) => {
     const path = document.createElementNS(SVG_NS, 'path')
     path.setAttribute('d', wedgePath(20, 56, -90 + i * 30 + 1.5, -60 + i * 30 - 1.5))
-    path.setAttribute('stroke', '#FBEBD6')
+    path.setAttribute('stroke', COLOR.neutral100)
     path.setAttribute('stroke-width', '1.5')
     path.style.cursor = 'pointer'
     path.setAttribute('title', name)
@@ -40,7 +41,7 @@ export function createNavigator(host: HTMLElement, ragas: Raga[], onFocus: (id: 
   })
   const hub = document.createElementNS(SVG_NS, 'circle')
   hub.setAttribute('r', '16')
-  hub.setAttribute('fill', '#FFF8EE')
+  hub.setAttribute('fill', COLOR.neutral100)
   svg.appendChild(hub)
 
   const melakartas = ragas.filter((r): r is Raga & { kind: 'melakarta' } => r.kind === 'melakarta')
@@ -49,7 +50,7 @@ export function createNavigator(host: HTMLElement, ragas: Raga[], onFocus: (id: 
     spokes.forEach((path, i) => {
       const n = i + 1
       const greens = melakartas.filter((m) => m.chakra.number === n).reduce((sum, m) => sum + janyasOf(ragas, m.number).filter((j) => progressOf(j.id) === 'green').length, 0)
-      const fill = n === currentChakra ? '#EE9B66' : greens >= 3 ? '#8FBF8F' : greens >= 1 ? '#C9DEC4' : '#EFE6DA'
+      const fill = n === currentChakra ? COLOR.selected : greens >= 3 ? COLOR.sage400 : greens >= 1 ? COLOR.sage200 : COLOR.neutral200
       path.setAttribute('fill', fill)
     })
   }

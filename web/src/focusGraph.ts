@@ -7,17 +7,18 @@ import melakartaIconSvg from './assets/melakarta.svg?raw'
 import { estimateLabelWidth, homeRadius, labelAlign, polar, ring1Angle, ring2Angle, ringGeometry, type RingGeometry, type Stage } from './focusLayout'
 import { jitter, rotateSvg, svgDataUri } from './handmade'
 import { getOffset, saveOffset } from './personalState'
+import { COLOR, CY_FONT, PROGRESS_FILL, PROGRESS_HALO, PROGRESS_LABEL } from './tokens'
 
 // The focus graph: one raga in the middle, its family on ring 1, one-swara
 // relatives on ring 2, the rest as a quiet dotted halo. Cytoscape draws nodes
 // and edges; the viewport is locked so model coordinates are screen pixels and
 // the rough.js rings / caption pills in the overlay need no transform.
 
-export const FILL: Record<Progress, string> = { gray: '#E7D4B8', amber: '#E8B86D', green: '#8FBF8F' }
-const HALO: Record<Progress, string> = { gray: '#EFE6DA', amber: '#F6E2C0', green: '#D5E8D0' }
-const SURFACE = '#F6E4CC'
-const INK = '#5B4636'
-const MUTED = '#8A6E58'
+export const FILL = PROGRESS_FILL
+const HALO = PROGRESS_HALO
+const SURFACE = COLOR.surface
+const INK = COLOR.ink
+const MUTED = COLOR.neutral600
 const ICON_BY_KIND = { chakra: chakraIconSvg, melakarta: melakartaIconSvg, janya: janyaIconSvg } as const
 
 export interface PlacedNode extends RingNode {
@@ -127,7 +128,7 @@ const STYLESHEET: cytoscape.StylesheetJson = [
       height: 'data(size)',
       label: 'data(label)',
       color: INK,
-      'font-family': 'Patrick Hand, cursive',
+      'font-family': CY_FONT.body,
       'font-size': 'data(fontSize)',
       'text-halign': 'data(halign)' as 'center',
       'text-valign': 'data(valign)' as 'center',
@@ -141,16 +142,16 @@ const STYLESHEET: cytoscape.StylesheetJson = [
       'transition-duration': 250,
     },
   },
-  { selector: 'node.display', style: { 'font-family': 'Caveat, cursive', 'font-weight': 700 } },
+  { selector: 'node.display', style: { 'font-family': CY_FONT.heading, 'font-weight': 400 } },
   { selector: 'node.centre', style: { 'background-image-opacity': 0.25 } },
   { selector: 'node.centre.display', style: { color: 'data(labelColor)' } },
   { selector: 'node.chakra', style: { 'background-image-opacity': 0.18 } },
   { selector: 'node.gray', style: { color: MUTED } },
-  { selector: 'node.halo', style: { 'background-image': 'none', 'background-color': '#D9C9B2', label: '', 'border-width': 0, events: 'no' } },
+  { selector: 'node.halo', style: { 'background-image': 'none', 'background-color': COLOR.neutral300, label: '', 'border-width': 0, events: 'no' } },
   {
     selector: 'edge',
     style: {
-      'line-color': '#D9C9B2',
+      'line-color': COLOR.neutral300,
       width: 1.6,
       'curve-style': 'unbundled-bezier',
       'control-point-distances': 'data(bend)',
@@ -158,7 +159,7 @@ const STYLESHEET: cytoscape.StylesheetJson = [
       'line-cap': 'round',
     },
   },
-  { selector: 'edge.relative', style: { 'line-color': '#EE9B66', 'line-style': 'dashed', 'line-dash-pattern': [5, 6] } },
+  { selector: 'edge.relative', style: { 'line-color': COLOR.trail, 'line-style': 'dashed', 'line-dash-pattern': [5, 6] } },
 ]
 
 export function createFocusGraph(container: HTMLElement, ragas: Raga[], inputs: Omit<FocusInputs, 'ragas' | 'progressOf'>, options: FocusGraphOptions): FocusGraph {
@@ -203,8 +204,8 @@ export function createFocusGraph(container: HTMLElement, ragas: Raga[], inputs: 
         fill: fillFor(node),
         icon: iconFor(node.kind, node.id),
         borderWidth,
-        borderColor: node.role === 'parent' ? '#E6D9C6' : HALO[node.progress],
-        labelColor: node.progress === 'green' ? '#4E7D4E' : '#A0522D',
+        borderColor: node.role === 'parent' ? COLOR.neutral200 : HALO[node.progress],
+        labelColor: PROGRESS_LABEL[node.progress],
         baseX: node.x,
         baseY: node.y,
         role: node.role,
@@ -247,7 +248,7 @@ export function createFocusGraph(container: HTMLElement, ragas: Raga[], inputs: 
         added.animate({ style: { opacity: 1 }, duration: 300 })
       })
       placed.haloDots.forEach((dot, i) => {
-        cy.add({ group: 'nodes', data: { id: `halo-${i}`, label: '', size: 5, fill: '#D9C9B2', icon: ICON_BY_KIND.janya && svgDataUri(ICON_BY_KIND.janya), fontSize: 1, halign: 'center', valign: 'center', mx: 0, my: 0, borderWidth: 0, borderColor: '#000' }, classes: 'halo', position: dot, grabbable: false, selectable: false })
+        cy.add({ group: 'nodes', data: { id: `halo-${i}`, label: '', size: 5, fill: COLOR.neutral300, icon: ICON_BY_KIND.janya && svgDataUri(ICON_BY_KIND.janya), fontSize: 1, halign: 'center', valign: 'center', mx: 0, my: 0, borderWidth: 0, borderColor: '#000' }, classes: 'halo', position: dot, grabbable: false, selectable: false })
       })
       if (view.centre) {
         const centreId = view.centre.id
@@ -271,7 +272,7 @@ export function createFocusGraph(container: HTMLElement, ragas: Raga[], inputs: 
       const progress = progressOf(node.id())
       node.removeClass('gray amber green')
       if (kind === 'janya') node.addClass(progress)
-      node.data({ fill: FILL[progress], labelColor: progress === 'green' ? '#4E7D4E' : '#A0522D' })
+      node.data({ fill: FILL[progress], labelColor: PROGRESS_LABEL[progress] })
       if (role === 'centre') node.data('borderColor', HALO[progress])
     })
   }

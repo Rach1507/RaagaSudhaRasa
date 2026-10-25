@@ -11,7 +11,7 @@ interface SketchOptions {
 // Draws a hand-sketched rectangle into a canvas layered over `el`, sized to its
 // current box. One rough.js draw per call — call after the element is in the
 // DOM (so its size is known), once per render pass.
-export function sketchBorder(el: HTMLElement, { color = '#5B4636', roughness = 2, strokeWidth = 1.5, bowing = 1, inset = 2 }: SketchOptions = {}): void {
+export function sketchBorder(el: HTMLElement, { color = '#643312', roughness = 2, strokeWidth = 1.5, bowing = 1, inset = 2 }: SketchOptions = {}): void {
   const width = el.offsetWidth
   const height = el.offsetHeight
   if (width === 0 || height === 0) return

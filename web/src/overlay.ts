@@ -5,6 +5,7 @@ import { displaySwara } from '../../shared/swaras'
 import type { FocusRender } from './focusGraph'
 import { polar } from './focusLayout'
 import { jitter } from './handmade'
+import { COLOR, FONT, SHADOW } from './tokens'
 
 // Everything on the stage that is not a node: the sketched rings under the
 // graph and the caption pills over it. Coordinates are screen pixels because
@@ -15,9 +16,10 @@ export interface OverlayOptions {
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
-const RING_INK = '#D9C9B2'
+const RING_INK = COLOR.neutral300
+const MUTED = COLOR.neutral600
 
-const PILL_BASE = "position: absolute; transform: translate(-50%, -50%); padding: 5px 12px; border-radius: 999px; font-family: 'Patrick Hand', cursive; font-size: 12px; white-space: nowrap; pointer-events: auto;"
+const PILL_BASE = `position: absolute; transform: translate(-50%, -50%); padding: 5px 12px; border-radius: 999px; font-family: ${FONT.body}; font-size: 12px; white-space: nowrap; pointer-events: auto;`
 
 function pill(text: string, x: number, y: number, seed: string, extra: string, onClick?: () => void): HTMLElement {
   const el = document.createElement('div')
@@ -64,17 +66,17 @@ export function createOverlay(ringsHost: HTMLElement, captionsHost: HTMLElement,
       ring(cx, cy, rendered.nodes.length ? Math.hypot(rendered.nodes[0].x - cx, rendered.nodes[0].y - cy) : r2, 'home', true)
       const heading = document.createElement('div')
       heading.style.cssText = `position: absolute; left: ${cx}px; top: ${cy}px; transform: translate(-50%, -50%); width: 360px; text-align: center; pointer-events: none;`
-      heading.innerHTML = `<div style="font-family: 'Caveat', cursive; font-size: 34px; font-weight: 700; transform: rotate(-1.5deg);">Where to today?</div><div style="font-size: 13px; color: #8A6E58; margin-top: 6px;">search above, or pick a chakra to start browsing</div>`
+      heading.innerHTML = `<div style="font-family: ${FONT.heading}; font-size: 30px; color: ${COLOR.ink}; transform: rotate(-1.5deg);">Where to today?</div><div style="font-size: 13px; color: ${MUTED}; margin-top: 6px;">search above, or pick a chakra to start browsing</div>`
       captionsHost.appendChild(heading)
       rendered.nodes.forEach((n) => {
-        captionsHost.appendChild(pill(`${n.count} janyas`, n.x, n.y + n.size / 2 + 12, n.id, 'color: #8A6E58; pointer-events: none;'))
+        captionsHost.appendChild(pill(`${n.count} janyas`, n.x, n.y + n.size / 2 + 12, n.id, `color: ${MUTED}; pointer-events: none;`))
       })
       return
     }
 
     if (view.kind === 'chakra') {
       ring(cx, cy, r1 + 30, focusSeed, false)
-      captionsHost.appendChild(pill(`Chakra ${view.chakraNumber} · ${chakraSwaras(view.chakraNumber!)}`, cx, cy + 40 * scale + 34, focusSeed + 'c', 'color: #8A6E58; pointer-events: none;'))
+      captionsHost.appendChild(pill(`Chakra ${view.chakraNumber} · ${chakraSwaras(view.chakraNumber!)}`, cx, cy + 40 * scale + 34, focusSeed + 'c', `color: ${MUTED}; pointer-events: none;`))
       return
     }
 
@@ -85,18 +87,18 @@ export function createOverlay(ringsHost: HTMLElement, captionsHost: HTMLElement,
       // Ring-2 nodes sit between 110° and 250° when the panel is open, so the
       // caption goes to the bottom of the ring where nothing else is labelled.
       const p = polar(cx, cy, r2 + 26, 90)
-      captionsHost.appendChild(pill(view.kind === 'melakarta' ? 'one swara apart' : 'close relatives', p.x, p.y, focusSeed + 'q', 'background: #FBE3D0; color: #A0522D;'))
+      captionsHost.appendChild(pill(view.kind === 'melakarta' ? 'one swara apart' : 'close relatives', p.x, p.y, focusSeed + 'q', `background: ${COLOR.tint}; color: ${COLOR.dust};`))
     }
     if (view.haloCount) {
       const p = polar(cx, cy, r3 + 10, 120)
       captionsHost.appendChild(
-        pill(`${view.haloCount} more · see the shelves in the panel`, Math.max(p.x, 150), Math.min(p.y, stage.h - 28), focusSeed + 'h', 'background: #FFF8EE; color: #5B4636; box-shadow: 1px 2px 0 rgba(91,70,54,0.15);', options.onOpenPanel),
+        pill(`${view.haloCount} more · see the shelves in the panel`, Math.max(p.x, 150), Math.min(p.y, stage.h - 28), focusSeed + 'h', `background: ${COLOR.neutral100}; color: ${COLOR.chalk}; box-shadow: ${SHADOW.sm};`, options.onOpenPanel),
       )
     }
     if (!stage.panelOpen && view.chakraNumber) {
       const p = polar(cx, cy, r2 + 30, -135)
       const n = view.chakraNumber
-      captionsHost.appendChild(pill(`Chakra ${n} · ${CHAKRA_NAMES[n - 1]}`, p.x, p.y, focusSeed + 'k', 'background: #F6E4CC; color: #8A6E58;', () => options.onFocus(chakraId(n))))
+      captionsHost.appendChild(pill(`Chakra ${n} · ${CHAKRA_NAMES[n - 1]}`, p.x, p.y, focusSeed + 'k', `background: ${COLOR.surface}; color: ${COLOR.dust};`, () => options.onFocus(chakraId(n))))
     }
   }
 

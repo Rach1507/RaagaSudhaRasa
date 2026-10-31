@@ -20,6 +20,7 @@ import { SynthAudioSource } from './audio/SynthAudioSource'
 import { playArohanam, playSwara } from './audio/playSwara'
 import { createFocusGraph } from './focusGraph'
 import { createHome } from './home'
+import { GEOMETRIC_PINWHEEL } from './kolam/geometric'
 import { PINWHEEL } from './kolam/pinwheel'
 import { renderKolam } from './kolam/renderer'
 import { createListenCard } from './listenCard'
@@ -71,6 +72,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div id="home-column" style="position: absolute; left: 24px; top: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px;"></div>
   <div id="draw-again" style="position: absolute; right: 24px; top: 24px;"></div>
   <div id="listen-card"></div>
+  <div id="mandala-switch" style="position: absolute; left: 50%; top: 18px; transform: translateX(-50%); display: none; align-items: center; gap: 6px;"></div>
   <button type="button" id="note-tool" title="Place a handwritten note (N)" style="position: absolute; left: 20px; bottom: 20px; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: none; border-radius: ${RADIUS.pill}px; background: ${COLOR.neutral100}; color: ${COLOR.chalk}; font-family: ${FONT.hand}; font-weight: 600; font-size: 16px; cursor: pointer; box-shadow: ${SHADOW.sm}; transform: rotate(-1deg);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg><span>note · N</span></button>
   <div id="chrome" style="position: absolute; left: 20px; top: 18px; width: 340px; display: flex; flex-direction: column; gap: 10px;">
     <div style="position: relative;">
@@ -154,25 +156,72 @@ fontsLoaded().then(() => {
   })
   $('search-box').querySelector('[data-role="listen"]')!.addEventListener('click', () => listen.open())
 
-  // Chakra page: the six-arm pinwheel kolam, one melakarta node on each arm.
+  // Chakra page: a six-arm mandala with one melakarta node in each arm. Three
+  // candidate styles live side by side until one is chosen (?mandala=…):
+  //   chalk-trace      the photo-traced pinwheel in chalk, full size (U6 as shipped)
+  //   cleanup-trace    the same trace, smoothed, thin clean ink, no grain, smaller
+  //   geometry-mandala a kolam built from geometry: exact symmetry, crisp lines
+  const MANDALA_MODES = ['chalk-trace', 'cleanup-trace', 'geometry-mandala'] as const
+  type MandalaMode = (typeof MANDALA_MODES)[number]
+  const MANDALA_LABEL: Record<MandalaMode, string> = { 'chalk-trace': 'chalk trace', 'cleanup-trace': 'clean trace', 'geometry-mandala': 'geometry' }
+  const PINWHEEL_ROTATION = 13 // arm tips trace at ≈17° + k·60°; sectors centre on 30° + k·60°
+  const MANDALA_STYLE: Record<MandalaMode, { data: typeof PINWHEEL; sizeFactor: number; ring: number; rotation: number; clean: boolean }> = {
+    'chalk-trace': { data: PINWHEEL, sizeFactor: 1, ring: 0.4, rotation: PINWHEEL_ROTATION, clean: false },
+    'cleanup-trace': { data: PINWHEEL, sizeFactor: 0.6, ring: 0.4, rotation: PINWHEEL_ROTATION, clean: true },
+    'geometry-mandala': { data: GEOMETRIC_PINWHEEL, sizeFactor: 0.62, ring: 0.41, rotation: 0, clean: true },
+  }
+  const isMandalaMode = (m: string | null): m is MandalaMode => (MANDALA_MODES as readonly string[]).includes(m ?? '')
+  const queryMode = new URLSearchParams(location.search).get('mandala')
+  let mandalaMode: MandalaMode = isMandalaMode(queryMode) ? queryMode : ((m) => (isMandalaMode(m) ? m : 'chalk-trace'))(localStorage.getItem('raga-mandala'))
   const chakraKolam = $<HTMLElement>('chakra-kolam') as unknown as SVGSVGElement
   let chakraDrawnFor: string | null = null
-  const PINWHEEL_ROTATION = 13 // arm tips trace at ≈17° + k·60°; sectors centre on 30° + k·60°
-  const PINWHEEL_ARM = 0.4 // node radius as a fraction of the kolam size (tips are at ≈0.475)
 
   function chakraKolamLayout(s: { w: number; h: number; panelOpen: boolean }) {
     const g = ringGeometry(s)
-    const size = Math.min((s.panelOpen ? s.w - PANEL_WIDTH : s.w) - 140, s.h - 150)
-    return { size, centre: { x: g.cx, y: g.cy }, ring: size * PINWHEEL_ARM }
+    const style = MANDALA_STYLE[mandalaMode]
+    const size = Math.min((s.panelOpen ? s.w - PANEL_WIDTH : s.w) - 140, s.h - 150) * style.sizeFactor
+    return { size, centre: { x: g.cx, y: g.cy }, ring: size * style.ring }
   }
 
   function drawChakraKolam(s: { w: number; h: number; panelOpen: boolean }): void {
     const { size, centre } = chakraKolamLayout(s)
-    const fresh = chakraDrawnFor !== state.focus
-    chakraDrawnFor = state.focus
-    renderKolam(chakraKolam, PINWHEEL, { size, centre, sectors: 6, rotation: PINWHEEL_ROTATION, speed: fresh ? 1 : 0, run: fresh ? Date.now() : 0, dust: fresh })
+    const style = MANDALA_STYLE[mandalaMode]
+    const key = `${state.focus}|${mandalaMode}`
+    const fresh = chakraDrawnFor !== key
+    chakraDrawnFor = key
+    renderKolam(chakraKolam, style.data, {
+      size,
+      centre,
+      sectors: 6,
+      rotation: style.rotation,
+      speed: fresh ? 1 : 0,
+      run: fresh ? Date.now() : 0,
+      dust: fresh && !style.clean,
+      grain: !style.clean,
+      haloOpacity: style.clean ? 0 : 0.13,
+      smooth: style.clean,
+      strokeWidth: style.clean ? 1.7 : undefined,
+    })
     chakraKolam.style.display = ''
+    renderMandalaSwitch()
   }
+
+  function renderMandalaSwitch(): void {
+    const host = $('mandala-switch')
+    host.style.display = state.focus && isChakraId(state.focus) ? 'flex' : 'none'
+    host.innerHTML = `<span style="font-size: 12px; color: ${MUTED};">mandala</span>${MANDALA_MODES.map((m) => `<span class="mandala-mode" data-mode="${m}" style="${PILL} font-size: 12px; background: ${m === mandalaMode ? COLOR.accent : COLOR.neutral100}; color: ${m === mandalaMode ? COLOR.ground : COLOR.chalk}; box-shadow: ${SHADOW.sm};">${MANDALA_LABEL[m]}</span>`).join('')}`
+  }
+
+  $('mandala-switch').addEventListener('click', (event) => {
+    const pill = (event.target as HTMLElement).closest<HTMLElement>('.mandala-mode')
+    if (!pill || !isMandalaMode(pill.dataset.mode ?? null)) return
+    mandalaMode = pill.dataset.mode as MandalaMode
+    localStorage.setItem('raga-mandala', mandalaMode)
+    const url = new URL(location.href)
+    url.searchParams.set('mandala', mandalaMode)
+    history.replaceState(null, '', url)
+    renderAll()
+  })
 
   function stage() {
     const base = { w: window.innerWidth, h: window.innerHeight, panelOpen: panelOpen && !!state.focus }

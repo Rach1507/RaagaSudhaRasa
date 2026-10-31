@@ -20,6 +20,8 @@ export interface KolamRenderOptions {
   sectors?: number // 12 for the lotus, 6 for the pinwheel
   rotation?: number // degrees, to put a design's arms on the sector centres
   haloOpacity?: number
+  smooth?: boolean // Catmull-Rom curves through the points instead of straight segments (polished look)
+  strokeWidth?: number // fixed width in px; overrides the scale-based chalk width
 }
 
 export interface KolamRenderResult {
@@ -33,6 +35,27 @@ export interface KolamRenderResult {
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const round = (n: number) => Math.round(n * 10) / 10
 
+// Path data: straight segments, or a Catmull-Rom spline converted to cubic
+// Béziers so a traced polyline reads as one clean curve.
+function pathData(points: [number, number][], smooth: boolean): string {
+  if (points.length < 3 || !smooth) return points.map(([x, y], i) => `${i ? 'L' : 'M'}${round(x)} ${round(y)}`).join(' ')
+  const closed = Math.hypot(points[0][0] - points[points.length - 1][0], points[0][1] - points[points.length - 1][1]) < 1e-6
+  const pts = closed ? points.slice(0, -1) : points
+  const at = (i: number) => (closed ? pts[(i + pts.length) % pts.length] : pts[Math.max(0, Math.min(pts.length - 1, i))])
+  let d = `M${round(pts[0][0])} ${round(pts[0][1])}`
+  const last = closed ? pts.length : pts.length - 1
+  for (let i = 0; i < last; i++) {
+    const p0 = at(i - 1)
+    const p1 = at(i)
+    const p2 = at(i + 1)
+    const p3 = at(i + 2)
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6]
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]
+    d += ` C${round(c1[0])} ${round(c1[1])} ${round(c2[0])} ${round(c2[1])} ${round(p2[0])} ${round(p2[1])}`
+  }
+  return closed ? `${d} Z` : d
+}
+
 function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}): SVGElementTagNameMap[K] {
   const node = document.createElementNS(SVG_NS, tag)
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value))
@@ -40,14 +63,14 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, 
 }
 
 export function renderKolam(svg: SVGSVGElement, data: KolamData, options: KolamRenderOptions): KolamRenderResult {
-  const { size, centre, selected = null, run = 0, lanes = 3, speed = 1, dust = true, grain = true, strokeColor = COLOR.chalk, selectedColor = COLOR.selected, minStrokeWidth = 1.8, sectors = SECTORS, rotation = 0, haloOpacity = 0.13 } = options
+  const { size, centre, selected = null, run = 0, lanes = 3, speed = 1, dust = true, grain = true, strokeColor = COLOR.chalk, selectedColor = COLOR.selected, minStrokeWidth = 1.8, sectors = SECTORS, rotation = 0, haloOpacity = 0.13, smooth = false, strokeWidth } = options
   const rawInk = inkCentre(data.strokes)
   const strokes = rotateStrokes(data.strokes, rotation, rawInk)
   const ink = inkCentre(strokes)
   const fit = fitKolam(data, size, centre, ink)
   const animate = speed > 0
   const schedule = scheduleStrokes(strokes, ink, lanes, animate ? speed : 1, sectors)
-  const bw = Math.max(minStrokeWidth, 3.2 * fit.scale)
+  const bw = strokeWidth ?? Math.max(minStrokeWidth, 3.2 * fit.scale)
   const seconds = (t: number) => `${t.toFixed(2)}s`
 
   svg.replaceChildren()
@@ -69,11 +92,12 @@ export function renderKolam(svg: SVGSVGElement, data: KolamData, options: KolamR
   const movers = el('g', { 'data-role': 'dust' })
 
   for (const s of schedule.strokes) {
-    const d = s.stroke.map(([x, y], i) => `${i ? 'L' : 'M'}${round(fit.toX(x))} ${round(fit.toY(y))}`).join(' ')
+    const d = pathData(s.stroke.map(([x, y]) => [fit.toX(x), fit.toY(y)]), smooth)
     const animation = animate ? `kdraw ${seconds(s.duration)} linear ${seconds(s.start)} both` : 'none'
     const base = { d, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': animate ? 1 : 0 }
     const halo = el('path', { ...base, stroke: COLOR.dust, 'stroke-width': bw * 2.6, opacity: haloOpacity })
     halo.style.animation = animation
+    if (haloOpacity === 0) halo.style.display = 'none'
     const chalk = el('path', { ...base, stroke: s.sector === selected ? selectedColor : strokeColor, 'stroke-width': bw, opacity: 0.92, 'data-sector': s.sector, 'data-role': 'chalk' })
     chalk.style.animation = animation
     inkGroup.append(halo, chalk)

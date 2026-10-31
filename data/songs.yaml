@@ -1,29 +1,304 @@
-# Seed songs — fill in your own known recordings and real YouTube/Spotify links.
+# Songs (kritis, varnams) and the raga(s) they are set in. Well-known concert
+# repertoire; attributions follow the standard printed sources (Thyagaraja,
+# Dikshitar, Syama Sastri, Swati Tirunal, Purandara Dasa and later composers).
 # ragaIds is always an array: length 1 = single-raga song, length 2+ = ragamalika.
-# NOTE: links below are left blank — paste your own real links here (I won't
-# fabricate video/track IDs). A song needs at least one of youtube/spotify.
+# links are left blank on purpose — paste your own real YouTube/Spotify links.
+# ids must exist in janyas.generated.yaml, ragas.yaml or be melakarta-N.
+
+# --- melakartas
+- id: nidhi-chala-sukhama
+  title: Nidhi Chala Sukhama
+  ragaIds: [melakarta-65] # Kalyani · Thyagaraja
+  links: {}
+- id: vanajaksha-varnam
+  title: Vanajaksha (varnam)
+  ragaIds: [melakarta-65] # Kalyani
+  links: {}
+- id: swara-raga-sudha
+  title: Swara Raga Sudha
+  ragaIds: [melakarta-29] # Sankarabharanam · Thyagaraja
+  links: {}
+- id: manasu-swadhina
+  title: Manasu Swadhinamaina
+  ragaIds: [melakarta-29] # Sankarabharanam · Thyagaraja
+  links: {}
+- id: chakkani-raja
+  title: Chakkani Raja Margamu
+  ragaIds: [melakarta-22] # Kharaharapriya · Thyagaraja
+  links: {}
+- id: rama-nannu-brovara
+  title: Rama Nannu Brovara
+  ragaIds: [melakarta-28] # Harikambhoji · Thyagaraja
+  links: {}
+- id: koluvamaregada
+  title: Koluvamaregada
+  ragaIds: [melakarta-8] # Hanumatodi · Thyagaraja
+  links: {}
+- id: kaddanuvariki
+  title: Kaddanu Variki
+  ragaIds: [melakarta-8] # Hanumatodi · Thyagaraja
+  links: {}
+- id: thulasi-dalamulache
+  title: Thulasi Dalamulache
+  ragaIds: [melakarta-15] # Mayamalavagowla · Thyagaraja
+  links: {}
+- id: muddu-momu
+  title: Muddu Momu
+  ragaIds: [melakarta-17] # Suryakantam · Thyagaraja
+  links: {}
+- id: marivere-dikkevarayya
+  title: Marivere Dikkevarayya
+  ragaIds: [melakarta-56] # Shanmukhapriya · Patnam Subramania Iyer
+  links: {}
+- id: ninne-nammithi
+  title: Ninne Nammithi
+  ragaIds: [melakarta-57] # Simhendramadhyamam · Mysore Vasudevachar
+  links: {}
+- id: kaligiyunte
+  title: Kaligiyunte
+  ragaIds: [melakarta-21] # Kiravani · Thyagaraja
+  links: {}
+- id: adamodi-galade
+  title: Adamodi Galade
+  ragaIds: [melakarta-26] # Charukesi · Thyagaraja
+  links: {}
+- id: sri-kanthimatim
+  title: Sri Kanthimatim
+  ragaIds: [melakarta-58] # Hemavati · Dikshitar
+  links: {}
+- id: raghuvara-nannu
+  title: Raghuvara Nannu
+  ragaIds: [melakarta-51] # Kamavardhini (Pantuvarali) · Thyagaraja
+  links: {}
+- id: teliyaleru-rama
+  title: Teliyaleru Rama
+  ragaIds: [melakarta-9] # Dhenuka · Thyagaraja
+  links: {}
+
+# --- janyas
 - id: vatapi-ganapatim
   title: Vatapi Ganapatim
-  ragaIds: [hamsadhwani]
+  ragaIds: [hamsadhwani] # Dikshitar
   links: {}
-
+- id: vinayaka-ninnuvina
+  title: Vinayaka Ninnuvina
+  ragaIds: [hamsadhwani] # Veena Kuppayyar
+  links: {}
 - id: nagumomu
-  title: Nagumomu
-  ragaIds: [abhogi]
+  title: Nagumomu Ganaleni
+  ragaIds: [abheri] # Thyagaraja
   links: {}
-
 - id: samajavaragamana
   title: Samajavaragamana
-  ragaIds: [hindolam]
+  ragaIds: [hindolam] # Thyagaraja
+  links: {}
+- id: mohana-rama
+  title: Mohana Rama
+  ragaIds: [mohanam] # Thyagaraja
+  links: {}
+- id: nannu-palimpa
+  title: Nannu Palimpa
+  ragaIds: [mohanam] # Thyagaraja
+  links: {}
+- id: endaro-mahanubhavulu
+  title: Endaro Mahanubhavulu
+  ragaIds: [shree] # Thyagaraja, Pancharatna
+  links: {}
+- id: jagadanandakaraka
+  title: Jagadanandakaraka
+  ragaIds: [nattai] # Thyagaraja, Pancharatna
+  links: {}
+- id: mahaganapathim
+  title: Mahaganapathim
+  ragaIds: [nattai] # Dikshitar
+  links: {}
+- id: dudukugala
+  title: Dudukugala
+  ragaIds: [gowla] # Thyagaraja, Pancharatna
+  links: {}
+- id: sadhinchane
+  title: Sadhinchane
+  ragaIds: [arabhi] # Thyagaraja, Pancharatna
+  links: {}
+- id: kanakana-ruchira
+  title: Kanakana Ruchira
+  ragaIds: [varali] # Thyagaraja, Pancharatna
+  links: {}
+- id: seshachala-nayakam
+  title: Seshachala Nayakam
+  ragaIds: [varali] # Dikshitar
+  links: {}
+- id: o-rangasayee
+  title: O Rangasayee
+  ragaIds: [kambhoji] # Thyagaraja
+  links: {}
+- id: sri-subrahmanyaya-namaste
+  title: Sri Subrahmanyaya Namaste
+  ragaIds: [kambhoji] # Dikshitar
+  links: {}
+- id: evarimata
+  title: Evarimata
+  ragaIds: [kambhoji] # Thyagaraja
+  links: {}
+- id: viriboni
+  title: Viriboni (varnam)
+  ragaIds: [bhairavi] # Pacchimiriyam Adiyappa
+  links: {}
+- id: balagopala
+  title: Balagopala
+  ragaIds: [bhairavi] # Dikshitar
+  links: {}
+- id: enati-nomu-phalamo
+  title: Enati Nomu Phalamo
+  ragaIds: [bhairavi] # Thyagaraja
+  links: {}
+- id: rama-katha-sudha
+  title: Rama Katha Sudha
+  ragaIds: [madhyamavathi] # Thyagaraja
+  links: {}
+- id: giripai-nelakonna
+  title: Giripai Nelakonna
+  ragaIds: [sahana] # Thyagaraja
+  links: {}
+- id: dhyaname-varamaina
+  title: Dhyaname Varamaina
+  ragaIds: [dhanyasi] # Thyagaraja
+  links: {}
+- id: hecharikaga-rara
+  title: Hecharikaga Rara
+  ragaIds: [yadukula-kambhoji] # Thyagaraja
+  links: {}
+- id: ksheerasagara-sayana
+  title: Ksheerasagara Sayana
+  ragaIds: [devagandhari] # Thyagaraja
+  links: {}
+- id: anupama-gunambudhi
+  title: Anupama Gunambudhi
+  ragaIds: [atana] # Thyagaraja
+  links: {}
+- id: nadopasana
+  title: Nadopasana
+  ragaIds: [begada] # Thyagaraja
+  links: {}
+- id: alaipayuthe
+  title: Alaipayuthe Kanna
+  ragaIds: [kanada] # Oothukadu Venkata Kavi
+  links: {}
+- id: yochana-kamala
+  title: Yochana Kamala Lochana
+  ragaIds: [darbar] # Thyagaraja
+  links: {}
+- id: elavatara
+  title: Elavatara
+  ragaIds: [mukhari] # Thyagaraja
+  links: {}
+- id: brochevarevarura
+  title: Brochevarevarura
+  ragaIds: [kamas] # Mysore Vasudevachar
+  links: {}
+- id: rangapura-vihara
+  title: Rangapura Vihara
+  ragaIds: [brindavana-saranga] # Dikshitar
+  links: {}
+- id: sogasuga-mridanga-talamu
+  title: Sogasuga Mridanga Talamu
+  ragaIds: [shreeranjani] # Thyagaraja
+  links: {}
+- id: manasu-nilpa
+  title: Manasu Nilpa
+  ragaIds: [abhogi] # Thyagaraja
+  links: {}
+- id: dari-juchuchunnara
+  title: Dari Juchuchunnara
+  ragaIds: [suddha-saveri] # Thyagaraja
+  links: {}
+- id: brova-barama
+  title: Brova Barama
+  ragaIds: [bahudari] # Thyagaraja
+  links: {}
+- id: ninnuvina-namadendu
+  title: Ninnuvina Namadendu
+  ragaIds: [navarasa-kannada] # Thyagaraja
+  links: {}
+- id: meenakshi-me-mudam
+  title: Meenakshi Me Mudam
+  ragaIds: [poorvi-kalyani] # Dikshitar (Gamakakriya)
+  links: {}
+- id: paridanamichite
+  title: Paridanamichite
+  ragaIds: [bilahari] # Patnam Subramania Iyer
+  links: {}
+- id: sri-chamundeswari
+  title: Sri Chamundeswari
+  ragaIds: [bilahari] # Mysore Vasudevachar
+  links: {}
+- id: sarasa-sama-dana
+  title: Sarasa Sama Dana
+  ragaIds: [kapi-narayani] # Thyagaraja
+  links: {}
+- id: akhilandeswari
+  title: Akhilandeswari
+  ragaIds: [dwijavanthi] # Dikshitar
+  links: {}
+- id: bantureethi-koluvu
+  title: Bantureethi Koluvu
+  ragaIds: [hamsanadam] # Thyagaraja
+  links: {}
+- id: krishna-nee-begane
+  title: Krishna Nee Begane Baro
+  ragaIds: [yamuna-kalyani] # Vyasatirtha
+  links: {}
+- id: jagadodharana
+  title: Jagadodharana
+  ragaIds: [kapi] # Purandara Dasa
+  links: {}
+- id: inta-saukhya
+  title: Inta Saukhyamani
+  ragaIds: [kapi] # Thyagaraja
+  links: {}
+- id: venkatachala-nilayam
+  title: Venkatachala Nilayam
+  ragaIds: [sindhubhairavi] # Purandara Dasa
+  links: {}
+- id: mokshamu-galada
+  title: Mokshamu Galada
+  ragaIds: [saramati] # Thyagaraja
+  links: {}
+- id: manavyalakinchara
+  title: Manavyalakinchara
+  ragaIds: [nalinakanthi] # Thyagaraja
+  links: {}
+- id: shobillu-saptaswara
+  title: Shobillu Saptaswara
+  ragaIds: [jaganmohini] # Thyagaraja
+  links: {}
+- id: marugelara
+  title: Marugelara
+  ragaIds: [jayanthashri] # Thyagaraja
+  links: {}
+- id: manasa-etulortune
+  title: Manasa Etulortune
+  ragaIds: [malayamarutam] # Thyagaraja
+  links: {}
+- id: tyagaraja-yoga-vaibhavam
+  title: Tyagaraja Yoga Vaibhavam
+  ragaIds: [anandabhairavi] # Dikshitar
+  links: {}
+- id: o-jagadamba
+  title: O Jagadamba
+  ragaIds: [anandabhairavi] # Syama Sastri
+  links: {}
+- id: tulasi-bilva
+  title: Tulasi Bilva
+  ragaIds: [kedaragowla] # Thyagaraja
+  links: {}
+- id: geetarthamu
+  title: Geetarthamu
+  ragaIds: [surutti] # Thyagaraja
   links: {}
 
-- id: manasa-verutarama
-  title: Manasa Verutarama
-  ragaIds: [mohanam]
-  links: {}
-
+# --- ragamalika
 - id: bhavayami-raghuramam
   title: Bhavayami Raghuramam
-  # ragamalika: touches multiple ragas across its charanams
-  ragaIds: [mohanam, hindolam, hamsadhwani]
+  ragaIds: [saveri, nattai-kurinji, dhanyasi, mohanam, mukhari, poorvi-kalyani, madhyamavathi] # Swati Tirunal
   links: {}

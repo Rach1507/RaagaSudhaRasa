@@ -1,5 +1,5 @@
 import { COLOR } from '../tokens'
-import { type Centre, fitKolam, inkCentre, innerRingCentre, type KolamData, scheduleStrokes } from './geometry'
+import { type Centre, fitKolam, inkCentre, innerRingCentre, type KolamData, rotateStrokes, scheduleStrokes, SECTORS } from './geometry'
 
 // Draws a traced kolam into an SVG as chalk on a cream ground, animated the
 // way the handoff prototype does it: every stroke is a dust halo plus a chalk
@@ -17,6 +17,9 @@ export interface KolamRenderOptions {
   strokeColor?: string
   selectedColor?: string
   minStrokeWidth?: number
+  sectors?: number // 12 for the lotus, 6 for the pinwheel
+  rotation?: number // degrees, to put a design's arms on the sector centres
+  haloOpacity?: number
 }
 
 export interface KolamRenderResult {
@@ -37,11 +40,13 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, 
 }
 
 export function renderKolam(svg: SVGSVGElement, data: KolamData, options: KolamRenderOptions): KolamRenderResult {
-  const { size, centre, selected = null, run = 0, lanes = 3, speed = 1, dust = true, grain = true, strokeColor = COLOR.chalk, selectedColor = COLOR.selected, minStrokeWidth = 1.8 } = options
-  const ink = inkCentre(data.strokes)
+  const { size, centre, selected = null, run = 0, lanes = 3, speed = 1, dust = true, grain = true, strokeColor = COLOR.chalk, selectedColor = COLOR.selected, minStrokeWidth = 1.8, sectors = SECTORS, rotation = 0, haloOpacity = 0.13 } = options
+  const rawInk = inkCentre(data.strokes)
+  const strokes = rotateStrokes(data.strokes, rotation, rawInk)
+  const ink = inkCentre(strokes)
   const fit = fitKolam(data, size, centre, ink)
   const animate = speed > 0
-  const schedule = scheduleStrokes(data.strokes, ink, lanes, animate ? speed : 1)
+  const schedule = scheduleStrokes(strokes, ink, lanes, animate ? speed : 1, sectors)
   const bw = Math.max(minStrokeWidth, 3.2 * fit.scale)
   const seconds = (t: number) => `${t.toFixed(2)}s`
 
@@ -67,7 +72,7 @@ export function renderKolam(svg: SVGSVGElement, data: KolamData, options: KolamR
     const d = s.stroke.map(([x, y], i) => `${i ? 'L' : 'M'}${round(fit.toX(x))} ${round(fit.toY(y))}`).join(' ')
     const animation = animate ? `kdraw ${seconds(s.duration)} linear ${seconds(s.start)} both` : 'none'
     const base = { d, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': animate ? 1 : 0 }
-    const halo = el('path', { ...base, stroke: COLOR.dust, 'stroke-width': bw * 2.6, opacity: 0.13 })
+    const halo = el('path', { ...base, stroke: COLOR.dust, 'stroke-width': bw * 2.6, opacity: haloOpacity })
     halo.style.animation = animation
     const chalk = el('path', { ...base, stroke: s.sector === selected ? selectedColor : strokeColor, 'stroke-width': bw, opacity: 0.92, 'data-sector': s.sector, 'data-role': 'chalk' })
     chalk.style.animation = animation
@@ -91,7 +96,7 @@ export function renderKolam(svg: SVGSVGElement, data: KolamData, options: KolamR
   })
 
   svg.append(inkGroup, movers)
-  const padModel = innerRingCentre(data.strokes)
+  const padModel = innerRingCentre(strokes, 150, 5, sectors)
   return { end: animate ? schedule.end : 0, scale: fit.scale, inkCentre: centre, padCentre: { x: fit.toX(padModel.x), y: fit.toY(padModel.y) }, radius: size / 2 }
 }
 

@@ -11,8 +11,8 @@ export interface KolamData {
   dots: [number, number, number][]
 }
 
+// Sectors: 12 for the lotus (one per chakra), 6 for the pinwheel (one per melakarta).
 export const SECTORS = 12
-const SECTOR_RAD = (2 * Math.PI) / SECTORS
 
 export interface Centre {
   x: number
@@ -47,23 +47,35 @@ export function strokeMidAngle(stroke: Stroke, centre: Centre): number {
   return Math.atan2(mid[1] - centre.y, mid[0] - centre.x)
 }
 
-// Sector i is the 30° wedge centred on −90° + i·30° (Indu at the top, clockwise).
-export function sectorOfAngle(angle: number): number {
-  return ((Math.round((angle + Math.PI / 2) / SECTOR_RAD) % SECTORS) + SECTORS) % SECTORS
+// Sector i is the wedge centred on −90° + i·(360/sectors): the first one at the
+// top, then clockwise (Indu at the top for the lotus).
+export function sectorOfAngle(angle: number, sectors = SECTORS): number {
+  const step = (2 * Math.PI) / sectors
+  return ((Math.round((angle + Math.PI / 2) / step) % sectors) + sectors) % sectors
 }
 
-export const sectorAngle = (sector: number): number => -Math.PI / 2 + sector * SECTOR_RAD
+export const sectorAngle = (sector: number, sectors = SECTORS): number => -Math.PI / 2 + sector * ((2 * Math.PI) / sectors)
 
 // Which sector a click lands in, or null outside the kolam's radius.
-export function hitSector(point: Centre, centre: Centre, radius: number): number | null {
+export function hitSector(point: Centre, centre: Centre, radius: number, sectors = SECTORS): number | null {
   const dx = point.x - centre.x
   const dy = point.y - centre.y
   if (Math.hypot(dx, dy) > radius) return null
-  return sectorOfAngle(Math.atan2(dy, dx))
+  return sectorOfAngle(Math.atan2(dy, dx), sectors)
 }
 
-export function strokeSectors(strokes: Stroke[], centre: Centre): number[] {
-  return strokes.map((stroke) => sectorOfAngle(strokeMidAngle(stroke, centre)))
+export function strokeSectors(strokes: Stroke[], centre: Centre, sectors = SECTORS): number[] {
+  return strokes.map((stroke) => sectorOfAngle(strokeMidAngle(stroke, centre), sectors))
+}
+
+// Rotate every point about a centre (degrees, clockwise on screen). Used to
+// turn a traced design so its arms land on the sector centres.
+export function rotateStrokes(strokes: Stroke[], degrees: number, centre: Centre): Stroke[] {
+  if (!degrees) return strokes
+  const a = (degrees * Math.PI) / 180
+  const cos = Math.cos(a)
+  const sin = Math.sin(a)
+  return strokes.map((stroke) => stroke.map(([x, y]) => [centre.x + (x - centre.x) * cos - (y - centre.y) * sin, centre.y + (x - centre.x) * sin + (y - centre.y) * cos] as Point))
 }
 
 // The tip of each petal: the point farthest from the centre inside each
@@ -85,16 +97,16 @@ export function petalTips(strokes: Stroke[], centre: Centre): Centre[] {
 // ignored). Iterated a few times since sectors depend on the centre itself.
 // This is where the eye reads the middle, unlike the ink bounding box or the
 // petal tips, both skewed by uneven petals and stray marks (README known issue).
-export function innerRingCentre(strokes: Stroke[], minStrokeLength = 150, iterations = 5): Centre {
+export function innerRingCentre(strokes: Stroke[], minStrokeLength = 150, iterations = 5, sectors = SECTORS): Centre {
   const long = strokes.filter((s) => strokeLength(s) > minStrokeLength)
   if (long.length === 0) return inkCentre(strokes)
   let centre = inkCentre(long)
   for (let n = 0; n < iterations; n++) {
-    const nearest: (Centre & { d: number })[] = Array.from({ length: SECTORS }, () => ({ x: centre.x, y: centre.y, d: Infinity }))
+    const nearest: (Centre & { d: number })[] = Array.from({ length: sectors }, () => ({ x: centre.x, y: centre.y, d: Infinity }))
     for (const stroke of long)
       for (const [x, y] of stroke) {
         const d = Math.hypot(x - centre.x, y - centre.y)
-        const sector = sectorOfAngle(Math.atan2(y - centre.y, x - centre.x))
+        const sector = sectorOfAngle(Math.atan2(y - centre.y, x - centre.x), sectors)
         if (d < nearest[sector].d) nearest[sector] = { x, y, d }
       }
     centre = meanPoint(nearest.filter((p) => Number.isFinite(p.d)))
@@ -128,9 +140,9 @@ export const MIN_STROKE_SECONDS = 0.08
 // Strokes sorted by angle, dealt round-robin to `lanes` chalk points. Each
 // lane draws in sequence; speed is set so the whole drawing takes ≈ 2.4 s
 // whatever the trace's complexity.
-export function scheduleStrokes(strokes: Stroke[], centre: Centre, lanes = 3, speedFactor = 1): Schedule {
+export function scheduleStrokes(strokes: Stroke[], centre: Centre, lanes = 3, speedFactor = 1, sectors = SECTORS): Schedule {
   const ordered = strokes
-    .map((stroke, index) => ({ stroke, index, angle: strokeMidAngle(stroke, centre), length: strokeLength(stroke), sector: sectorOfAngle(strokeMidAngle(stroke, centre)) }))
+    .map((stroke, index) => ({ stroke, index, angle: strokeMidAngle(stroke, centre), length: strokeLength(stroke), sector: sectorOfAngle(strokeMidAngle(stroke, centre), sectors) }))
     .sort((a, b) => a.angle - b.angle)
   const total = ordered.reduce((sum, o) => sum + o.length, 0)
   const speed = (total / Math.max(1, lanes) / TOTAL_DRAW_SECONDS) * speedFactor

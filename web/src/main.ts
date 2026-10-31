@@ -8,7 +8,7 @@ import demoClipsJson from '../../data/demo-clips.json'
 import mlEvalJson from '../../data/ml-eval.json'
 import fingerprintsJson from '../../data/raga-fingerprints.json'
 import { DemoClipsFileSchema, EvalFileSchema, FingerprintsFileSchema } from '../../shared/contract'
-import { chakraOfId, type Progress } from '../../shared/focusModel'
+import { chakraOfId, isChakraId, type Progress } from '../../shared/focusModel'
 import { CHAKRA_NAMES } from '../../shared/melakarta'
 import { buildPanelContent, progressForPanel } from '../../shared/panelContent'
 import { loadRagas, type Raga } from '../../shared/raga'
@@ -20,8 +20,10 @@ import { SynthAudioSource } from './audio/SynthAudioSource'
 import { playArohanam, playSwara } from './audio/playSwara'
 import { createFocusGraph } from './focusGraph'
 import { createHome } from './home'
+import { PINWHEEL } from './kolam/pinwheel'
+import { renderKolam } from './kolam/renderer'
 import { createListenCard } from './listenCard'
-import { PANEL_WIDTH } from './focusLayout'
+import { PANEL_WIDTH, ringGeometry } from './focusLayout'
 import { backTo, focusOn, initialFocusState, type FocusState } from './focusState'
 import { jitter, rotateSvg, svgDataUri } from './handmade'
 import { createNavigator } from './navigator'
@@ -62,7 +64,7 @@ installTokens()
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div id="doodles" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none;">${doodles(9)}</div>
   <div id="stage" style="position: absolute; inset: 0;">
-    <div id="world-under" style="position: absolute; inset: 0; pointer-events: none;"><div id="kolam-host" style="position: absolute; inset: 0;"></div><div id="rings" style="position: absolute; inset: 0;"></div></div>
+    <div id="world-under" style="position: absolute; inset: 0; pointer-events: none;"><div id="kolam-host" style="position: absolute; inset: 0;"></div><svg id="chakra-kolam" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: none;"></svg><div id="rings" style="position: absolute; inset: 0;"></div></div>
     <div id="graph" style="position: absolute; inset: 0;"></div>
     <div id="world-over" style="position: absolute; inset: 0; pointer-events: none;"><div id="captions" style="position: absolute; inset: 0;"></div><div id="home-over" style="position: absolute; inset: 0;"></div><div id="notes"></div></div>
   </div>
@@ -152,8 +154,29 @@ fontsLoaded().then(() => {
   })
   $('search-box').querySelector('[data-role="listen"]')!.addEventListener('click', () => listen.open())
 
+  // Chakra page: the six-arm pinwheel kolam, one melakarta node on each arm.
+  const chakraKolam = $<HTMLElement>('chakra-kolam') as unknown as SVGSVGElement
+  let chakraDrawnFor: string | null = null
+  const PINWHEEL_ROTATION = 13 // arm tips trace at ≈17° + k·60°; sectors centre on 30° + k·60°
+  const PINWHEEL_ARM = 0.4 // node radius as a fraction of the kolam size (tips are at ≈0.475)
+
+  function chakraKolamLayout(s: { w: number; h: number; panelOpen: boolean }) {
+    const g = ringGeometry(s)
+    const size = Math.min((s.panelOpen ? s.w - PANEL_WIDTH : s.w) - 140, s.h - 150)
+    return { size, centre: { x: g.cx, y: g.cy }, ring: size * PINWHEEL_ARM }
+  }
+
+  function drawChakraKolam(s: { w: number; h: number; panelOpen: boolean }): void {
+    const { size, centre } = chakraKolamLayout(s)
+    const fresh = chakraDrawnFor !== state.focus
+    chakraDrawnFor = state.focus
+    renderKolam(chakraKolam, PINWHEEL, { size, centre, sectors: 6, rotation: PINWHEEL_ROTATION, speed: fresh ? 1 : 0, run: fresh ? Date.now() : 0, dust: fresh })
+    chakraKolam.style.display = ''
+  }
+
   function stage() {
-    return { w: window.innerWidth, h: window.innerHeight, panelOpen: panelOpen && !!state.focus }
+    const base = { w: window.innerWidth, h: window.innerHeight, panelOpen: panelOpen && !!state.focus }
+    return state.focus && isChakraId(state.focus) ? { ...base, chakraRing: chakraKolamLayout(base).ring } : base
   }
 
   let onHome = false
@@ -168,9 +191,16 @@ fontsLoaded().then(() => {
       const rendered = graph.render(state.focus, s, progressOf)
       overlay.render(rendered, s)
       navigator.render(chakraOfId(ragas, state.focus), progressOf)
+      if (isChakraId(state.focus)) drawChakraKolam(s)
+      else {
+        chakraKolam.style.display = 'none'
+        chakraDrawnFor = null
+      }
     } else {
       graph.clear()
       overlay.clear()
+      chakraKolam.style.display = 'none'
+      chakraDrawnFor = null
       if (!onHome) home.show()
       onHome = true
     }

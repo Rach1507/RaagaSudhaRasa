@@ -1,58 +1,43 @@
-import { chakraId, janyasOf, type Progress } from '../../shared/focusModel'
+import { chakraId, type Progress } from '../../shared/focusModel'
 import { CHAKRA_NAMES } from '../../shared/melakarta'
 import type { Raga } from '../../shared/raga'
 import { jitter } from './handmade'
+import { hitSector } from './kolam/geometry'
+import { LOTUS } from './kolam/lotus'
+import { renderKolam, tintSector } from './kolam/renderer'
 import { COLOR, SHADOW } from './tokens'
 
-// Corner navigator: a small wobbly wheel of 12 spokes. Tells you which chakra
-// you're in and how green each one is; tap a spoke to focus that chakra.
-const SVG_NS = 'http://www.w3.org/2000/svg'
+// Corner navigator (handoff screen 2): the same twelve-petal lotus at 140 px,
+// drawn once without animation. The focused raga's chakra petal is tinted;
+// click a petal to jump to that chakra; hover names it.
+const SIZE = 140
+const INK = SIZE * 0.9
 
-function wedgePath(r0: number, r1: number, a0: number, a1: number): string {
-  const p = (r: number, deg: number) => [r * Math.cos((deg * Math.PI) / 180), r * Math.sin((deg * Math.PI) / 180)]
-  const [ax, ay] = p(r1, a0)
-  const [bx, by] = p(r1, a1)
-  const [cx, cy] = p(r0, a1)
-  const [dx, dy] = p(r0, a0)
-  return `M${ax} ${ay} A${r1} ${r1} 0 0 1 ${bx} ${by} L${cx} ${cy} A${r0} ${r0} 0 0 0 ${dx} ${dy} Z`
-}
-
-export function createNavigator(host: HTMLElement, ragas: Raga[], onFocus: (id: string) => void) {
-  host.style.cssText += `width: 104px; height: 104px; border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%; background: ${COLOR.neutral100}; box-shadow: ${SHADOW.md}; display: grid; place-items: center; transform: rotate(${jitter('nav', 'tilt', 4).toFixed(1)}deg);`
-  const svg = document.createElementNS(SVG_NS, 'svg')
-  svg.setAttribute('width', '104')
-  svg.setAttribute('height', '104')
-  svg.setAttribute('viewBox', '-64 -64 128 128')
+export function createNavigator(host: HTMLElement, _ragas: Raga[], onFocus: (id: string) => void) {
+  host.style.cssText += `width: ${SIZE}px; height: ${SIZE}px; border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%; background: ${COLOR.neutral100}; box-shadow: ${SHADOW.md}; transform: rotate(${jitter('nav', 'tilt', 3).toFixed(1)}deg); cursor: pointer;`
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('width', String(SIZE))
+  svg.setAttribute('height', String(SIZE))
+  svg.style.cssText = 'display: block; overflow: visible;'
   host.appendChild(svg)
+  const centre = { x: SIZE / 2, y: SIZE / 2 }
+  renderKolam(svg, LOTUS, { size: INK, centre, speed: 0, dust: false, grain: false, minStrokeWidth: 1.4, haloOpacity: 0 })
 
-  const spokes = CHAKRA_NAMES.map((name, i) => {
-    const path = document.createElementNS(SVG_NS, 'path')
-    path.setAttribute('d', wedgePath(20, 56, -90 + i * 30 + 1.5, -60 + i * 30 - 1.5))
-    path.setAttribute('stroke', COLOR.neutral100)
-    path.setAttribute('stroke-width', '1.5')
-    path.style.cursor = 'pointer'
-    path.setAttribute('title', name)
-    path.addEventListener('click', () => onFocus(chakraId(i + 1)))
-    const title = document.createElementNS(SVG_NS, 'title')
-    title.textContent = `${i + 1} · ${name}`
-    path.appendChild(title)
-    svg.appendChild(path)
-    return path
+  const sectorAt = (event: MouseEvent) => {
+    const rect = svg.getBoundingClientRect()
+    return hitSector({ x: event.clientX - rect.left, y: event.clientY - rect.top }, centre, SIZE / 2)
+  }
+  host.addEventListener('mousemove', (event) => {
+    const sector = sectorAt(event)
+    host.title = sector === null ? '' : `${sector + 1} · ${CHAKRA_NAMES[sector]}`
   })
-  const hub = document.createElementNS(SVG_NS, 'circle')
-  hub.setAttribute('r', '16')
-  hub.setAttribute('fill', COLOR.neutral100)
-  svg.appendChild(hub)
+  host.addEventListener('click', (event) => {
+    const sector = sectorAt(event)
+    if (sector !== null) onFocus(chakraId(sector + 1))
+  })
 
-  const melakartas = ragas.filter((r): r is Raga & { kind: 'melakarta' } => r.kind === 'melakarta')
-
-  function render(currentChakra: number | undefined, progressOf: (id: string) => Progress): void {
-    spokes.forEach((path, i) => {
-      const n = i + 1
-      const greens = melakartas.filter((m) => m.chakra.number === n).reduce((sum, m) => sum + janyasOf(ragas, m.number).filter((j) => progressOf(j.id) === 'green').length, 0)
-      const fill = n === currentChakra ? COLOR.selected : greens >= 3 ? COLOR.sage400 : greens >= 1 ? COLOR.sage200 : COLOR.neutral200
-      path.setAttribute('fill', fill)
-    })
+  function render(currentChakra: number | undefined, _progressOf: (id: string) => Progress): void {
+    tintSector(svg, currentChakra === undefined ? null : currentChakra - 1)
   }
 
   return { render }

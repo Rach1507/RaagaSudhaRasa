@@ -76,7 +76,7 @@ export function placeView(view: FocusView, stage: Stage, focus: string | null, p
 
   if (view.centre) place(view.centre, cx, cy, -90)
 
-  const ring1Radius = view.kind === 'home' ? homeRadius(geometry, stage.h) : view.kind === 'chakra' ? r1 + 30 : r1
+  const ring1Radius = view.kind === 'home' ? homeRadius(geometry, stage.h) : view.kind === 'chakra' ? (stage.chakraRing ?? r1 + 30) : r1
   view.ring1.forEach((node, i) => {
     const deg = view.kind === 'home' ? -90 + i * 30 : ring1Angle(i, view.ring1.length)
     const p = polar(cx, cy, ring1Radius, deg)

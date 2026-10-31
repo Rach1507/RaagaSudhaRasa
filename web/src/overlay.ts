@@ -63,7 +63,7 @@ export function createOverlay(ringsHost: HTMLElement, captionsHost: HTMLElement,
     const focusSeed = view.centre?.id ?? 'home'
 
     if (view.kind === 'chakra') {
-      ring(cx, cy, r1 + 30, focusSeed, false)
+      // The pinwheel kolam (main.ts) is the ring here.
       captionsHost.appendChild(pill(`Chakra ${view.chakraNumber} · ${chakraSwaras(view.chakraNumber!)}`, cx, cy + 40 * scale + 34, focusSeed + 'c', `color: ${MUTED}; pointer-events: none;`))
       return
     }

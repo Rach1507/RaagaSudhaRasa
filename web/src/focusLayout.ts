@@ -6,6 +6,8 @@ export interface Stage {
   w: number
   h: number
   panelOpen: boolean
+  // chakra view: radius the six melakartas sit on (the pinwheel's arms)
+  chakraRing?: number
 }
 
 export interface RingGeometry {

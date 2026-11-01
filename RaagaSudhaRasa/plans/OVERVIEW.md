@@ -47,6 +47,13 @@ Ownership rule: contract files (`shared/contract.ts`, stub data) change only on 
 **Day 2 (Mon 26 Oct)** — **ML** M6 → M10 (about 4.5 h); **UI** U4 → U5, U6 if time (about 4 h); then **Integration** in the UI worktree (about 2 h).
 **After the demo (Wed–Fri):** microphone recording (phase 2), MediaProvider and add-song (needs your real YouTube and Spotify links), library, bird and rain scenes (your animation skill; name still needed), PWA, pen/highlighter/shapes/arrows/images/undo, TDMS.
 
+## Later, in this order (added 1 Nov 2026)
+
+1. **Song categories.** Songs get a `category`: `classical` (kritis, varnams; today's default), `cinema` (film songs, with film name and year when known), `light` (bhavageete, devotional, other light music). The panel's "Songs I know" shows one shelf per category; your own songs get a category picker (default classical). Data change is additive, so existing songs.yaml stays valid.
+2. **Raga Surabhi import** (feeds item 1). Checked 1 Nov 2026: each raga page carries arohanam/avarohanam, one "Signature", "Carnatic (song)" and "Cine (song)" audio clip title, and links to that raga's song pages; song URLs encode title, raga(s), tala and composer. Around 350 to 400 Carnatic songs sitewide, about one film-song *title* per raga, no film names or years. So the import yields composer-attributed classical songs plus one cinema title per raga, and film names need another source. Terms: the site states all rights reserved and audio for personal use only. Import titles and attributions only (facts), never audio, one fetch per page with a delay, with `source: ragasurabhi:<url>` on each imported song, and keep it to this personal project unless the site owner says otherwise.
+3. **Database and sync** (personal lists, progress, notes move off localStorage).
+4. **Mobile and tablet last**, once the site works end to end and the database is in place. Scope is deliberately small: the lotus Home and the raga panel usable with a thumb; the panel becomes a bottom sheet under 700px; search and Listen reachable without the side chrome; the focus graph can stay desktop-first. Then PWA on top so it installs on a phone.
+
 ## Risks, said plainly
 
 - **Two days is tight.** ML is the long pole. If M7 slips, the demo ships with the numbers it has; nothing waits on a better score.

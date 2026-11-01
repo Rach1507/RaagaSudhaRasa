@@ -125,7 +125,7 @@ export function buildPanelContent(focusId: string, { ragas, songs = [], progress
       title: raga.name,
       subtitle: `Melakarta #${raga.number} · Chakra ${chakra} (${raga.chakra.name}) ↗`,
       subtitleFocusId: chakraId(chakra),
-      status: `${kids.length} janyas · ${kids.filter((j) => progressOf(j.id) === 'green').length} learnt`,
+      status: `${kids.length} janyas · ${kids.filter((j) => progressOf(j.id) === 'green').length} learnt${songCount(ragaSongs.length)}`,
       classification: [...classifyRaga(raga), 'Parent scale'],
       arohanam: raga.arohanam,
       avarohanam: raga.avarohanam,
@@ -134,6 +134,7 @@ export function buildPanelContent(focusId: string, { ragas, songs = [], progress
       shelves,
       janyaCount: kids.length,
       songs: ragaSongs,
+      ragaSurabhiUrl: ragaSurabhiUrl(raga.name),
     }
   }
 
@@ -152,14 +153,31 @@ export function buildPanelContent(focusId: string, { ragas, songs = [], progress
     title: raga.name,
     subtitle: `Janya of #${raga.parentMelakartaNumber} ${parent?.name ?? ''} · Chakra ${chakra} ${CHAKRA_NAMES[chakra - 1]} ↗`,
     subtitleFocusId: chakraId(chakra),
-    status: `${PROGRESS_WORD[progress]}${ragaSongs.length ? ` · ${ragaSongs.length} song${ragaSongs.length > 1 ? 's' : ''}` : ''}`,
+    status: `${PROGRESS_WORD[progress]}${songCount(ragaSongs.length)}`,
     classification: classifyRaga(raga, parent),
     arohanam: raga.arohanam,
     avarohanam: raga.avarohanam,
     progress,
     markLabel: MARK_LABEL[progress],
     list: relatives.length ? { title: 'Close relatives', items: relatives } : undefined,
-    ragaSurabhiUrl: raga.ragaSurabhiUrl,
+    ragaSurabhiUrl: raga.ragaSurabhiUrl ?? ragaSurabhiUrl(raga.name),
     songs: ragaSongs,
   }
+}
+
+// " · 2 songs", or nothing when there are none. The count covers the list the
+// panel shows: dataset songs minus struck-off ones, plus the ones you added.
+const songCount = (n: number) => (n ? ` · ${n} song${n > 1 ? 's' : ''}` : '')
+
+// Raga Surabhi's page for a raga, by its naming convention:
+// https://www.ragasurabhi.com/carnatic-music/raga/raga--abheri.html
+// A URL in the data (ragas.yaml) wins over this guess, for spellings that differ.
+export function ragaSurabhiUrl(name: string): string {
+  const slug = name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `https://www.ragasurabhi.com/carnatic-music/raga/raga--${slug}.html`
 }

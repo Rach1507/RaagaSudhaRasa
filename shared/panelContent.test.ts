@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Progress } from './focusModel'
-import { buildPanelContent } from './panelContent'
+import { buildPanelContent, ragaSurabhiUrl } from './panelContent'
 import { loadRagas } from './raga'
 import { loadSongs } from './song'
 
@@ -29,7 +29,8 @@ describe('buildPanelContent', () => {
     const content = buildPanelContent('melakarta-28', inputs({ bahudari: 'green' }))!
     expect(content.subtitle).toContain('Chakra 5')
     expect(content.subtitleFocusId).toBe('chakra-5')
-    expect(content.status).toBe('108 janyas · 1 learnt')
+    expect(content.status).toBe('108 janyas · 1 learnt · 1 song')
+    expect(content.ragaSurabhiUrl).toBe('https://www.ragasurabhi.com/carnatic-music/raga/raga--harikambhoji.html')
     expect(content.classification).toEqual(['Sampurna', 'Parent scale'])
     const shelves = content.shelves!
     expect(shelves.reduce((n, s) => n + s.count, 0)).toBe(108)
@@ -48,6 +49,19 @@ describe('buildPanelContent', () => {
     expect(content.markLabel).toBe('Mark learnt')
     expect(content.list?.items.some((i) => i.id === 'melakarta-29')).toBe(false)
     expect(content.songs.map((s) => s.title)).toContain('Vatapi Ganapatim')
+  })
+
+  it('melakarta status counts the songs it is given (your own included)', () => {
+    const own = { id: 'mine-x', title: 'Gajananayutam', ragaIds: ['melakarta-16'], links: {} }
+    const content = buildPanelContent('melakarta-16', { ...inputs(), songs: [...songs, own] })!
+    expect(content.status).toMatch(/ · 1 song$/)
+  })
+
+  it('janya: Raga Surabhi link follows the site naming, data URL wins', () => {
+    const content = buildPanelContent('hamsadhwani', inputs())!
+    expect(content.ragaSurabhiUrl).toBe('https://www.ragasurabhi.com/carnatic-music/raga/raga--hamsadhwani.html')
+    expect(ragaSurabhiUrl('Shanmukhapriya')).toBe('https://www.ragasurabhi.com/carnatic-music/raga/raga--shanmukhapriya.html')
+    expect(ragaSurabhiUrl("Kīravāṇi (Kiravani)")).toBe('https://www.ragasurabhi.com/carnatic-music/raga/raga--kiravani-kiravani.html')
   })
 
   it('returns null for an unknown id', () => {

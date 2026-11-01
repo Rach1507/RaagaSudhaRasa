@@ -155,6 +155,7 @@ export function renderPanel(container: HTMLElement, content: PanelContent | null
     <button type="button" data-role="close-panel" aria-label="Close" style="position: absolute; top: 12px; right: 14px; width: 30px; height: 30px; font-family: ${FONT.body}; font-size: 18px; line-height: 1; background: ${COLOR.ground}; border: none; border-radius: 50%; color: ${COLOR.chalk}; cursor: pointer; box-shadow: ${SHADOW.sm};">&times;</button>
     <h2 style="${HEADING} font-size: 28px; color: ${COLOR.ink}; margin: 4px 36px 0 0; overflow-wrap: anywhere; line-height: 1.1; transform: rotate(${titleTilt}deg); transform-origin: left center;">${esc(content.title)}</h2>
     ${subtitle}
+    ${content.ragaSurabhiUrl ? `<p style="margin: 4px 0 0;"><a data-role="raga-surabhi" href="${esc(content.ragaSurabhiUrl)}" target="_blank" rel="noopener" title="Open this raga on Raga Surabhi (new tab)" style="color: ${COLOR.dust}; font-size: 13px; text-decoration: none; border-bottom: 1px dashed ${COLOR.dust};">Raga Surabhi &nearr;</a></p>` : ''}
     <p class="status hand" style="margin: 4px 0 6px; font-size: 17px; color: ${COLOR.chalk};">${esc(content.status)}</p>
     <div class="tag-row">${tagChips(content.classification)}</div>
     ${
@@ -172,6 +173,5 @@ export function renderPanel(container: HTMLElement, content: PanelContent | null
     ${content.kind === 'chakra' ? '' : songsHtml(content.songs, songsView)}
     ${shelvesHtml(content)}
     ${content.list ? `<p style="margin: 16px 0 4px; ${HEADING} font-size: 20px;">${esc(content.list.title)}</p><div>${listRows(content.list.items)}</div>` : ''}
-    ${content.ragaSurabhiUrl ? `<p style="margin-top: 14px;"><a href="${esc(content.ragaSurabhiUrl)}" target="_blank" rel="noopener" style="color: ${COLOR.dust};">Open on Raga Surabhi &rarr;</a></p>` : ''}
   `
 }

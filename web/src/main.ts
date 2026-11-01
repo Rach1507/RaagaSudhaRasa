@@ -19,8 +19,9 @@ import { parseManifest, RecordedAudioSource } from './audio/RecordedAudioSource'
 import { SynthAudioSource } from './audio/SynthAudioSource'
 import { playArohanam, playSwara } from './audio/playSwara'
 import { createFocusGraph } from './focusGraph'
-import { createHome } from './home'
-import { GEOMETRIC_PINWHEEL } from './kolam/geometric'
+import { createHome, type HomeKolamStyle } from './home'
+import { GEOMETRIC_LOTUS, GEOMETRIC_PINWHEEL } from './kolam/geometric'
+import { LOTUS } from './kolam/lotus'
 import { PINWHEEL } from './kolam/pinwheel'
 import { renderKolam } from './kolam/renderer'
 import { createListenCard } from './listenCard'
@@ -138,9 +139,27 @@ fontsLoaded().then(() => {
   const todayIds = [...wellKnown].filter((id) => ragaById.has(id))
   const dayOfYear = Math.floor((Date.now() - Date.UTC(new Date().getUTCFullYear(), 0, 0)) / 864e5)
   const todayId = todayIds.length ? todayIds[dayOfYear % todayIds.length] : null
+  // Kolam style. Three candidates live side by side until one is chosen
+  // (?mandala=…, or the pills at the top of Home and the chakra page):
+  //   chalk-trace      the photo-traced kolam in chalk (as shipped)
+  //   cleanup-trace    the same trace, smoothed, thin clean ink, no grain
+  //   geometry-mandala a kolam built from geometry: exact symmetry, crisp lines
+  const MANDALA_MODES = ['chalk-trace', 'cleanup-trace', 'geometry-mandala'] as const
+  type MandalaMode = (typeof MANDALA_MODES)[number]
+  const MANDALA_LABEL: Record<MandalaMode, string> = { 'chalk-trace': 'chalk trace', 'cleanup-trace': 'clean trace', 'geometry-mandala': 'geometry' }
+  const isMandalaMode = (m: string | null): m is MandalaMode => (MANDALA_MODES as readonly string[]).includes(m ?? '')
+  const queryMode = new URLSearchParams(location.search).get('mandala')
+  let mandalaMode: MandalaMode = isMandalaMode(queryMode) ? queryMode : ((m) => (isMandalaMode(m) ? m : 'chalk-trace'))(localStorage.getItem('raga-mandala'))
+  // Home: the twelve-petal lotus in each style.
+  const HOME_KOLAM_STYLE: Record<MandalaMode, HomeKolamStyle> = {
+    'chalk-trace': { data: LOTUS, clean: false },
+    'cleanup-trace': { data: LOTUS, clean: true },
+    'geometry-mandala': { data: GEOMETRIC_LOTUS, clean: true },
+  }
+
   const home = createHome(
     { under: $('kolam-host'), over: $('home-over'), column: $('home-column'), replay: $('draw-again') },
-    { todayRagaId: todayId, todayRagaName: todayId ? ragaById.get(todayId)!.name : null, onListen: () => listen.open(), onFocus: setFocus },
+    { todayRagaId: todayId, todayRagaName: todayId ? ragaById.get(todayId)!.name : null, kolamStyle: () => HOME_KOLAM_STYLE[mandalaMode], onListen: () => listen.open(), onFocus: setFocus },
   )
   const noteTool = $('note-tool')
   const notes = createNotes($('notes'), world, {
@@ -156,23 +175,14 @@ fontsLoaded().then(() => {
   })
   $('search-box').querySelector('[data-role="listen"]')!.addEventListener('click', () => listen.open())
 
-  // Chakra page: a six-arm mandala with one melakarta node in each arm. Three
-  // candidate styles live side by side until one is chosen (?mandala=…):
-  //   chalk-trace      the photo-traced pinwheel in chalk, full size (U6 as shipped)
-  //   cleanup-trace    the same trace, smoothed, thin clean ink, no grain, smaller
-  //   geometry-mandala a kolam built from geometry: exact symmetry, crisp lines
-  const MANDALA_MODES = ['chalk-trace', 'cleanup-trace', 'geometry-mandala'] as const
-  type MandalaMode = (typeof MANDALA_MODES)[number]
-  const MANDALA_LABEL: Record<MandalaMode, string> = { 'chalk-trace': 'chalk trace', 'cleanup-trace': 'clean trace', 'geometry-mandala': 'geometry' }
+  // Chakra page: a six-arm mandala with one melakarta node in each arm, in the
+  // same three styles (the clean ones draw smaller: thin ink wants less room).
   const PINWHEEL_ROTATION = 13 // arm tips trace at ≈17° + k·60°; sectors centre on 30° + k·60°
   const MANDALA_STYLE: Record<MandalaMode, { data: typeof PINWHEEL; sizeFactor: number; ring: number; rotation: number; clean: boolean }> = {
     'chalk-trace': { data: PINWHEEL, sizeFactor: 1, ring: 0.4, rotation: PINWHEEL_ROTATION, clean: false },
     'cleanup-trace': { data: PINWHEEL, sizeFactor: 0.6, ring: 0.4, rotation: PINWHEEL_ROTATION, clean: true },
     'geometry-mandala': { data: GEOMETRIC_PINWHEEL, sizeFactor: 0.62, ring: 0.41, rotation: 0, clean: true },
   }
-  const isMandalaMode = (m: string | null): m is MandalaMode => (MANDALA_MODES as readonly string[]).includes(m ?? '')
-  const queryMode = new URLSearchParams(location.search).get('mandala')
-  let mandalaMode: MandalaMode = isMandalaMode(queryMode) ? queryMode : ((m) => (isMandalaMode(m) ? m : 'chalk-trace'))(localStorage.getItem('raga-mandala'))
   const chakraKolam = $<HTMLElement>('chakra-kolam') as unknown as SVGSVGElement
   let chakraDrawnFor: string | null = null
 
@@ -208,7 +218,10 @@ fontsLoaded().then(() => {
 
   function renderMandalaSwitch(): void {
     const host = $('mandala-switch')
-    host.style.display = state.focus && isChakraId(state.focus) ? 'flex' : 'none'
+    host.style.display = !state.focus || isChakraId(state.focus) ? 'flex' : 'none'
+    // Home's top label (Indu) sits where the pills go, so there they move to the bottom.
+    host.style.top = state.focus ? '18px' : 'auto'
+    host.style.bottom = state.focus ? 'auto' : '22px'
     host.innerHTML = `<span style="font-size: 12px; color: ${MUTED};">mandala</span>${MANDALA_MODES.map((m) => `<span class="mandala-mode" data-mode="${m}" style="${PILL} font-size: 12px; background: ${m === mandalaMode ? COLOR.accent : COLOR.neutral100}; color: ${m === mandalaMode ? COLOR.ground : COLOR.chalk}; box-shadow: ${SHADOW.sm};">${MANDALA_LABEL[m]}</span>`).join('')}`
   }
 
@@ -221,6 +234,7 @@ fontsLoaded().then(() => {
     url.searchParams.set('mandala', mandalaMode)
     history.replaceState(null, '', url)
     renderAll()
+    if (onHome) home.replay() // Home is already shown: redraw the lotus in the new style
   })
 
   function stage() {
@@ -253,6 +267,7 @@ fontsLoaded().then(() => {
       if (!onHome) home.show()
       onHome = true
     }
+    renderMandalaSwitch()
     renderChrome()
     renderSide()
   }

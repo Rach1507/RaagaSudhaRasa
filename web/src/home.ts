@@ -1,8 +1,7 @@
 import { chakraId, melakartaId } from '../../shared/focusModel'
 import { CHAKRA_NAMES, generateMelakartas } from '../../shared/melakarta'
 import { displaySwara } from '../../shared/swaras'
-import { type Centre, hitSector, sectorAngle } from './kolam/geometry'
-import { LOTUS } from './kolam/lotus'
+import { type Centre, hitSector, type KolamData, sectorAngle } from './kolam/geometry'
 import { renderKolam, tintSector } from './kolam/renderer'
 import { COLOR, FONT, RADIUS, SHADOW } from './tokens'
 
@@ -17,9 +16,17 @@ export interface HomeHosts {
   replay: HTMLElement // screen-fixed "draw again"
 }
 
+// How the lotus is drawn: the traced chalk kolam, the same trace cleaned up,
+// or a lotus built from geometry (see the mandala switch in main.ts).
+export interface HomeKolamStyle {
+  data: KolamData
+  clean: boolean // smooth thin ink, no grain, no dust, no halo
+}
+
 export interface HomeOptions {
   todayRagaId: string | null
   todayRagaName: string | null
+  kolamStyle: () => HomeKolamStyle
   onListen: () => void
   onFocus: (id: string) => void
 }
@@ -143,7 +150,18 @@ export function createHome(hosts: HomeHosts, options: HomeOptions) {
 
   function draw(): void {
     layout = homeLayout(window.innerWidth, window.innerHeight)
-    const result = renderKolam(svg, LOTUS, { size: layout.size, centre: layout.centre, selected, run })
+    const style = options.kolamStyle()
+    const result = renderKolam(svg, style.data, {
+      size: layout.size,
+      centre: layout.centre,
+      selected,
+      run,
+      dust: !style.clean,
+      grain: !style.clean,
+      haloOpacity: style.clean ? 0 : 0.13,
+      smooth: style.clean,
+      strokeWidth: style.clean ? 1.7 : undefined,
+    })
     drawEnd = result.end
     renderLabels()
     renderPad(result.padCentre, drawEnd + 0.5)

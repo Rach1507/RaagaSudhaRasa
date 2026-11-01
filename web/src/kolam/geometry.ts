@@ -101,13 +101,20 @@ export function innerRingCentre(strokes: Stroke[], minStrokeLength = 150, iterat
   const long = strokes.filter((s) => strokeLength(s) > minStrokeLength)
   if (long.length === 0) return inkCentre(strokes)
   let centre = inkCentre(long)
+  // Points at (nearly) the same distance tie; the one nearest the sector's
+  // centre line wins, so a perfect ring (the geometric kolams) gives its own
+  // centre back instead of twelve arbitrary points along it.
+  const TIE = 0.5
   for (let n = 0; n < iterations; n++) {
-    const nearest: (Centre & { d: number })[] = Array.from({ length: sectors }, () => ({ x: centre.x, y: centre.y, d: Infinity }))
+    const nearest: (Centre & { d: number; off: number })[] = Array.from({ length: sectors }, () => ({ x: centre.x, y: centre.y, d: Infinity, off: Infinity }))
     for (const stroke of long)
       for (const [x, y] of stroke) {
         const d = Math.hypot(x - centre.x, y - centre.y)
-        const sector = sectorOfAngle(Math.atan2(y - centre.y, x - centre.x), sectors)
-        if (d < nearest[sector].d) nearest[sector] = { x, y, d }
+        const angle = Math.atan2(y - centre.y, x - centre.x)
+        const sector = sectorOfAngle(angle, sectors)
+        const off = Math.abs(Math.atan2(Math.sin(angle - sectorAngle(sector, sectors)), Math.cos(angle - sectorAngle(sector, sectors))))
+        const best = nearest[sector]
+        if (d < best.d - TIE || (Math.abs(d - best.d) <= TIE && off < best.off)) nearest[sector] = { x, y, d, off }
       }
     centre = meanPoint(nearest.filter((p) => Number.isFinite(p.d)))
   }

@@ -176,3 +176,35 @@ export function removeMySong(ragaId: string, title: string): string[] {
   getStorage().setItem(MY_SONGS_KEY, JSON.stringify(all))
   return all[ragaId] ?? []
 }
+
+// Dataset songs you have struck off a raga's list (you don't know them, or
+// disagree). Canonical data/songs.yaml stays untouched; this is a per-raga veto.
+const HIDDEN_SONGS_KEY = 'raga-hidden-songs'
+
+function readHidden(): Record<string, string[]> {
+  const raw = getStorage().getItem(HIDDEN_SONGS_KEY)
+  if (!raw) return {}
+  try {
+    return JSON.parse(raw) as Record<string, string[]>
+  } catch {
+    return {}
+  }
+}
+
+export function getHiddenSongs(ragaId: string): string[] {
+  return readHidden()[ragaId] ?? []
+}
+
+export function hideSong(ragaId: string, title: string): string[] {
+  const all = readHidden()
+  const current = all[ragaId] ?? []
+  if (!current.includes(title)) all[ragaId] = [...current, title]
+  getStorage().setItem(HIDDEN_SONGS_KEY, JSON.stringify(all))
+  return all[ragaId] ?? []
+}
+
+export function restoreHiddenSongs(ragaId: string): void {
+  const all = readHidden()
+  delete all[ragaId]
+  getStorage().setItem(HIDDEN_SONGS_KEY, JSON.stringify(all))
+}

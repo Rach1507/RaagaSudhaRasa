@@ -32,7 +32,7 @@ import { createNotes } from './notes'
 import { createOverlay } from './overlay'
 import { renderPanel, toggleShelf } from './panel'
 import { createWorld } from './world'
-import { addMySong, cycleProgress, getExplicitProgress, getMySongs, getProgress, HOME_PAGE, removeMySong } from './personalState'
+import { addMySong, cycleProgress, getExplicitProgress, getHiddenSongs, getMySongs, getProgress, hideSong, HOME_PAGE, removeMySong, restoreHiddenSongs } from './personalState'
 import { COLOR, FONT, fontsLoaded, installTokens, PROGRESS_FILL, RADIUS, SHADOW } from './tokens'
 
 // ---- data
@@ -269,7 +269,14 @@ fontsLoaded().then(() => {
     $('chrome').style.display = onHome ? 'none' : ''
     $('shruti-bar').style.display = onHome ? 'none' : ''
     $('navigator').style.display = onHome ? 'none' : ''
-    renderPanel(panelEl, state.focus ? buildPanelContent(state.focus, { ragas, songs, progressOf, isWellKnown }) : null, state.focus ? getMySongs(state.focus) : [])
+    renderPanel(panelEl, state.focus ? buildPanelContent(state.focus, { ragas, songs: songsFor(state.focus), progressOf, isWellKnown }) : null, state.focus ? { mine: getMySongs(state.focus), hiddenCount: getHiddenSongs(state.focus).length } : undefined)
+  }
+
+  // The song list a raga shows: dataset songs minus the ones you struck off, plus the ones you added.
+  function songsFor(focus: string) {
+    const hidden = new Set(getHiddenSongs(focus))
+    const own = getMySongs(focus).map((title) => ({ id: `mine-${focus}-${title}`, title, ragaIds: [focus], links: {} }))
+    return [...songs.filter((s) => !(s.ragaIds.includes(focus) && hidden.has(s.title))), ...own]
   }
 
   function renderChrome(): void {
@@ -387,9 +394,15 @@ fontsLoaded().then(() => {
       toggleShelf(shelf)
       return
     }
-    const remove = target.closest<HTMLElement>('[data-role="remove-song"]')
-    if (remove?.dataset.title && state.focus) {
-      removeMySong(state.focus, remove.dataset.title)
+    const drop = target.closest<HTMLElement>('[data-role="drop-song"]')
+    if (drop?.dataset.title && state.focus) {
+      if (getMySongs(state.focus).includes(drop.dataset.title)) removeMySong(state.focus, drop.dataset.title)
+      else hideSong(state.focus, drop.dataset.title)
+      renderSide()
+      return
+    }
+    if (target.closest('[data-role="restore-songs"]') && state.focus) {
+      restoreHiddenSongs(state.focus)
       renderSide()
       return
     }

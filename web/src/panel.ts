@@ -111,33 +111,35 @@ function shelvesHtml(content: PanelContent): string {
   return `<div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 16px;"><span style="${HEADING} font-size: 20px;">Janyas by type</span><span style="font-size: 12px; color: ${MUTED};">${content.janyaCount} janyas</span></div>${rows}`
 }
 
-// Songs: what the dataset knows in this raga, then the ones you know yourself.
-function songsHtml(songs: PanelContent['songs'], mySongs: string[]): string {
+// Songs I know: one list. Dataset songs and the ones you typed in sit
+// together; every chip can be struck off (dataset ones are hidden for this
+// raga, yours are deleted).
+export interface SongsView {
+  mine: string[]
+  hiddenCount: number
+}
+
+function songsHtml(songs: PanelContent['songs'], view: SongsView): string {
+  const mine = new Set(view.mine)
   const chips = songs
     .map((song) => {
+      const own = mine.has(song.title)
       const url = song.links.youtube ?? song.links.spotify
-      const style = `${CHIP_BASE} background: ${COLOR.accent}; color: ${COLOR.ground}; text-decoration: none; ${wobble(song.title, 3)}`
-      return url
-        ? `<a class="song-chip" href="${esc(url)}" target="_blank" rel="noopener" style="${style}">${esc(song.title)}</a>`
-        : `<span class="song-chip" style="${style}">${esc(song.title)}</span>`
+      const style = `${CHIP_BASE} cursor: default; display: inline-flex; align-items: center; gap: 6px; background: ${own ? COLOR.ground : COLOR.accent}; color: ${own ? COLOR.chalk : COLOR.ground}; ${wobble(song.title, 2.5)}`
+      const label = url ? `<a href="${esc(url)}" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">${esc(song.title)}</a>` : esc(song.title)
+      return `<span class="song-chip" data-own="${own}" style="${style}">${label}<button type="button" data-role="drop-song" data-title="${esc(song.title)}" aria-label="Remove from my list" title="${own ? 'Delete' : "I don't know this one"}" style="border: none; background: transparent; color: inherit; opacity: 0.7; font-size: 14px; line-height: 1; padding: 0; cursor: pointer;">&times;</button></span>`
     })
     .join('')
-  const mine = mySongs
-    .map(
-      (title) =>
-        `<span class="my-song" style="${CHIP_BASE} cursor: default; display: inline-flex; align-items: center; gap: 6px; background: ${COLOR.ground}; color: ${COLOR.chalk}; ${wobble(`mine-${title}`, 2)}">${esc(title)}<button type="button" data-role="remove-song" data-title="${esc(title)}" aria-label="Remove" style="border: none; background: transparent; color: ${MUTED}; font-size: 14px; line-height: 1; padding: 0; cursor: pointer;">&times;</button></span>`,
-    )
-    .join('')
-  return `<div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 16px;"><span style="${HEADING} font-size: 20px;">Songs</span><span style="font-size: 12px; color: ${MUTED};">${songs.length} in the dataset · ${mySongs.length} you know</span></div>
-    <div class="song-row" style="margin-top: 4px;">${chips || `<span style="font-size: 12px; color: ${MUTED};">none in the dataset yet · add yours to data/songs.yaml</span>`}</div>
-    <p class="hand" style="margin: 10px 0 2px; font-size: 17px; color: ${COLOR.chalk};">Songs I know</p>
-    <div class="my-song-row">${mine}</div>
-    <input data-role="add-song" placeholder="type a song you know, Enter to add" autocomplete="off" style="width: 100%; box-sizing: border-box; margin-top: 6px; padding: 7px 12px; border: none; border-radius: ${RADIUS.pill}px; background: ${COLOR.ground}; box-shadow: inset 0 0 0 1.5px ${COLOR.neutral300}; font-family: ${FONT.hand}; font-weight: 500; font-size: 17px; color: ${COLOR.text}; outline: none;">`
+  const restore = view.hiddenCount ? `<button type="button" data-role="restore-songs" style="border: none; background: transparent; font: inherit; font-size: 12px; color: ${COLOR.dust}; cursor: pointer; padding: 0; text-decoration: underline;">restore ${view.hiddenCount} hidden</button>` : ''
+  return `<div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 16px;"><span style="${HEADING} font-size: 20px;">Songs I know</span><span style="font-size: 12px; color: ${MUTED};">${songs.length} song${songs.length === 1 ? '' : 's'}${view.mine.length ? ` · ${view.mine.length} added by you` : ''}</span></div>
+    <div class="song-row" style="margin-top: 4px;">${chips || `<span style="font-size: 12px; color: ${MUTED};">none yet · type one below</span>`}</div>
+    <input data-role="add-song" placeholder="type a song you know, Enter to add" autocomplete="off" style="width: 100%; box-sizing: border-box; margin-top: 8px; padding: 7px 12px; border: none; border-radius: ${RADIUS.pill}px; background: ${COLOR.ground}; box-shadow: inset 0 0 0 1.5px ${COLOR.neutral300}; font-family: ${FONT.hand}; font-weight: 500; font-size: 17px; color: ${COLOR.text}; outline: none;">
+    ${restore ? `<div style="margin-top: 4px;">${restore}</div>` : ''}`
 }
 
 const BUTTON = `font-family: ${FONT.heading}; font-size: 14px; border: none; padding: 8px 16px; cursor: pointer; border-radius: ${RADIUS.md}px;`
 
-export function renderPanel(container: HTMLElement, content: PanelContent | null, mySongs: string[] = []): void {
+export function renderPanel(container: HTMLElement, content: PanelContent | null, songsView: SongsView = { mine: [], hiddenCount: 0 }): void {
   if (!content) {
     container.innerHTML = ''
     return
@@ -167,7 +169,7 @@ export function renderPanel(container: HTMLElement, content: PanelContent | null
     </div>`
         : ''
     }
-    ${content.kind === 'chakra' ? '' : songsHtml(content.songs, mySongs)}
+    ${content.kind === 'chakra' ? '' : songsHtml(content.songs, songsView)}
     ${shelvesHtml(content)}
     ${content.list ? `<p style="margin: 16px 0 4px; ${HEADING} font-size: 20px;">${esc(content.list.title)}</p><div>${listRows(content.list.items)}</div>` : ''}
     ${content.ragaSurabhiUrl ? `<p style="margin-top: 14px;"><a href="${esc(content.ragaSurabhiUrl)}" target="_blank" rel="noopener" style="color: ${COLOR.dust};">Open on Raga Surabhi &rarr;</a></p>` : ''}

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { addMySong, cycleProgress, deleteNote, getMySongs, removeMySong, getExplicitProgress, getNotes, getOffset, getProgress, saveNote, saveOffset } from './personalState'
+import { addMySong, cycleProgress, deleteNote, getHiddenSongs, getMySongs, hideSong, removeMySong, restoreHiddenSongs, getExplicitProgress, getNotes, getOffset, getProgress, saveNote, saveOffset } from './personalState'
 
 describe('focus offsets', () => {
   beforeEach(() => {
@@ -113,5 +113,20 @@ describe('songs I know', () => {
     expect(getMySongs('mohanam')).toEqual(['Mohana Rama'])
     addMySong('kambhoji', '   ')
     expect(getMySongs('kambhoji')).toEqual([])
+  })
+})
+
+describe('hidden dataset songs', () => {
+  beforeEach(() => {
+    freshLocalStorage()
+  })
+
+  it('hides per raga and restores all at once', () => {
+    hideSong('mohanam', 'Mohana Rama')
+    hideSong('mohanam', 'Mohana Rama')
+    expect(getHiddenSongs('mohanam')).toEqual(['Mohana Rama'])
+    expect(getHiddenSongs('hindolam')).toEqual([])
+    restoreHiddenSongs('mohanam')
+    expect(getHiddenSongs('mohanam')).toEqual([])
   })
 })

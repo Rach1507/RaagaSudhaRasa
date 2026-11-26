@@ -15,6 +15,12 @@
     "moduleDetection": "force",
     "noEmit": true,
 
+    /* shared/ lives outside web/: resolve its packages from web/node_modules */
+    "paths": {
+      "zod": ["./node_modules/zod"],
+      "js-yaml": ["./node_modules/@types/js-yaml"]
+    },
+
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
